@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+{% block title %}Digital ID - {{ citizen.full_name }}{% endblock %}
+
+{% block extra_css %}
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<section class="dashboard-header" style="margin-top: 60px;">
+    <div class="container text-center">
+        <h2><i class="bi bi-qr-code me-2"></i>Digital Identity Card</h2>
+        <p>Scan QR code for instant citizen verification</p>
+    </div>
+</section>
+
+<div class="container" style="padding-bottom: 3rem;">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="digital-id-card">
+                <div class="digital-id-header">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-tree" style="font-size: 1.5rem;"></i>
+                        <div>
+                            <h6 class="mb-0 fw-bold">Smart Village Development System</h6>
+                            <small style="opacity: 0.8;">Digital Citizen Identity Card</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="digital-id-body">
+                    <div class="row align-items-center">
+                        <div class="col-8">
+                            <div class="mb-2">
+                                <small class="text-muted d-block">Citizen ID</small>
+                                <strong class="text-primary fs-5">{{ citizen.citizen_uid }}</strong>
+                            </div>
+                            <div class="mb-2">
+                                <small class="text-muted d-block">Full Name</small>
+                                <strong class="fs-5">{{ citizen.full_name }}</strong>
+                            </div>
+                            <div class="row g-2">
+                                <div class="col-6">
+                                    <small class="text-muted d-block">Date of Birth</small>
+                                    <strong>{{ citizen.date_of_birth.strftime('%d %b %Y') }}</strong>
+                                </div>
+                                <div class="col-3">
+                                    <small class="text-muted d-block">Gender</small>
+                                    <strong>{{ citizen.gender }}</strong>
+                                </div>
+                                <div class="col-3">
+                                    <small class="text-muted d-block">Age</small>
+                                    <strong>{{ citizen.age }}</strong>
+                                </div>
+                            </div>
+                            <div class="row g-2 mt-1">
+                                <div class="col-6">
+                                    <small class="text-muted d-block">Ward</small>
+                                    <strong>{{ citizen.ward or 'N/A' }}</strong>
+                                </div>
+                                <div class="col-6">
+                                    <small class="text-muted d-block">Blood Group</small>
+                                    <strong>{{ citizen.blood_group or 'N/A' }}</strong>
+                                </div>
+                            </div>
+                            {% if family %}
+                            <div class="mt-2">
+                                <small class="text-muted d-block">Family</small>
+                                <strong>{{ family.family_id_code }} - {{ family.family_name }}</strong>
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-4 text-center">
+                            <div id="qrcode" class="mx-auto mb-2" style="display:inline-block; background:white; padding:8px; border-radius:8px;"></div>
+                            <small class="text-muted d-block">Scan to verify</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="digital-id-footer">
+                    <small><i class="bi bi-shield-check me-1"></i>Verified Digital ID • {{ citizen.registered_at.strftime('%d %b %Y') }}</small>
+                    <small>{{ citizen.resident_type|title }} Resident</small>
+                </div>
+            </div>
+            <div class="text-center mt-3">
+                <button onclick="window.print()" class="btn btn-primary-custom me-2"><i class="bi bi-printer me-1"></i>Print ID Card</button>
+                <a href="{{ url_for('pop_mgmt.citizen_detail', cid=citizen.id) }}" class="btn btn-outline-secondary">Back to Profile</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var typeNumber = 6;
+    var errorCorrectionLevel = 'L';
+    var qr = qrcode(typeNumber, errorCorrectionLevel);
+    qr.addData('{{ citizen.qr_code_data or citizen.citizen_uid }}');
+    qr.make();
+    document.getElementById('qrcode').innerHTML = qr.createImgTag(4, 0);
+});
+</script>
+{% endblock %}

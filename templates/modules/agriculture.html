@@ -1,0 +1,310 @@
+{% extends 'base.html' %}
+{% block title %}Smart Agriculture - Smart Village{% endblock %}
+
+{% block extra_css %}
+<style>
+/* Premium Agriculture CSS */
+.agri-hero {
+    position: relative;
+    padding: 85px 0 65px;
+    background: linear-gradient(135deg, #064e3b 0%, #166534 50%, #14532d 100%);
+    color: white;
+    margin-top: 56px;
+    border-radius: 0 0 40px 40px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    overflow: hidden;
+}
+.agri-blob-1 { position: absolute; top: -20%; left: 5%; width: 450px; height: 450px; background: rgba(34, 197, 94, 0.25); filter: blur(90px); border-radius: 50%; animation: floatBlob 12s infinite ease-in-out; }
+.agri-blob-2 { position: absolute; bottom: -10%; right: -5%; width: 500px; height: 500px; background: rgba(234, 179, 8, 0.15); filter: blur(100px); border-radius: 50%; animation: floatBlob 15s infinite ease-in-out reverse; }
+
+@keyframes floatBlob {
+    0%, 100% { transform: translateY(0) scale(1) rotate(0deg); }
+    50% { transform: translateY(-40px) scale(1.05) rotate(10deg); }
+}
+
+.agri-action-card {
+    background: var(--bs-body-bg);
+    border: 1px solid var(--bs-border-color-translucent);
+    border-radius: 20px;
+    padding: 30px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+    text-decoration: none !important;
+    color: var(--bs-body-color) !important;
+    position: relative;
+    overflow: hidden;
+    height: 100%;
+}
+.agri-action-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 40px color-mix(in srgb, var(--a-color) 25%, transparent);
+    border-color: var(--a-color);
+}
+.agri-action-icon {
+    width: 70px; height: 70px;
+    border-radius: 20px;
+    background: color-mix(in srgb, var(--a-color) 12%, transparent);
+    color: var(--a-color);
+    font-size: 2.2rem;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 18px;
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.agri-action-card:hover .agri-action-icon {
+    transform: scale(1.1) rotate(-5deg);
+    background: var(--a-color);
+    color: white;
+    box-shadow: 0 10px 20px color-mix(in srgb, var(--a-color) 40%, transparent);
+}
+.agri-action-card h6 { font-weight: 800; font-size: 1.1rem; margin: 0; }
+
+.crop-card {
+    background: var(--bs-body-bg);
+    border: 1px solid var(--bs-border-color-translucent);
+    border-radius: 20px;
+    padding: 24px;
+    transition: all 0.3s ease;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.03);
+    height: 100%;
+    position: relative;
+}
+.crop-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px rgba(34,197,94,0.15);
+    border-color: rgba(34,197,94,0.4);
+}
+.crop-icon-box {
+    width: 50px; height: 50px; border-radius: 14px;
+    background: linear-gradient(135deg, #dcfce7, #86efac);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.6rem; color: #166534; box-shadow: 0 4px 10px rgba(34,197,94,0.2);
+    flex-shrink: 0;
+}
+
+.sensor-card {
+    background: linear-gradient(145deg, var(--bs-body-bg), color-mix(in srgb, var(--bs-body-bg) 95%, #3b82f6));
+    border: 1px solid var(--bs-border-color-translucent);
+    border-radius: 20px;
+    padding: 25px;
+    transition: all 0.3s ease;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.03);
+    position: relative;
+    overflow: hidden;
+}
+.sensor-card::before {
+    content: ''; position: absolute; top: 0; right: 0; width: 150px; height: 150px;
+    background: radial-gradient(circle, rgba(59,130,246,0.1) 0%, transparent 70%); border-radius: 50%; pointer-events:none;
+}
+.sensor-card:hover { transform: translateY(-5px); box-shadow: 0 15px 35px rgba(59,130,246,0.15); border-color: rgba(59,130,246,0.4); }
+
+.fade-up { opacity: 0; transform: translateY(30px); animation: fadeUpAnim 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.delay-1 { animation-delay: 0.1s; } .delay-2 { animation-delay: 0.2s; } .delay-3 { animation-delay: 0.3s; } .delay-4 { animation-delay: 0.4s; }
+@keyframes fadeUpAnim { to { opacity: 1; transform: translateY(0); } }
+
+.premium-table-wrapper {
+    background: var(--bs-body-bg);
+    border: 1px solid var(--bs-border-color-translucent);
+    border-radius: 24px;
+    padding: 5px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+    overflow: hidden;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Premium Hero Section -->
+<section class="agri-hero">
+    <div class="agri-blob-1"></div>
+    <div class="agri-blob-2"></div>
+    <div class="container position-relative z-3">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div class="fade-up">
+                <span class="badge bg-white bg-opacity-25 text-white px-3 py-2 rounded-pill fw-semibold mb-3 border border-white border-opacity-25 shadow-sm" style="backdrop-filter: blur(10px);">
+                    <i class="bi bi-tree-fill text-warning me-1"></i> AgriTech Network
+                </span>
+                <h1 style="font-weight: 800; font-size: 3rem; letter-spacing: -1px; text-shadow: 0 4px 20px rgba(0,0,0,0.3); margin-bottom: 0.5rem;">
+                    Smart Agriculture
+                </h1>
+                <p style="font-size: 1.15rem; font-weight: 300; opacity: 0.9; max-width: 650px; line-height: 1.5; margin-bottom: 0;">
+                    பயிர் பரிந்துரை • மண் ஈரப்பதம் • காலநிலை தகவல் • Market Prices
+                </p>
+            </div>
+            <div class="fade-up delay-1">
+                <a href="{{ url_for('modules.modules_hub') }}" class="btn btn-light rounded-pill px-4 fw-bold shadow">
+                    <i class="bi bi-grid-fill me-2"></i>All Modules
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container py-5" style="margin-top: -40px; position: relative; z-index: 10;">
+    <!-- ═══ ACTION TILES ═══ -->
+    <div class="row g-4 mb-5 fade-up delay-2">
+        {% set actions = [
+            {'url': 'modules.crop_recommend', 'icon': 'cpu', 'title': 'AI Crop Recs', 'color': '#10b981'},
+            {'url': 'modules.weather_info', 'icon': 'cloud-sun', 'title': 'Weather Forecast', 'color': '#0ea5e9'},
+            {'url': 'modules.market_prices', 'icon': 'graph-up-arrow', 'title': 'Market Prices', 'color': '#f59e0b'},
+            {'url': 'modules.soil_data', 'icon': 'moisture', 'title': 'IoT Soil Sensors', 'color': '#3b82f6'}
+        ] %}
+        {% for a in actions %}
+        <div class="col-xl-3 col-md-6 col-6">
+            <a href="{{ url_for(a.url) }}" class="agri-action-card" style="--a-color: {{ a.color }};">
+                <div class="agri-action-icon"><i class="bi bi-{{ a.icon }}"></i></div>
+                <h6>{{ a.title }}</h6>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- ═══ AI CROP RECOMMENDATIONS ═══ -->
+    <div class="d-flex align-items-center mb-4 fade-up delay-3">
+        <h4 style="font-weight: 800; margin:0;"><i class="bi bi-stars text-warning me-2"></i>Smart AI Suggestions</h4>
+        <div style="flex-grow: 1; height: 2px; background: linear-gradient(90deg, rgba(234,179,8,0.3) 0%, transparent 100%); margin-left: 1.5rem;"></div>
+    </div>
+    
+    <div class="row g-4 mb-5 fade-up delay-3">
+        {% for crop in crops[:6] %}
+        <div class="col-lg-4 col-md-6">
+            <div class="crop-card">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="crop-icon-box">🌾</div>
+                    <div>
+                        <h5 class="mb-0 fw-bold">{{ crop.crop_name }}</h5>
+                        {% if crop.crop_name_tamil %}<small class="text-muted fw-semibold">{{ crop.crop_name_tamil }}</small>{% endif %}
+                    </div>
+                </div>
+                
+                <div class="d-flex flex-wrap gap-2 mb-4" style="font-size:0.8rem; font-weight:700;">
+                    <span class="badge rounded-pill bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-2 py-1">{{ crop.season | title }}</span>
+                    <span class="badge rounded-pill bg-info bg-opacity-10 text-info border border-info border-opacity-25 px-2 py-1">{{ crop.soil_type | title }}</span>
+                    <span class="badge rounded-pill bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 px-2 py-1"><i class="bi bi-droplet-fill me-1"></i>{{ crop.water_requirement | title }}</span>
+                </div>
+                
+                <div class="d-flex flex-column gap-2">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted fw-bold text-uppercase" style="letter-spacing:0.5px; font-size:0.75rem;">Suitability Factor</small>
+                        <small class="text-muted fw-bold">{{ crop.duration_days }} days</small>
+                    </div>
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="progress flex-grow-1" style="height: 8px; border-radius: 4px; background:rgba(0,0,0,0.05);">
+                            <div class="progress-bar bg-success progress-bar-striped progress-bar-animated" style="width: {{ crop.suitability_score }}%; border-radius: 4px;"></div>
+                        </div>
+                        <span class="fw-bold text-success" style="font-size: 1.1rem;">{{ crop.suitability_score }}%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- ═══ LIVE MARKET PRICES ═══ -->
+    {% if prices %}
+    <div class="d-flex align-items-center mb-4 fade-up delay-4">
+        <h4 style="font-weight: 800; margin:0;"><i class="bi bi-currency-rupee text-success me-2"></i>Live Trading Markets</h4>
+        <div style="flex-grow: 1; height: 2px; background: linear-gradient(90deg, rgba(34,197,94,0.3) 0%, transparent 100%); margin-left: 1.5rem;"></div>
+    </div>
+
+    <div class="premium-table-wrapper mb-5 fade-up delay-4">
+        <div class="table-responsive">
+            <table class="table table-modern table-hover align-middle mb-0">
+                <thead style="background: rgba(0,0,0,0.02);">
+                    <tr>
+                        <th class="ps-4">Commodity</th>
+                        <th>Market Node</th>
+                        <th>Current Price</th>
+                        <th>Min / Max Trace</th>
+                        <th class="pe-4 text-end">Delta (24h)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in prices %}
+                    <tr>
+                        <td class="ps-4 py-3">
+                            <strong class="text-dark dark:text-light" style="font-size:1.05rem;"><i class="bi bi-basket me-2 text-warning opacity-75"></i>{{ p.commodity }}</strong>
+                        </td>
+                        <td class="opacity-75 fw-semibold">
+                            <i class="bi bi-geo-alt-fill text-muted me-1"></i>{{ p.market_name }}
+                        </td>
+                        <td style="font-size:1.1rem; font-weight:800; color:#10b981;">
+                            ₹{{ p.price_per_quintal }}
+                        </td>
+                        <td class="font-monospace text-muted" style="font-size:0.9rem;">
+                            ₹{{ p.min_price }} - ₹{{ p.max_price }}
+                        </td>
+                        <td class="pe-4 text-end">
+                            {% if p.price_change > 0 %}
+                            <span class="badge rounded-pill bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-3 py-2 fw-bold shadow-sm">
+                                <i class="bi bi-arrow-up-right me-1"></i>{{ p.price_change }}%
+                            </span>
+                            {% elif p.price_change < 0 %}
+                            <span class="badge rounded-pill bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 px-3 py-2 fw-bold shadow-sm">
+                                <i class="bi bi-arrow-down-right me-1"></i>{{ p.price_change }}%
+                            </span>
+                            {% else %}
+                            <span class="badge rounded-pill bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-25 px-3 py-2 fw-bold">
+                                <i class="bi bi-dash me-1"></i>0.0%
+                            </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- ═══ IOT SOIL SENSORS ═══ -->
+    {% if sensors %}
+    <div class="d-flex align-items-center mb-4 fade-up delay-4">
+        <h4 style="font-weight: 800; margin:0;"><i class="bi bi-router-fill text-primary me-2"></i>Live Telemetry Array</h4>
+        <div style="flex-grow: 1; height: 2px; background: linear-gradient(90deg, rgba(59,130,246,0.3) 0%, transparent 100%); margin-left: 1.5rem;"></div>
+    </div>
+    
+    <div class="row g-4 mb-5 fade-up delay-4">
+        {% for s in sensors %}
+        <div class="col-xl-4 col-md-6">
+            <div class="sensor-card">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 class="mb-0 fw-bold" style="letter-spacing:0.5px;"><i class="bi bi-cpu-fill text-primary me-2 shadow-sm"></i>{{ s.sensor_id }}</h5>
+                    <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25">{{ s.location }}</span>
+                </div>
+                
+                <div class="row g-2 text-center">
+                    <div class="col-4">
+                        <div class="p-3 rounded-4" style="background:rgba(59,130,246,0.06); border:1px solid rgba(59,130,246,0.1);">
+                            <i class="bi bi-droplet-fill text-primary mb-2" style="font-size:1.5rem; display:block;"></i>
+                            <h5 style="margin:0; font-weight:800; color:#3b82f6;">{{ s.moisture_level }}%</h5>
+                            <small class="text-muted fw-bold text-uppercase" style="font-size:0.65rem; letter-spacing:0.5px;">Moisture</small>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="p-3 rounded-4" style="background:rgba(245,158,11,0.06); border:1px solid rgba(245,158,11,0.1);">
+                            <i class="bi bi-thermometer-sun text-warning mb-2" style="font-size:1.5rem; display:block;"></i>
+                            <h5 style="margin:0; font-weight:800; color:#f59e0b;">{{ s.temperature }}&deg;</h5>
+                            <small class="text-muted fw-bold text-uppercase" style="font-size:0.65rem; letter-spacing:0.5px;">Temp</small>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="p-3 rounded-4" style="background:rgba(16,185,129,0.06); border:1px solid rgba(16,185,129,0.1);">
+                            <i class="bi bi-droplet-half text-success mb-2" style="font-size:1.5rem; display:block;"></i>
+                            <h5 style="margin:0; font-weight:800; color:#10b981;">{{ s.ph_level }}</h5>
+                            <small class="text-muted fw-bold text-uppercase" style="font-size:0.65rem; letter-spacing:0.5px;">pH Level</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ 'Edit' if scheme else 'Add' }} Scheme - Admin{% endblock %}
+
+{% block content %}
+<div class="dashboard-header" style="margin-top: 60px;">
+    <div class="container">
+        <h2><i class="bi bi-{% if scheme %}pencil-square{% else %}plus-circle{% endif %} me-2"></i>{{ 'Edit' if scheme
+            else 'Add New' }} Scheme</h2>
+        <p>{{ 'Update scheme details' if scheme else 'Create a new government scheme' }}</p>
+    </div>
+</div>
+
+<div class="container dashboard-section">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="form-modern">
+                <form method="POST" class="needs-validation" novalidate>
+                    <div class="mb-3">
+                        <label class="form-label-custom" for="name">Scheme Name *</label>
+                        <input type="text" class="form-control" id="name" name="name" required
+                            value="{{ scheme.name if scheme else '' }}" placeholder="e.g., Pradhan Mantri Awas Yojana"
+                            style="border: 1.5px solid var(--border-color); border-radius: var(--radius-md); padding: 0.7rem 1rem;">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label-custom" for="description">Description *</label>
+                        <textarea class="form-control" id="description" name="description" rows="4" required
+                            placeholder="Detailed description of the scheme..."
+                            style="border: 1.5px solid var(--border-color); border-radius: var(--radius-md); padding: 0.7rem 1rem;">{{ scheme.description if scheme else '' }}</textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label-custom" for="eligibility">Eligibility Criteria *</label>
+                        <textarea class="form-control" id="eligibility" name="eligibility" rows="3" required
+                            placeholder="Who is eligible for this scheme..."
+                            style="border: 1.5px solid var(--border-color); border-radius: var(--radius-md); padding: 0.7rem 1rem;">{{ scheme.eligibility if scheme else '' }}</textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label-custom" for="benefits">Benefits</label>
+                        <textarea class="form-control" id="benefits" name="benefits" rows="2"
+                            placeholder="What benefits are provided..."
+                            style="border: 1.5px solid var(--border-color); border-radius: var(--radius-md); padding: 0.7rem 1rem;">{{ scheme.benefits if scheme else '' }}</textarea>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label-custom" for="department">Department</label>
+                            <input type="text" class="form-control" id="department" name="department"
+                                value="{{ scheme.department if scheme else '' }}"
+                                placeholder="e.g., Ministry of Housing"
+                                style="border: 1.5px solid var(--border-color); border-radius: var(--radius-md); padding: 0.7rem 1rem;">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label-custom" for="last_date">Last Date to Apply</label>
+                            <input type="date" class="form-control" id="last_date" name="last_date"
+                                value="{{ scheme.last_date.strftime('%Y-%m-%d') if scheme and scheme.last_date else '' }}"
+                                style="border: 1.5px solid var(--border-color); border-radius: var(--radius-md); padding: 0.7rem 1rem;">
+                        </div>
+                    </div>
+
+                    {% if scheme %}
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="is_active" name="is_active" {% if
+                                scheme.is_active %}checked{% endif %}>
+                            <label class="form-check-label form-label-custom" for="is_active">Active</label>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary-custom">
+                            <i class="bi bi-check-lg me-1"></i>{{ 'Update' if scheme else 'Add' }} Scheme
+                        </button>
+                        <a href="{{ url_for('admin_schemes') }}" class="btn btn-secondary"
+                            style="border-radius: var(--radius-md);">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

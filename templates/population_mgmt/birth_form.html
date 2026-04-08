@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Register Birth - Smart Village{% endblock %}
+{% block content %}
+<section class="dashboard-header" style="margin-top: 60px;">
+    <div class="container"><h2><i class="bi bi-file-earmark-plus-fill me-2"></i>Register New Birth</h2><p>Register a birth to automatically increase village population</p></div>
+</section>
+<div class="container" style="padding-bottom: 3rem;">
+    <div class="row justify-content-center"><div class="col-lg-8">
+        <form method="POST" class="form-modern">
+            <div class="alert alert-success d-flex gap-2 align-items-center"><i class="bi bi-info-circle-fill"></i>A citizen record will be automatically created for the newborn.</div>
+            <div class="row g-3">
+                <div class="col-md-8"><label class="form-label-custom">Child Full Name *</label><input type="text" name="child_name" class="form-control" required></div>
+                <div class="col-md-4"><label class="form-label-custom">Gender *</label><select name="gender" class="form-select"><option value="Male">Male</option><option value="Female">Female</option></select></div>
+                <div class="col-md-4"><label class="form-label-custom">Date of Birth *</label><input type="date" name="date_of_birth" class="form-control" required></div>
+                <div class="col-md-4"><label class="form-label-custom">Place of Birth</label><input type="text" name="place_of_birth" class="form-control" value="Village Health Center"></div>
+                <div class="col-md-4"><label class="form-label-custom">Weight (kg)</label><input type="number" step="0.1" name="weight_kg" class="form-control"></div>
+                <div class="col-md-6"><label class="form-label-custom">Father's Name</label><input type="text" name="father_name" class="form-control"></div>
+                <div class="col-md-6"><label class="form-label-custom">Mother's Name</label><input type="text" name="mother_name" class="form-control"></div>
+                <div class="col-md-6"><label class="form-label-custom">Family</label><select name="family_id" class="form-select"><option value="">Select Family</option>{% for f in families %}<option value="{{ f.id }}">{{ f.family_id_code }} - {{ f.family_name }}</option>{% endfor %}</select></div>
+                <div class="col-md-6"><label class="form-label-custom">Ward</label><input type="text" name="ward" class="form-control"></div>
+                <div class="col-12"><label class="form-label-custom">Remarks</label><textarea name="remarks" class="form-control" rows="2"></textarea></div>
+            </div>
+            <div class="d-flex gap-2 justify-content-end mt-3">
+                <a href="{{ url_for('pop_mgmt.birth_list') }}" class="btn btn-outline-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary-custom"><i class="bi bi-check-lg me-1"></i>Register Birth</button>
+            </div>
+        </form>
+    </div></div>
+</div>
+{% endblock %}

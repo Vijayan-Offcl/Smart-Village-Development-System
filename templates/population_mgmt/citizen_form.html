@@ -1,0 +1,230 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit' if citizen else 'Add' }} Citizen - Smart Village{% endblock %}
+
+{% block content %}
+<section class="dashboard-header" style="margin-top: 60px;">
+    <div class="container">
+        <h2><i class="bi bi-person-plus-fill me-2"></i>{{ 'Edit Citizen' if citizen else 'Register New Citizen' }}</h2>
+        <p>{{ 'Update citizen information' if citizen else 'Add a new resident to the village population registry' }}</p>
+    </div>
+</section>
+
+<div class="container" style="padding-bottom: 3rem;">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <form method="POST" class="form-modern">
+                <div class="accordion" id="citizenAccordion">
+                    <!-- Personal Information -->
+                    <div class="accordion-item border-0 mb-3" style="border-radius: var(--radius-lg) !important; overflow:hidden;">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#personal">
+                                <i class="bi bi-person-fill text-primary me-2"></i>Personal Information
+                            </button>
+                        </h2>
+                        <div id="personal" class="accordion-collapse collapse show">
+                            <div class="accordion-body">
+                                <div class="row g-3">
+                                    <div class="col-md-4">
+                                        <label class="form-label-custom">First Name *</label>
+                                        <input type="text" name="first_name" class="form-control" value="{{ citizen.first_name if citizen else '' }}" required>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label-custom">Last Name *</label>
+                                        <input type="text" name="last_name" class="form-control" value="{{ citizen.last_name if citizen else '' }}" required>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label-custom">Date of Birth *</label>
+                                        <input type="date" name="date_of_birth" class="form-control" value="{{ citizen.date_of_birth.strftime('%Y-%m-%d') if citizen else '' }}" required>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label-custom">Gender *</label>
+                                        <select name="gender" class="form-select">
+                                            {% for g in ['Male','Female','Other'] %}
+                                            <option value="{{ g }}" {{ 'selected' if citizen and citizen.gender == g }}>{{ g }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label-custom">Aadhaar Number</label>
+                                        <input type="text" name="aadhaar_number" class="form-control" value="{{ citizen.aadhaar_number if citizen else '' }}" maxlength="12">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label-custom">Phone</label>
+                                        <input type="text" name="phone" class="form-control" value="{{ citizen.phone if citizen else '' }}">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label-custom">Email</label>
+                                        <input type="email" name="email" class="form-control" value="{{ citizen.email if citizen else '' }}">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label-custom">Marital Status</label>
+                                        <select name="marital_status" class="form-select">
+                                            {% for ms in ['Single','Married','Widowed','Divorced'] %}
+                                            <option value="{{ ms }}" {{ 'selected' if citizen and citizen.marital_status == ms }}>{{ ms }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label-custom">Blood Group</label>
+                                        <select name="blood_group" class="form-select">
+                                            <option value="">Select</option>
+                                            {% for bg in ['A+','A-','B+','B-','AB+','AB-','O+','O-'] %}
+                                            <option value="{{ bg }}" {{ 'selected' if citizen and citizen.blood_group == bg }}>{{ bg }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label-custom">Religion</label>
+                                        <input type="text" name="religion" class="form-control" value="{{ citizen.religion if citizen else '' }}">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label-custom">Caste Category</label>
+                                        <select name="caste_category" class="form-select">
+                                            <option value="">Select</option>
+                                            {% for cc in ['General','OBC','SC','ST'] %}
+                                            <option value="{{ cc }}" {{ 'selected' if citizen and citizen.caste_category == cc }}>{{ cc }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Address & GPS -->
+                    <div class="accordion-item border-0 mb-3" style="border-radius: var(--radius-lg) !important; overflow:hidden;">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#address">
+                                <i class="bi bi-geo-alt-fill text-danger me-2"></i>Address & GPS Location
+                            </button>
+                        </h2>
+                        <div id="address" class="accordion-collapse collapse">
+                            <div class="accordion-body">
+                                <div class="row g-3">
+                                    <div class="col-md-3">
+                                        <label class="form-label-custom">House Number</label>
+                                        <input type="text" name="house_number" class="form-control" value="{{ citizen.house_number if citizen else '' }}">
+                                    </div>
+                                    <div class="col-md-5">
+                                        <label class="form-label-custom">Street</label>
+                                        <input type="text" name="street" class="form-control" value="{{ citizen.street if citizen else '' }}">
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label-custom">Ward</label>
+                                        <input type="text" name="ward" class="form-control" value="{{ citizen.ward if citizen else '' }}" placeholder="e.g. Ward 1">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label-custom">GPS Latitude</label>
+                                        <input type="number" step="any" name="gps_latitude" class="form-control" value="{{ citizen.gps_latitude if citizen else '0.0' }}">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label-custom">GPS Longitude</label>
+                                        <input type="number" step="any" name="gps_longitude" class="form-control" value="{{ citizen.gps_longitude if citizen else '0.0' }}">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Education & Occupation -->
+                    <div class="accordion-item border-0 mb-3" style="border-radius: var(--radius-lg) !important; overflow:hidden;">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#eduocc">
+                                <i class="bi bi-mortarboard-fill text-warning me-2"></i>Education & Occupation
+                            </button>
+                        </h2>
+                        <div id="eduocc" class="accordion-collapse collapse">
+                            <div class="accordion-body">
+                                <div class="row g-3">
+                                    <div class="col-md-4">
+                                        <label class="form-label-custom">Education Level</label>
+                                        <select name="education_level" class="form-select">
+                                            {% for e in ['Illiterate','Primary','High School','Graduate','Postgraduate'] %}
+                                            <option value="{{ e }}" {{ 'selected' if citizen and citizen.education_level == e }}>{{ e }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label-custom">Occupation</label>
+                                        <select name="occupation" class="form-select">
+                                            {% for o in ['Farmer','Government Employee','Private Employee','Business','Unemployed','Student','Homemaker'] %}
+                                            <option value="{{ o }}" {{ 'selected' if citizen and citizen.occupation == o }}>{{ o }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label-custom">Annual Income (₹)</label>
+                                        <input type="number" name="annual_income" class="form-control" value="{{ citizen.annual_income if citizen else '0' }}">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Family & Health -->
+                    <div class="accordion-item border-0 mb-3" style="border-radius: var(--radius-lg) !important; overflow:hidden;">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#famhealth">
+                                <i class="bi bi-heart-pulse-fill text-danger me-2"></i>Family & Health
+                            </button>
+                        </h2>
+                        <div id="famhealth" class="accordion-collapse collapse">
+                            <div class="accordion-body">
+                                <div class="row g-3">
+                                    <div class="col-md-4">
+                                        <label class="form-label-custom">Family</label>
+                                        <select name="family_id" class="form-select">
+                                            <option value="">No Family Assigned</option>
+                                            {% for f in families %}
+                                            <option value="{{ f.id }}" {{ 'selected' if citizen and citizen.family_id == f.id }}>{{ f.family_id_code }} - {{ f.family_name }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label-custom">Resident Type</label>
+                                        <select name="resident_type" class="form-select">
+                                            <option value="permanent" {{ 'selected' if citizen and citizen.resident_type == 'permanent' }}>Permanent</option>
+                                            <option value="temporary" {{ 'selected' if citizen and citizen.resident_type == 'temporary' }}>Temporary</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4 d-flex align-items-end gap-3">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="is_family_head" id="famHead" {{ 'checked' if citizen and citizen.is_family_head }}>
+                                            <label class="form-check-label" for="famHead">Family Head</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 d-flex align-items-end gap-3">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="is_pregnant" id="isPreg" {{ 'checked' if citizen and citizen.is_pregnant }}>
+                                            <label class="form-check-label" for="isPreg">Pregnant</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="is_disabled" id="isDis" {{ 'checked' if citizen and citizen.is_disabled }}>
+                                            <label class="form-check-label" for="isDis">Disabled</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label-custom">Disability Type</label>
+                                        <input type="text" name="disability_type" class="form-control" value="{{ citizen.disability_type if citizen else '' }}">
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label-custom">Chronic Illness</label>
+                                        <input type="text" name="chronic_illness" class="form-control" value="{{ citizen.chronic_illness if citizen else '' }}">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2 justify-content-end mt-3">
+                    <a href="{{ url_for('pop_mgmt.citizen_list') }}" class="btn btn-outline-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-primary-custom">
+                        <i class="bi bi-check-lg me-1"></i>{{ 'Update' if citizen else 'Register Citizen' }}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

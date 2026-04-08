@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block title %}Family Tracker - Smart Village{% endblock %}
+
+{% block content %}
+<section class="dashboard-header" style="margin-top: 60px;">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div><h2><i class="bi bi-house-heart-fill me-2"></i>Family Tracker</h2><p>Family-wise population tracking with GPS & economic status</p></div>
+            <a href="{{ url_for('pop_mgmt.add_family') }}" class="btn btn-light fw-semibold"><i class="bi bi-plus-lg me-1"></i>Add Family</a>
+        </div>
+    </div>
+</section>
+
+<div class="container" style="padding-bottom: 3rem;">
+    <div class="filter-bar">
+        <form class="d-flex gap-2 flex-wrap align-items-center" method="GET" style="flex:1;">
+            <select name="ward" class="form-select form-select-sm" style="width:auto;" onchange="this.form.submit()">
+                <option value="all">All Wards</option>
+                {% for w in wards %}<option value="{{ w }}" {{ 'selected' if ward == w }}>{{ w }}</option>{% endfor %}
+            </select>
+            <select name="status" class="form-select form-select-sm" style="width:auto;" onchange="this.form.submit()">
+                <option value="all">All Status</option>
+                <option value="BPL" {{ 'selected' if status == 'BPL' }}>BPL</option>
+                <option value="APL" {{ 'selected' if status == 'APL' }}>APL</option>
+            </select>
+            <input type="text" name="search" class="form-control form-control-sm" placeholder="Search..." value="{{ search }}" style="width:200px;">
+            <button class="btn btn-sm btn-primary-custom">Search</button>
+        </form>
+    </div>
+
+    <div class="row g-3">
+        {% for f in families.items %}
+        <div class="col-lg-4 col-md-6">
+            <a href="{{ url_for('pop_mgmt.family_detail', fid=f.id) }}" class="pop-family-card">
+                <div class="pop-family-header">
+                    <span class="pop-family-id">{{ f.family_id_code }}</span>
+                    <span class="badge bg-{{ 'danger' if f.economic_status == 'BPL' else 'success' }}-subtle text-{{ 'danger' if f.economic_status == 'BPL' else 'success' }}">{{ f.economic_status }}</span>
+                </div>
+                <h6 class="fw-bold mb-1">{{ f.family_name }}</h6>
+                <p class="text-muted mb-2"><i class="bi bi-person-fill me-1"></i>Head: {{ f.head_name }}</p>
+                <div class="d-flex justify-content-between text-muted" style="font-size: 0.85rem;">
+                    <span><i class="bi bi-people me-1"></i>{{ f.member_count }} Members</span>
+                    <span><i class="bi bi-geo-alt me-1"></i>{{ f.ward or 'N/A' }}</span>
+                </div>
+                <div class="mt-2 d-flex flex-wrap gap-1">
+                    {% if f.has_toilet %}<span class="badge bg-light text-dark" style="font-size:0.7rem;">🚽 Toilet</span>{% endif %}
+                    {% if f.has_electricity %}<span class="badge bg-light text-dark" style="font-size:0.7rem;">⚡ Electric</span>{% endif %}
+                    {% if f.has_water_supply %}<span class="badge bg-light text-dark" style="font-size:0.7rem;">💧 Water</span>{% endif %}
+                    {% if f.has_gas_connection %}<span class="badge bg-light text-dark" style="font-size:0.7rem;">🔥 Gas</span>{% endif %}
+                </div>
+            </a>
+        </div>
+        {% endfor %}
+        {% if not families.items %}
+        <div class="col-12"><div class="empty-state"><i class="bi bi-house"></i><h5>No Families Found</h5></div></div>
+        {% endif %}
+    </div>
+
+    {% if families.pages > 1 %}
+    <nav class="pagination-modern">
+        {% for p in families.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+            {% if p %}
+                <a href="{{ url_for('pop_mgmt.family_list', page=p, ward=ward, status=status, search=search) }}" class="page-link {{ 'active' if p == families.page }}">{{ p }}</a>
+            {% else %}<span class="page-link disabled">…</span>{% endif %}
+        {% endfor %}
+    </nav>
+    {% endif %}
+</div>
+{% endblock %}

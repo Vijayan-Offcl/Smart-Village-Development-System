@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}Track Applications{% endblock %}
+{% block content %}
+<div class="dashboard-header" style="margin-top: 60px;">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center flex-wrap">
+            <div>
+                <h2><i class="bi bi-search me-2"></i>Track Applications</h2>
+                <p>View status of your submitted service applications</p>
+            </div>
+            <a href="{{ url_for('modules.service_apply') }}" class="btn btn-outline-custom"><i
+                    class="bi bi-plus-circle me-1"></i>New Application</a>
+        </div>
+    </div>
+</div>
+<div class="container dashboard-section">
+    <div class="table-container">
+        <table class="table table-modern">
+            <thead>
+                <tr>
+                    <th>Tracking ID</th>
+                    <th>Service</th>
+                    <th>Applicant</th>
+                    <th>Applied</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for app in applications %}
+                <tr>
+                    <td><code style="font-weight:700;color:var(--primary);">{{ app.tracking_id }}</code></td>
+                    <td>{{ app.service_type.replace('_', ' ').title() }}</td>
+                    <td>{{ app.applicant_name }}</td>
+                    <td>{{ app.applied_at.strftime('%d %b %Y') }}</td>
+                    <td>{% if app.priority == 'urgent' %}<span class="badge bg-danger">Urgent</span>{% else %}<span
+                            class="badge bg-secondary">Normal</span>{% endif %}</td>
+                    <td><span class="badge-status badge-{{ app.status }}">{{ app.status.title() }}</span></td>
+                </tr>
+                {% endfor %}
+                {% if not applications %}
+                <tr>
+                    <td colspan="6">
+                        <div class="empty-state"><i class="bi bi-inbox"></i>
+                            <h5>No Applications</h5>
+                            <p>Apply for a service to get started.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

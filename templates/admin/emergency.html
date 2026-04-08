@@ -1,0 +1,398 @@
+{% extends 'base.html' %}
+
+{% block title %}Emergency Management - Admin Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Premium Animations & Styling */
+    @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @keyframes pulse-emergency {
+        0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+        70% { box-shadow: 0 0 0 15px rgba(239, 68, 68, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+    
+    .dashboard-header {
+        background: linear-gradient(135deg, #1e1b4b, #312e81, #7f1d1d);
+        color: white;
+        padding: 50px 0;
+        margin-top: 60px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+        position: relative;
+        overflow: hidden;
+        border-bottom: 4px solid #ef4444;
+    }
+    .dashboard-header::before {
+        content: '';
+        position: absolute;
+        top: -50%; left: -50%;
+        width: 200%; height: 200%;
+        background: radial-gradient(circle, rgba(239,68,68,0.15) 0%, transparent 60%);
+        animation: rotate 30s linear infinite;
+    }
+    @keyframes rotate { 100% { transform: rotate(360deg); } }
+    
+    .dashboard-header h2 {
+        font-weight: 800;
+        letter-spacing: -0.5px;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+    
+    .dashboard-header p {
+        color: #fca5a5;
+        font-size: 1.1rem;
+        margin-top: 5px;
+        font-weight: 300;
+    }
+
+    .stat-card {
+        background: white;
+        border-radius: 20px;
+        padding: 24px;
+        box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+        border: 1px solid rgba(226, 232, 240, 0.8);
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        animation: fadeInUp 0.6s ease-out forwards;
+        opacity: 0;
+        position: relative;
+        overflow: hidden;
+    }
+    .stat-card:hover {
+        transform: translateY(-8px) scale(1.02);
+        box-shadow: 0 20px 40px -5px rgba(239, 68, 68, 0.15);
+        border-color: rgba(248, 113, 113, 0.4);
+        z-index: 2;
+    }
+    
+    /* Animation Delays */
+    .row.g-3.mb-4 > div:nth-child(1) .stat-card { animation-delay: 0.1s; border-top: 4px solid #ef4444; }
+    .row.g-3.mb-4 > div:nth-child(2) .stat-card { animation-delay: 0.2s; border-top: 4px solid #f59e0b; }
+    .row.g-3.mb-4 > div:nth-child(3) .stat-card { animation-delay: 0.3s; border-top: 4px solid #10b981; }
+    .row.g-3.mb-4 > div:nth-child(4) .stat-card { animation-delay: 0.4s; border-top: 4px solid #6366f1; }
+
+    .card-modern {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px -5px rgba(0,0,0,0.08);
+        border: 1px solid #e2e8f0;
+        transition: all 0.3s ease;
+        animation: fadeInUp 0.7s ease-out 0.5s forwards;
+        opacity: 0;
+    }
+    .card-modern:hover {
+        box-shadow: 0 15px 35px -5px rgba(0,0,0,0.12);
+    }
+
+    .alert-card-urgent {
+        animation: pulse-emergency 2s infinite;
+    }
+    
+    .table-container {
+        border-radius: 20px;
+        box-shadow: 0 10px 30px -5px rgba(0,0,0,0.1);
+        background: white;
+        overflow: hidden;
+        animation: fadeInUp 0.7s ease-out 0.6s forwards;
+        opacity: 0;
+        border: 1px solid #e2e8f0;
+    }
+    .table-modern {
+        width: 100%;
+        margin-bottom: 0;
+    }
+    .table-modern thead th {
+        background: #f8fafc;
+        color: #475569;
+        font-weight: 700;
+        text-transform: uppercase;
+        font-size: 0.8rem;
+        letter-spacing: 1px;
+        padding: 20px;
+        border-bottom: 2px solid #e2e8f0;
+    }
+    .table-modern tbody td {
+        padding: 20px;
+        vertical-align: middle;
+        color: #334155;
+        font-weight: 500;
+        border-bottom: 1px solid #f1f5f9;
+        transition: all 0.3s ease;
+    }
+    .table-modern tbody tr {
+        transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s;
+    }
+    .table-modern tbody tr:hover {
+        transform: scale(1.005);
+        background: #fdfdfd;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        position: relative;
+        z-index: 10;
+    }
+    .table-modern tbody tr:hover td {
+        color: #0f172a;
+    }
+
+    /* Badges */
+    .badge-status {
+        padding: 8px 14px;
+        border-radius: 30px;
+        font-size: 0.8rem;
+        font-weight: 800;
+        letter-spacing: 0.5px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 60px;
+    }
+    
+    .btn-outline-custom, .btn-danger {
+        backdrop-filter: blur(5px);
+        transition: transform 0.2s, box-shadow 0.2s;
+        border-radius: 8px;
+    }
+    .btn-outline-custom { background: rgba(255,255,255,0.1); color: white; border-color: rgba(255,255,255,0.3); }
+    .btn-outline-custom:hover { background: white; color: #0f172a; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(255,255,255,0.2); }
+    .btn-danger { box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4); }
+    .btn-danger:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(239, 68, 68, 0.6); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-header" style="margin-top: 60px;">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center flex-wrap">
+            <div>
+                <h2><i class="bi bi-exclamation-octagon-fill me-2 text-danger"></i>Emergency Management</h2>
+                <p>Send alerts, track disasters, and manage relief resources.</p>
+            </div>
+            <div class="d-flex gap-2 flex-wrap">
+                <a href="{{ url_for('admin_ext.add_emergency_alert') }}" class="btn btn-danger btn-sm">
+                    <i class="bi bi-broadcast me-1"></i>Send Alert
+                </a>
+                <a href="{{ url_for('admin_ext.add_disaster_incident') }}" class="btn btn-outline-custom btn-sm">
+                    <i class="bi bi-cloud-lightning me-1"></i>Log Incident
+                </a>
+                <a href="{{ url_for('admin_ext.add_emergency_resource') }}" class="btn btn-outline-custom btn-sm">
+                    <i class="bi bi-box-seam me-1"></i>Add Resource
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="dashboard-section" style="background-color: #f8fafc; min-height: 100vh; padding-bottom: 60px;">
+<div class="container">
+    <!-- Emergency Stats -->
+    <div class="row g-3 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card" style="border-left: 4px solid #ef4444;">
+                <div class="stat-icon red">
+                    <i class="bi bi-broadcast-pin"></i>
+                </div>
+                <div class="stat-info">
+                    <h4 data-counter="{{ emergency_stats.active_alerts }}">0</h4>
+                    <p>Active Alerts</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card" style="border-left: 4px solid #f59e0b;">
+                <div class="stat-icon amber">
+                    <i class="bi bi-shield-exclamation"></i>
+                </div>
+                <div class="stat-info">
+                    <h4 data-counter="{{ emergency_stats.responding }}">0</h4>
+                    <p>Responding</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card" style="border-left: 4px solid #10b981;">
+                <div class="stat-icon green">
+                    <i class="bi bi-shield-check"></i>
+                </div>
+                <div class="stat-info">
+                    <h4 data-counter="{{ emergency_stats.resolved }}">0</h4>
+                    <p>Resolved</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card" style="border-left: 4px solid #6366f1;">
+                <div class="stat-icon purple">
+                    <i class="bi bi-box-seam-fill"></i>
+                </div>
+                <div class="stat-info">
+                    <h4 data-counter="{{ emergency_stats.total_resources }}">0</h4>
+                    <p>Relief Resources</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Alerts Section -->
+    {% if active_alerts %}
+    <div class="card-modern p-4 mb-4" style="border: 2px solid rgba(239, 68, 68, 0.3); background: linear-gradient(135deg, rgba(239, 68, 68, 0.05), transparent);">
+        <h5 class="mb-3"><i class="bi bi-broadcast-pin text-danger me-2"></i>Active Emergency Alerts
+            <span class="badge bg-danger ms-2">{{ active_alerts|length }}</span>
+        </h5>
+        <div class="row g-3">
+            {% for alert in active_alerts %}
+            <div class="col-md-6">
+                <div class="card border-0 shadow-sm h-100 {% if alert.severity == 'critical' and alert.status == 'active' %}alert-card-urgent{% endif %}" style="border-left: 4px solid {% if alert.severity == 'critical' %}#dc2626{% elif alert.severity == 'high' %}#f59e0b{% else %}#3b82f6{% endif %} !important; border-radius: 12px;">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="fw-bold mb-1">
+                                    {% if alert.severity == 'critical' %}🔴{% elif alert.severity == 'high' %}🟠{% elif alert.severity == 'medium' %}🟡{% else %}🟢{% endif %}
+                                    {{ alert.title }}
+                                </h6>
+                                <small class="text-muted">
+                                    <i class="bi bi-tag me-1"></i>{{ alert.alert_type | title }} &bull;
+                                    <i class="bi bi-geo-alt me-1"></i>{{ alert.location or 'Village' }} &bull;
+                                    <i class="bi bi-clock me-1"></i>{{ alert.created_at.strftime('%d %b, %I:%M %p') }}
+                                </small>
+                            </div>
+                            <span class="badge-status bg-{% if alert.status == 'active' %}danger{% else %}warning{% endif %}">
+                                {{ alert.status | title }}
+                            </span>
+                        </div>
+                        {% if alert.description %}
+                        <p class="mt-2 mb-2 small">{{ alert.description[:150] }}{% if alert.description|length > 150 %}...{% endif %}</p>
+                        {% endif %}
+                        <div class="d-flex gap-1 mt-2">
+                            <form method="POST" action="{{ url_for('admin_ext.update_emergency_alert', alert_id=alert.id) }}" class="d-inline">
+                                <input type="hidden" name="status" value="responding">
+                                <button class="btn btn-sm btn-outline-warning" {% if alert.status == 'responding' %}disabled{% endif %}>
+                                    <i class="bi bi-people me-1"></i>Responding
+                                </button>
+                            </form>
+                            <form method="POST" action="{{ url_for('admin_ext.update_emergency_alert', alert_id=alert.id) }}" class="d-inline">
+                                <input type="hidden" name="status" value="resolved">
+                                <button class="btn btn-sm btn-outline-success">
+                                    <i class="bi bi-check-lg me-1"></i>Resolve
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="row g-4">
+        <!-- All Alerts History -->
+        <div class="col-lg-7">
+            <div class="section-header">
+                <h5><i class="bi bi-list-check me-2 text-primary"></i>All Emergency Alerts</h5>
+            </div>
+            <div class="table-container">
+                <table class="table table-modern">
+                    <thead>
+                        <tr>
+                            <th>Alert</th>
+                            <th>Type</th>
+                            <th>Severity</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for alert in all_alerts %}
+                        <tr>
+                            <td>
+                                <strong>{{ alert.title[:30] }}{% if alert.title|length > 30 %}...{% endif %}</strong>
+                                <br><small class="text-muted">{{ alert.location or '-' }}</small>
+                            </td>
+                            <td><span class="badge bg-info text-dark">{{ alert.alert_type | title }}</span></td>
+                            <td>
+                                {% set sev_colors = {'critical': 'danger', 'high': 'warning', 'medium': 'info', 'low': 'secondary'} %}
+                                <span class="badge bg-{{ sev_colors.get(alert.severity, 'secondary') }}">{{ alert.severity | title }}</span>
+                            </td>
+                            <td>
+                                {% set stat_colors = {'active': 'danger', 'responding': 'warning', 'resolved': 'success'} %}
+                                <span class="badge bg-{{ stat_colors.get(alert.status, 'secondary') }}">{{ alert.status | title }}</span>
+                            </td>
+                            <td><small>{{ alert.created_at.strftime('%d %b') }}</small></td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="5" class="text-center text-muted py-3">No alerts recorded yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Disaster Incidents -->
+        <div class="col-lg-5">
+            <div class="section-header">
+                <h5><i class="bi bi-cloud-lightning me-2 text-warning"></i>Disaster Incidents</h5>
+            </div>
+            <div class="table-container">
+                {% for incident in incidents %}
+                <div class="card-modern p-3 mb-2">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <strong>{{ incident.title }}</strong>
+                            <br>
+                            <small class="text-muted">
+                                <i class="bi bi-tag me-1"></i>{{ incident.incident_type | title }}
+                                &bull; <i class="bi bi-people me-1"></i>{{ incident.affected_population }} affected
+                            </small>
+                        </div>
+                        <span class="badge bg-{% if incident.status == 'ongoing' %}danger{% elif incident.status == 'contained' %}warning{% else %}success{% endif %} align-self-start">
+                            {{ incident.status | title }}
+                        </span>
+                    </div>
+                </div>
+                {% else %}
+                <p class="text-center text-muted py-3">No incidents logged.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Relief Resources -->
+    <div class="mt-4">
+        <div class="section-header">
+            <h5><i class="bi bi-box-seam me-2 text-success"></i>Relief Resources Inventory</h5>
+            <span class="badge bg-warning">{{ emergency_stats.low_stock_resources }} Low Stock</span>
+        </div>
+        <div class="row g-3">
+            {% for resource in resources %}
+            <div class="col-md-4 col-lg-3">
+                <div class="card-modern p-3 text-center {% if resource.is_low_stock %}border-danger{% endif %}">
+                    {% set res_icons = {'food': '🍚', 'water': '💧', 'medicine': '💊', 'shelter': '🏕️', 'equipment': '🔧', 'clothing': '👕'} %}
+                    <div style="font-size: 2rem;">{{ res_icons.get(resource.category, '📦') }}</div>
+                    <h6 class="fw-bold mt-2 mb-1">{{ resource.resource_name }}</h6>
+                    <p class="mb-1">
+                        <span class="fw-bold {% if resource.is_low_stock %}text-danger{% else %}text-success{% endif %}">
+                            {{ resource.quantity }}
+                        </span>
+                        {{ resource.unit }}
+                    </p>
+                    <small class="text-muted">{{ resource.location or 'Central Store' }}</small>
+                    {% if resource.is_low_stock %}
+                    <div class="mt-1"><span class="badge bg-danger">Low Stock</span></div>
+                    {% endif %}
+                    {% if resource.is_expired %}
+                    <div class="mt-1"><span class="badge bg-dark">Expired</span></div>
+                    {% endif %}
+                </div>
+            </div>
+            {% else %}
+            <div class="col-12">
+                <p class="text-center text-muted py-3">No relief resources added yet.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+</div>
+{% endblock %}

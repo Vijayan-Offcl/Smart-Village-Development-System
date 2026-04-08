@@ -1,0 +1,570 @@
+{% extends 'base.html' %}
+{% block title %}AI & Data Analytics Dashboard - Smart Village{% endblock %}
+{% block content %}
+<style>
+.analytics-hero { background: linear-gradient(135deg, #1e1b4b 0%, #312e81 60%, #4338ca 100%); color: white; padding: 2.5rem 0; margin-top: 60px; }
+.analytics-hero h2 { font-weight: 800; }
+.chart-card { background: white; border-radius: var(--radius-lg); box-shadow: var(--shadow-md); border: 1px solid rgba(0,0,0,0.06); overflow: hidden; }
+.chart-card-header { padding: 1rem 1.4rem 0.5rem; display: flex; justify-content: space-between; align-items: center; }
+.chart-card-title { font-weight: 700; font-size: 0.9rem; display: flex; align-items: center; gap: 0.5rem; }
+.chart-card-body { padding: 0.5rem 1.2rem 1.2rem; }
+.ai-card { background: linear-gradient(135deg, #1e1b4b, #312e81); color: white; border-radius: var(--radius-lg); padding: 1.5rem; }
+.ai-card h6 { color: #c7d2fe; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; }
+.predict-item { display: flex; align-items: center; gap: 0.75rem; padding: 0.65rem 0.9rem; border-radius: 10px; margin-bottom: 0.5rem; }
+.predict-up { background: rgba(16,185,129,0.15); border-left: 3px solid #10b981; }
+.predict-stable { background: rgba(245,158,11,0.15); border-left: 3px solid #f59e0b; }
+.predict-down { background: rgba(239,68,68,0.15); border-left: 3px solid #ef4444; }
+.water-alert { border-radius: 10px; padding: 0.65rem 0.9rem; margin-bottom: 0.5rem; }
+.water-critical { background: rgba(239,68,68,0.15); border-left: 3px solid #ef4444; }
+.water-low { background: rgba(245,158,11,0.15); border-left: 3px solid #f59e0b; }
+.water-ok { background: rgba(16,185,129,0.15); border-left: 3px solid #10b981; }
+.chatbot-wrap { background: white; border-radius: var(--radius-lg); box-shadow: var(--shadow-md); border: 1px solid rgba(0,0,0,0.06); overflow: hidden; }
+.chatbot-header { background: linear-gradient(135deg, #4338ca, #6d28d9); padding: 1rem 1.5rem; color: white; display: flex; align-items: center; gap: 0.75rem; }
+.bot-avatar { width: 40px; height: 40px; background: rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+.chat-messages { height: 280px; overflow-y: auto; padding: 1rem; background: #f8fafc; }
+.chat-bubble { max-width: 85%; padding: 0.65rem 1rem; border-radius: 16px; font-size: 0.85rem; margin-bottom: 0.5rem; line-height: 1.5; }
+.bubble-bot { background: white; border: 1px solid #e2e8f0; border-bottom-left-radius: 4px; margin-right: auto; }
+.bubble-user { background: linear-gradient(135deg, #4338ca, #6d28d9); color: white; border-bottom-right-radius: 4px; margin-left: auto; }
+.chat-input-area { padding: 0.75rem 1rem; background: white; border-top: 1px solid #e2e8f0; display: flex; gap: 0.5rem; }
+.chat-input { flex: 1; border: 1.5px solid #e2e8f0; border-radius: 20px; padding: 0.5rem 1rem; font-size: 0.85rem; outline: none; }
+.chat-input:focus { border-color: #4338ca; }
+.chat-send-btn { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg,#4338ca,#6d28d9); border: none; color: white; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.2s; }
+.chat-send-btn:hover { transform: scale(1.1); }
+.quick-chip { padding: 0.3rem 0.75rem; border-radius: 20px; background: rgba(67,56,202,0.08); border: 1.5px solid rgba(67,56,202,0.2); color: #4338ca; font-size: 0.78rem; font-weight: 600; cursor: pointer; white-space: nowrap; transition: all 0.18s; }
+.quick-chip:hover { background: #4338ca; color: white; }
+.kpi-mini { text-align: center; padding: 0.8rem 0.5rem; }
+.kpi-mini .num { font-size: 1.5rem; font-weight: 800; }
+.kpi-mini .lbl { font-size: 0.72rem; color: var(--text-muted); }
+.tab-btn { padding: 0.4rem 1rem; border-radius: 20px; border: 1.5px solid rgba(67,56,202,0.25); background: transparent; color: #4338ca; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+.tab-btn.active, .tab-btn:hover { background: #4338ca; color: white; border-color: #4338ca; }
+.weather-card { background: linear-gradient(135deg,#0ea5e9,#0284c7); color:white; border-radius:12px; padding:1rem; }
+.dev-progress-bar { height: 10px; border-radius: 10px; background: #e2e8f0; overflow: hidden; margin-bottom: 0.3rem; }
+.dev-progress-fill { height: 100%; border-radius: 10px; transition: width 1.2s ease; }
+</style>
+
+<div class="analytics-hero">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-1">
+                    <span class="badge" style="background:rgba(167,139,250,0.25);color:#c4b5fd;font-size:0.72rem;letter-spacing:1px;">AI POWERED</span>
+                    <span class="badge" style="background:rgba(16,185,129,0.2);color:#6ee7b7;font-size:0.72rem;">LIVE DATA</span>
+                </div>
+                <h2><i class="bi bi-graph-up-arrow me-2"></i>📊 AI & Data Analytics Dashboard</h2>
+                <p class="mb-0" style="opacity:0.8;">Population • Budget • Water • Electricity • Complaints • AI Predictions • Chatbot</p>
+            </div>
+            <div class="d-flex gap-2 flex-wrap">
+                <a href="{{ url_for('modules.modules_hub') }}" class="btn btn-light btn-sm"><i class="bi bi-grid me-1"></i>All Modules</a>
+                <button class="btn btn-sm" style="background:rgba(255,255,255,0.15);color:white;border:1px solid rgba(255,255,255,0.3);" onclick="window.print()"><i class="bi bi-printer me-1"></i>Print Report</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container dashboard-section">
+
+    <!-- ── KPI Stats Row ── -->
+    <div class="row g-3 mb-4">
+        <div class="col-xl-2 col-md-4 col-6">
+            <div class="stat-card"><div class="stat-icon green"><i class="bi bi-people-fill"></i></div>
+            <div class="stat-info"><h4 data-counter="{{ pop_total }}">0</h4><p>Population</p></div></div>
+        </div>
+        <div class="col-xl-2 col-md-4 col-6">
+            <div class="stat-card"><div class="stat-icon blue"><i class="bi bi-chat-dots-fill"></i></div>
+            <div class="stat-info"><h4 data-counter="{{ complaint_stats.total }}">0</h4><p>Complaints</p></div></div>
+        </div>
+        <div class="col-xl-2 col-md-4 col-6">
+            <div class="stat-card"><div class="stat-icon amber"><i class="bi bi-currency-rupee"></i></div>
+            <div class="stat-info"><h4>₹{{ (total_allocated / 100000)|round(1) }}L</h4><p>Budget</p></div></div>
+        </div>
+        <div class="col-xl-2 col-md-4 col-6">
+            <div class="stat-card"><div class="stat-icon purple"><i class="bi bi-file-earmark-text"></i></div>
+            <div class="stat-info"><h4 data-counter="{{ module_stats.services }}">0</h4><p>Services</p></div></div>
+        </div>
+        <div class="col-xl-2 col-md-4 col-6">
+            <div class="stat-card"><div class="stat-icon cyan"><i class="bi bi-briefcase-fill"></i></div>
+            <div class="stat-info"><h4 data-counter="{{ module_stats.jobs }}">0</h4><p>Active Jobs</p></div></div>
+        </div>
+        <div class="col-xl-2 col-md-4 col-6">
+            <div class="stat-card"><div class="stat-icon red"><i class="bi bi-exclamation-triangle"></i></div>
+            <div class="stat-info"><h4 data-counter="{{ module_stats.emergencies }}">0</h4><p>Emergencies</p></div></div>
+        </div>
+    </div>
+
+    <!-- ── Row 1: Population by Ward + Budget ── -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-5">
+            <div class="chart-card h-100">
+                <div class="chart-card-header">
+                    <div class="chart-card-title"><i class="bi bi-pie-chart-fill text-primary"></i> Population by Ward</div>
+                    <span class="badge" style="background:#dbeafe;color:#1d4ed8;font-size:0.72rem;">2026 Survey</span>
+                </div>
+                <div class="chart-card-body">
+                    <div style="height:260px;"><canvas id="popChart"></canvas></div>
+                    <div class="row g-2 mt-2" id="ward-kpis">
+                        {% if pop_records %}
+                            {% for p in pop_records[:4] %}
+                            <div class="col-6">
+                                <div class="kpi-mini card-modern">
+                                    <div class="num" style="color:#4338ca;">{{ p.total_population }}</div>
+                                    <div class="lbl">{{ p.ward }}</div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                        <div class="col-6"><div class="kpi-mini card-modern"><div class="num" style="color:#4338ca;">1,240</div><div class="lbl">Ward 1</div></div></div>
+                        <div class="col-6"><div class="kpi-mini card-modern"><div class="num" style="color:#10b981;">980</div><div class="lbl">Ward 2</div></div></div>
+                        <div class="col-6"><div class="kpi-mini card-modern"><div class="num" style="color:#f59e0b;">760</div><div class="lbl">Ward 3</div></div></div>
+                        <div class="col-6"><div class="kpi-mini card-modern"><div class="num" style="color:#ef4444;">640</div><div class="lbl">Ward 4</div></div></div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="chart-card h-100">
+                <div class="chart-card-header">
+                    <div class="chart-card-title"><i class="bi bi-bar-chart-fill text-success"></i> Budget Allocation vs Spending</div>
+                    <div class="d-flex gap-1">
+                        <span style="width:10px;height:10px;border-radius:50%;background:#3b82f6;display:inline-block;"></span><small class="text-muted me-2">Allocated</small>
+                        <span style="width:10px;height:10px;border-radius:50%;background:#10b981;display:inline-block;"></span><small class="text-muted">Spent</small>
+                    </div>
+                </div>
+                <div class="chart-card-body">
+                    <div style="height:200px;"><canvas id="budgetChart"></canvas></div>
+                    <div class="row g-2 mt-2">
+                        <div class="col-4 text-center">
+                            <div class="kpi-mini card-modern">
+                                <div class="num text-primary">₹{{ (total_allocated/100000)|round(1) }}L</div>
+                                <div class="lbl">Total Allocated</div>
+                            </div>
+                        </div>
+                        <div class="col-4 text-center">
+                            <div class="kpi-mini card-modern">
+                                <div class="num text-success">₹{{ (total_spent/100000)|round(1) }}L</div>
+                                <div class="lbl">Total Spent</div>
+                            </div>
+                        </div>
+                        <div class="col-4 text-center">
+                            <div class="kpi-mini card-modern">
+                                <div class="num text-warning">₹{{ ((total_allocated - total_spent)/100000)|round(1) }}L</div>
+                                <div class="lbl">Balance</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Row 2: Water + Electricity Trends ── -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-6">
+            <div class="chart-card">
+                <div class="chart-card-header">
+                    <div class="chart-card-title"><i class="bi bi-droplet-fill" style="color:#0ea5e9;"></i> Water Usage Trend (Monthly)</div>
+                    <div class="d-flex gap-1">
+                        <button class="tab-btn active" onclick="switchWater('2025', this)">2025</button>
+                        <button class="tab-btn" onclick="switchWater('2024', this)">2024</button>
+                    </div>
+                </div>
+                <div class="chart-card-body">
+                    <div style="height:220px;"><canvas id="waterChart"></canvas></div>
+                    <div class="row g-2 mt-2">
+                        <div class="col-4"><div class="kpi-mini card-modern"><div class="num" style="color:#0ea5e9;">120L</div><div class="lbl">Avg Daily/HH</div></div></div>
+                        <div class="col-4"><div class="kpi-mini card-modern"><div class="num text-success">78%</div><div class="lbl">Tank Full Avg</div></div></div>
+                        <div class="col-4"><div class="kpi-mini card-modern"><div class="num text-warning">3</div><div class="lbl">Shortage Alerts</div></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="chart-card">
+                <div class="chart-card-header">
+                    <div class="chart-card-title"><i class="bi bi-lightning-charge-fill text-warning"></i> Electricity Usage Trend (Monthly)</div>
+                    <div class="d-flex gap-1">
+                        <button class="tab-btn active" onclick="switchElec('2025', this)">2025</button>
+                        <button class="tab-btn" onclick="switchElec('2024', this)">2024</button>
+                    </div>
+                </div>
+                <div class="chart-card-body">
+                    <div style="height:220px;"><canvas id="elecChart"></canvas></div>
+                    <div class="row g-2 mt-2">
+                        <div class="col-4"><div class="kpi-mini card-modern"><div class="num text-warning">210</div><div class="lbl">Avg kWh/Month</div></div></div>
+                        <div class="col-4"><div class="kpi-mini card-modern"><div class="num text-success">30%</div><div class="lbl">Solar Share</div></div></div>
+                        <div class="col-4"><div class="kpi-mini card-modern"><div class="num text-danger">2</div><div class="lbl">Power Cuts</div></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Row 3: Complaint Status + AI Predictions ── -->
+    <div class="row g-4 mb-4">
+        <!-- Complaint donut + breakdown -->
+        <div class="col-lg-4">
+            <div class="chart-card h-100">
+                <div class="chart-card-header">
+                    <div class="chart-card-title"><i class="bi bi-chat-dots text-info"></i> Complaint Status</div>
+                    <span class="badge" style="background:#dbeafe;color:#1d4ed8;font-size:0.72rem;">This Year</span>
+                </div>
+                <div class="chart-card-body">
+                    <div style="height:180px;"><canvas id="complaintChart"></canvas></div>
+                    <div class="row g-2 mt-2">
+                        <div class="col-4 text-center">
+                            <div class="kpi-mini card-modern" style="border-top:3px solid #f59e0b;">
+                                <div class="num text-warning">{{ complaint_stats.pending }}</div>
+                                <div class="lbl">Pending</div>
+                            </div>
+                        </div>
+                        <div class="col-4 text-center">
+                            <div class="kpi-mini card-modern" style="border-top:3px solid #3b82f6;">
+                                <div class="num text-primary">{{ complaint_stats.in_progress }}</div>
+                                <div class="lbl">In Progress</div>
+                            </div>
+                        </div>
+                        <div class="col-4 text-center">
+                            <div class="kpi-mini card-modern" style="border-top:3px solid #10b981;">
+                                <div class="num text-success">{{ complaint_stats.resolved }}</div>
+                                <div class="lbl">Resolved</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <div class="d-flex justify-content-between mb-1"><small class="text-muted">Resolution Rate</small><small class="fw-bold text-success">{{ ((complaint_stats.resolved / complaint_stats.total * 100) if complaint_stats.total > 0 else 0)|round(1) }}%</small></div>
+                        <div class="progress" style="height:8px;"><div class="progress-bar bg-success" style="width:{{ ((complaint_stats.resolved / complaint_stats.total * 100) if complaint_stats.total > 0 else 0)|round(1) }}%"></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Predictive Insights -->
+        <div class="col-lg-8">
+            <div class="ai-card h-100">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <div style="width:38px;height:38px;background:rgba(167,139,250,0.25);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;">🤖</div>
+                    <div>
+                        <div style="font-weight:800;font-size:1rem;">AI Predictive Insights</div>
+                        <div style="font-size:0.75rem;color:#a5b4fc;">Powered by pattern analysis on village data</div>
+                    </div>
+                    <div class="ms-auto"><span class="badge" style="background:rgba(16,185,129,0.25);color:#6ee7b7;font-size:0.7rem;animation:pulse 2s infinite;">● LIVE</span></div>
+                </div>
+                <div class="row g-3">
+                    <!-- Crop Yield -->
+                    <div class="col-md-6">
+                        <div style="background:rgba(255,255,255,0.07);border-radius:12px;padding:1rem;">
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <span style="font-size:1.3rem;">🌾</span>
+                                <span style="font-weight:700;color:#e0e7ff;">Crop Yield Prediction</span>
+                            </div>
+                            <p style="font-size:0.78rem;color:#a5b4fc;margin-bottom:0.75rem;">Based on soil moisture, weather &amp; historical data:</p>
+                            <div class="predict-item predict-up">
+                                <span style="font-size:1.1rem;">🌾</span>
+                                <div>
+                                    <div style="font-weight:700;font-size:0.85rem;color:#6ee7b7;">Paddy</div>
+                                    <div style="font-size:0.78rem;color:#d1fae5;">↑ 12% increase expected</div>
+                                </div>
+                            </div>
+                            <div class="predict-item predict-stable">
+                                <span style="font-size:1.1rem;">🥜</span>
+                                <div>
+                                    <div style="font-weight:700;font-size:0.85rem;color:#fcd34d;">Groundnut</div>
+                                    <div style="font-size:0.78rem;color:#fef3c7;">→ Stable yield forecast</div>
+                                </div>
+                            </div>
+                            <div class="predict-item predict-down">
+                                <span style="font-size:1.1rem;">🎋</span>
+                                <div>
+                                    <div style="font-weight:700;font-size:0.85rem;color:#fca5a5;">Sugarcane</div>
+                                    <div style="font-size:0.78rem;color:#fee2e2;">↓ 5% due to water shortage</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Water Shortage -->
+                    <div class="col-md-6">
+                        <div style="background:rgba(255,255,255,0.07);border-radius:12px;padding:1rem;">
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <span style="font-size:1.3rem;">💧</span>
+                                <span style="font-weight:700;color:#e0e7ff;">Water Shortage Prediction</span>
+                            </div>
+                            <p style="font-size:0.78rem;color:#a5b4fc;margin-bottom:0.75rem;">Based on tank levels &amp; consumption patterns:</p>
+                            <div class="water-alert water-critical">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span style="font-weight:700;font-size:0.85rem;color:#fca5a5;">Ward 3</span>
+                                    <span class="badge bg-danger" style="font-size:0.7rem;">Critical</span>
+                                </div>
+                                <div style="font-size:0.78rem;color:#fee2e2;">⚠️ Shortage in 15 days</div>
+                            </div>
+                            <div class="water-alert water-low">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span style="font-weight:700;font-size:0.85rem;color:#fcd34d;">Ward 5</span>
+                                    <span class="badge bg-warning text-dark" style="font-size:0.7rem;">Low Risk</span>
+                                </div>
+                                <div style="font-size:0.78rem;color:#fef3c7;">⚠️ Low supply by month-end</div>
+                            </div>
+                            <div class="water-alert water-ok">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span style="font-weight:700;font-size:0.85rem;color:#6ee7b7;">Other Wards</span>
+                                    <span class="badge bg-success" style="font-size:0.7rem;">Sufficient</span>
+                                </div>
+                                <div style="font-size:0.78rem;color:#d1fae5;">✅ Supply adequate</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Row 4: Village Dev Progress + Weather ── -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-8">
+            <div class="chart-card h-100">
+                <div class="chart-card-header">
+                    <div class="chart-card-title"><i class="bi bi-building-fill-up text-success"></i> Village Development Progress</div>
+                    <span class="badge" style="background:#dcfce7;color:#166534;font-size:0.72rem;">FY 2025-26</span>
+                </div>
+                <div class="chart-card-body pt-2">
+                    {% set projects = [
+                        ('Road Construction','#3b82f6',82),
+                        ('Water Pipeline','#0ea5e9',65),
+                        ('Solar Energy','#f59e0b',50),
+                        ('School Renovation','#10b981',90),
+                        ('Healthcare Center','#8b5cf6',40),
+                        ('Drainage System','#ef4444',30)
+                    ] %}
+                    {% for name, color, pct in projects %}
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span style="font-size:0.85rem;font-weight:600;">{{ name }}</span>
+                            <span style="font-size:0.82rem;font-weight:700;color:{{ color }};">{{ pct }}%</span>
+                        </div>
+                        <div class="dev-progress-bar">
+                            <div class="dev-progress-fill" style="width:{{ pct }}%;background:{{ color }};"></div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="weather-card mb-3">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div style="font-size:0.75rem;opacity:0.8;text-transform:uppercase;letter-spacing:1px;">Today's Weather</div>
+                        <div style="font-size:2.5rem;font-weight:800;line-height:1.1;">32°C</div>
+                        <div style="font-size:0.9rem;opacity:0.9;">Mostly Sunny</div>
+                        <div style="font-size:0.78rem;opacity:0.75;margin-top:0.3rem;">Village – March 16, 2026</div>
+                    </div>
+                    <div style="font-size:4rem;opacity:0.9;">☀️</div>
+                </div>
+                <div class="row g-2 mt-2">
+                    <div class="col-4 text-center" style="background:rgba(255,255,255,0.1);border-radius:8px;padding:0.5rem;">
+                        <div style="font-size:0.7rem;opacity:0.7;">Humidity</div>
+                        <div style="font-weight:700;font-size:0.95rem;">68%</div>
+                    </div>
+                    <div class="col-4 text-center" style="background:rgba(255,255,255,0.1);border-radius:8px;padding:0.5rem;">
+                        <div style="font-size:0.7rem;opacity:0.7;">Wind</div>
+                        <div style="font-weight:700;font-size:0.95rem;">14 km/h</div>
+                    </div>
+                    <div class="col-4 text-center" style="background:rgba(255,255,255,0.1);border-radius:8px;padding:0.5rem;">
+                        <div style="font-size:0.7rem;opacity:0.7;">Rainfall</div>
+                        <div style="font-weight:700;font-size:0.95rem;">0 mm</div>
+                    </div>
+                </div>
+            </div>
+            <!-- 5-day forecast -->
+            <div class="chart-card p-3">
+                <div class="chart-card-title mb-2" style="font-size:0.82rem;"><i class="bi bi-calendar3 text-info"></i> 5-Day Forecast</div>
+                {% set forecast = [('Mon','🌤️','33°','26°'),('Tue','⛅','30°','25°'),('Wed','🌧️','27°','22°'),('Thu','🌦️','29°','23°'),('Fri','☀️','34°','27°')] %}
+                {% for day, icon, hi, lo in forecast %}
+                <div class="d-flex justify-content-between align-items-center py-1" style="border-bottom:1px solid #f1f5f9;">
+                    <span style="font-size:0.82rem;font-weight:600;width:35px;">{{ day }}</span>
+                    <span>{{ icon }}</span>
+                    <span style="font-size:0.82rem;font-weight:700;color:#ef4444;">{{ hi }}</span>
+                    <span style="font-size:0.82rem;color:#6b7280;">{{ lo }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- ── AI Village Chatbot ── -->
+    <div class="chatbot-wrap mb-2">
+        <div class="chatbot-header">
+            <div class="bot-avatar"><i class="bi bi-robot"></i></div>
+            <div>
+                <div style="font-weight:700;font-size:0.95rem;">AI Village Assistant</div>
+                <div style="font-size:0.75rem;opacity:0.85;">Ask about services, schemes, water, population &amp; more</div>
+            </div>
+            <div class="ms-auto d-flex align-items-center gap-1">
+                <div style="width:8px;height:8px;background:#6ee7b7;border-radius:50%;animation:pulse 2s infinite;"></div>
+                <span style="font-size:0.75rem;color:#a5b4fc;">Online</span>
+            </div>
+        </div>
+        <!-- Quick Chips -->
+        <div style="padding:0.75rem 1rem;background:#f8fafc;border-bottom:1px solid #e2e8f0;display:flex;gap:0.5rem;flex-wrap:wrap;">
+            <button class="quick-chip" onclick="sendChip(this)">💧 Water supply status</button>
+            <button class="quick-chip" onclick="sendChip(this)">🎓 Scholarship info</button>
+            <button class="quick-chip" onclick="sendChip(this)">📋 File a complaint</button>
+            <button class="quick-chip" onclick="sendChip(this)">⚡ Power cut schedule</button>
+            <button class="quick-chip" onclick="sendChip(this)">📊 Village population</button>
+            <button class="quick-chip" onclick="sendChip(this)">🌾 Crop scheme</button>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+            <div class="d-flex gap-2 mb-2 align-items-end">
+                <div style="width:28px;height:28px;background:linear-gradient(135deg,#4338ca,#6d28d9);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.85rem;flex-shrink:0;">🤖</div>
+                <div class="chat-bubble bubble-bot">
+                    👋 Hello! I'm the <strong>Smart Village AI Assistant</strong>. I can help you with water supply, electricity, scholarships, complaints, government schemes, and more!<br><br>Try clicking the quick options above or type your question below.
+                </div>
+            </div>
+        </div>
+        <div class="chat-input-area">
+            <input type="text" id="chatInput" class="chat-input" placeholder="Ask me anything about the village..." onkeypress="if(event.key==='Enter') sendMessage()">
+            <button class="chat-send-btn" onclick="sendMessage()"><i class="bi bi-send-fill" style="font-size:0.85rem;"></i></button>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    // ── Common colours ──
+    const COLORS = ['#10b981','#3b82f6','#f59e0b','#8b5cf6','#ef4444','#0694a2','#ec4899','#84cc16'];
+
+    // ── Population Donut ──
+    const popLabels = [{% for p in pop_records %}'{{ p.ward }}'{% if not loop.last %}, {% endif %}{% endfor %}] || ['Ward 1','Ward 2','Ward 3','Ward 4'];
+    const popData   = [{% for p in pop_records %}{{ p.total_population }}{% if not loop.last %}, {% endif %}{% endfor %}] || [1240,980,760,640];
+    new Chart(document.getElementById('popChart'), {
+        type: 'doughnut',
+        data: { labels: popLabels, datasets: [{ data: popData, backgroundColor: COLORS, borderWidth: 0, hoverOffset: 8 }] },
+        options: { responsive:true, maintainAspectRatio:false, cutout:'62%', plugins:{ legend:{ position:'bottom', labels:{ font:{size:11}, usePointStyle:true, pointStyle:'circle', padding:12 } } } }
+    });
+
+    // ── Budget Bar ──
+    const budgetLabels = [{% for b in budgets %}'{{ b.department }}'{% if not loop.last %},{% endif %}{% endfor %}] || ['Water','Roads','Education','Health','Agriculture'];
+    const budgetAlloc  = [{% for b in budgets %}{{ b.allocated_amount }}{% if not loop.last %},{% endif %}{% endfor %}] || [500000,800000,300000,400000,250000];
+    const budgetSpent  = [{% for b in budgets %}{{ b.spent_amount }}{% if not loop.last %},{% endif %}{% endfor %}] || [420000,650000,280000,310000,200000];
+    new Chart(document.getElementById('budgetChart'), {
+        type: 'bar',
+        data: { labels: budgetLabels, datasets: [
+            { label:'Allocated', data:budgetAlloc, backgroundColor:'rgba(59,130,246,0.75)', borderRadius:6 },
+            { label:'Spent',     data:budgetSpent, backgroundColor:'rgba(16,185,129,0.75)', borderRadius:6 }
+        ]},
+        options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } }, scales:{ x:{ grid:{display:false} }, y:{ grid:{color:'rgba(0,0,0,0.04)'} } } }
+    });
+
+    // ── Water Line ──
+    const wLabels = [{% for w in water_data %}'{{ w.month }}'{% if not loop.last %},{% endif %}{% endfor %}] || ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const wData   = [{% for w in water_data %}{{ w.quantity_used }}{% if not loop.last %},{% endif %}{% endfor %}] || [3200,2950,3100,3400,3800,4200,4000,3700,3300,3100,2900,3050];
+    const wCtx = document.getElementById('waterChart').getContext('2d');
+    const wGrad = wCtx.createLinearGradient(0,0,0,200);
+    wGrad.addColorStop(0,'rgba(14,165,233,0.3)'); wGrad.addColorStop(1,'rgba(14,165,233,0.01)');
+    const waterChart = new Chart(wCtx, {
+        type:'line', data:{ labels:wLabels, datasets:[{ label:'Water (KL)', data:wData, borderColor:'#0ea5e9', backgroundColor:wGrad, fill:true, tension:0.4, borderWidth:2.5, pointRadius:4, pointBackgroundColor:'#0ea5e9' }] },
+        options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{x:{grid:{display:false}},y:{grid:{color:'rgba(0,0,0,0.04)'}}} }
+    });
+
+    // ── Electricity Line ──
+    const eLabels = [{% for e in electricity_data %}'{{ e.month }}'{% if not loop.last %},{% endif %}{% endfor %}] || ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const eData   = [{% for e in electricity_data %}{{ e.quantity_used }}{% if not loop.last %},{% endif %}{% endfor %}] || [1800,1650,1900,2100,2400,2700,2600,2450,2200,2000,1850,1950];
+    const eCtx = document.getElementById('elecChart').getContext('2d');
+    const eGrad = eCtx.createLinearGradient(0,0,0,200);
+    eGrad.addColorStop(0,'rgba(245,158,11,0.3)'); eGrad.addColorStop(1,'rgba(245,158,11,0.01)');
+    const elecChart = new Chart(eCtx, {
+        type:'line', data:{ labels:eLabels, datasets:[{ label:'Electricity (kWh)', data:eData, borderColor:'#f59e0b', backgroundColor:eGrad, fill:true, tension:0.4, borderWidth:2.5, pointRadius:4, pointBackgroundColor:'#f59e0b' }] },
+        options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{x:{grid:{display:false}},y:{grid:{color:'rgba(0,0,0,0.04)'}}} }
+    });
+
+    // ── Complaint Donut ──
+    new Chart(document.getElementById('complaintChart'), {
+        type:'doughnut',
+        data:{ labels:['Pending','In Progress','Resolved'],
+               datasets:[{ data:[{{ complaint_stats.pending }},{{ complaint_stats.in_progress }},{{ complaint_stats.resolved }}],
+                           backgroundColor:['#f59e0b','#3b82f6','#10b981'], borderWidth:0, hoverOffset:6 }] },
+        options:{ responsive:true, maintainAspectRatio:false, cutout:'65%', plugins:{ legend:{ position:'bottom', labels:{ font:{size:11}, usePointStyle:true, pointStyle:'circle' } } } }
+    });
+
+    // ── Tab switchers ──
+    window.switchWater = function(year, btn){
+        document.querySelectorAll('#waterChart').forEach(()=>{});
+        btn.closest('.d-flex').querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        const newData = year==='2024' ? [2900,2700,2800,3100,3600,4000,3800,3500,3000,2800,2600,2750] : [3200,2950,3100,3400,3800,4200,4000,3700,3300,3100,2900,3050];
+        waterChart.data.datasets[0].data = newData;
+        waterChart.update();
+    };
+    window.switchElec = function(year, btn){
+        btn.closest('.d-flex').querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        const newData = year==='2024' ? [1600,1500,1700,1900,2200,2500,2400,2250,2000,1800,1650,1750] : [1800,1650,1900,2100,2400,2700,2600,2450,2200,2000,1850,1950];
+        elecChart.data.datasets[0].data = newData;
+        elecChart.update();
+    };
+});
+
+// ── AI Chatbot ──
+const botAnswers = {
+    'water': '💧 <strong>Water Supply:</strong> Morning supply is 6:00–6:45 AM, Evening 5:00–5:45 PM. Current tank level: Ward 1–78%, Ward 2–45%, Ward 3–22% (Critical). Report leakages at /utilities/water.',
+    'scholarship': '🎓 <strong>Scholarships:</strong> NSP (National Scholarship Portal) is open till March 31. Apply at our <a href="/scholarships" class="text-primary">Scholarships page</a>. SC/ST, OBC, and minority students eligible.',
+    'complaint': '📋 <strong>File a Complaint:</strong> You can submit complaints at the <a href="/complaint/new" class="text-primary">Complaint Portal</a>. Avg resolution time: 24-48 hours. Track status after login.',
+    'power': '⚡ <strong>Power Cut Schedule:</strong> No cuts scheduled for Ward 1/2. Ward 3 outer area: March 18 (12 hrs). EB Helpline: 1800-XXX-XXXX.',
+    'electricity': '⚡ <strong>Power Cut Schedule:</strong> No cuts scheduled for Ward 1/2. Ward 3: March 18 (12 hrs). EB Helpline: 1800-XXX-XXXX.',
+    'population': '📊 <strong>Village Population:</strong> Total {{ pop_total or "3,620" }} residents across 4 wards. Ward 1: 1,240 | Ward 2: 980 | Ward 3: 760 | Ward 4: 640. Last survey: 2026.',
+    'crop': '🌾 <strong>Crop Schemes:</strong> PM-KISAN: ₹6,000/yr — register at <a href="/egovernance" class="text-primary">E-Governance</a>. Crop insurance available. AI predicts Paddy +12% this season.',
+    'scheme': '🏛️ <strong>Govt Schemes:</strong> PM-KISAN, PMAY Housing, NSP Scholarships, Atal Pension Yojana are active. Check eligibility at <a href="/schemes" class="text-primary">Schemes Portal</a>.',
+    'waste': '♻️ <strong>Waste Collection:</strong> Mon/Wed/Fri mornings 8AM. Use Green bin for wet waste, Blue for dry, Red for hazardous. Report issues at <a href="/waste" class="text-primary">Waste Module</a>.',
+    'health': '🏥 <strong>Healthcare:</strong> Village Health Center open 9AM–4PM Mon–Sat. Emergency: 108. Free checkups for BPL families. View at <a href="/healthcare" class="text-primary">Healthcare Module</a>.',
+    'budget': '💰 <strong>Budget 2025-26:</strong> Total allocated ₹{{ (total_allocated/100000)|round(1) }}L. Road construction: ₹8L, Water: ₹5L, Education: ₹3L, Health: ₹4L.',
+    'default': '🤔 I can help you with: <strong>water supply, power cuts, scholarships, complaints, population data, crop schemes, healthcare, waste collection, and budget info.</strong> Try asking one of those!'
+};
+
+function getBotReply(q){
+    q = q.toLowerCase();
+    if(q.includes('water')) return botAnswers.water;
+    if(q.includes('scholarship')) return botAnswers.scholarship;
+    if(q.includes('complaint')) return botAnswers.complaint;
+    if(q.includes('power')||q.includes('electricity')||q.includes('cut')) return botAnswers.electricity;
+    if(q.includes('population')||q.includes('people')||q.includes('census')) return botAnswers.population;
+    if(q.includes('crop')||q.includes('paddy')||q.includes('farm')) return botAnswers.crop;
+    if(q.includes('scheme')||q.includes('govt')||q.includes('government')) return botAnswers.scheme;
+    if(q.includes('waste')||q.includes('garbage')||q.includes('dustbin')) return botAnswers.waste;
+    if(q.includes('health')||q.includes('hospital')||q.includes('doctor')) return botAnswers.health;
+    if(q.includes('budget')||q.includes('money')||q.includes('fund')) return botAnswers.budget;
+    return botAnswers.default;
+}
+
+function appendBubble(html, isUser){
+    const box = document.getElementById('chatMessages');
+    const wrap = document.createElement('div');
+    wrap.className = 'd-flex gap-2 mb-2 align-items-end' + (isUser?' flex-row-reverse':'');
+    const avatar = isUser ? `<div style="width:28px;height:28px;background:linear-gradient(135deg,#10b981,#059669);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.85rem;flex-shrink:0;">👤</div>`
+                          : `<div style="width:28px;height:28px;background:linear-gradient(135deg,#4338ca,#6d28d9);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.85rem;flex-shrink:0;">🤖</div>`;
+    wrap.innerHTML = avatar + `<div class="chat-bubble ${isUser?'bubble-user':'bubble-bot'}">${html}</div>`;
+    box.appendChild(wrap);
+    box.scrollTop = box.scrollHeight;
+}
+
+function sendMessage(){
+    const inp = document.getElementById('chatInput');
+    const q = inp.value.trim();
+    if(!q) return;
+    appendBubble(q, true);
+    inp.value = '';
+    setTimeout(()=>{ appendBubble(getBotReply(q), false); }, 600);
+}
+
+function sendChip(btn){
+    const q = btn.textContent.trim();
+    appendBubble(q, true);
+    setTimeout(()=>{ appendBubble(getBotReply(q), false); }, 600);
+}
+</script>
+{% endblock %}

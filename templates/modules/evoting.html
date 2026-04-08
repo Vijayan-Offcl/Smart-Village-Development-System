@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block title %}E-Voting - Local Polls{% endblock %}
+{% block content %}
+<div class="dashboard-header" style="margin-top: 60px;">
+    <div class="container">
+        <h2><i class="bi bi-check2-square me-2"></i>E-Voting System</h2>
+        <p>Vote on local decisions and community proposals — secure and anonymous</p>
+    </div>
+</div>
+<div class="container dashboard-section">
+    {% for poll in polls %}
+    <div class="card-modern mb-4 p-4">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+            <div>
+                <h5 style="font-weight:700;">{{ poll.title }}</h5>
+                {% if poll.description %}<p style="font-size:0.9rem;color:var(--text-secondary)">{{ poll.description }}
+                </p>{% endif %}
+                <small class="text-muted"><i class="bi bi-calendar3 me-1"></i>{{ poll.start_date.strftime('%d %b') }} –
+                    {{ poll.end_date.strftime('%d %b %Y') }} | <i class="bi bi-people me-1"></i>{{ poll.total_votes }}
+                    votes cast</small>
+            </div>
+            {% if poll.id in voted_ids %}<span class="badge bg-success"><i
+                    class="bi bi-check-lg me-1"></i>Voted</span>{% else %}<span
+                class="badge bg-warning text-dark">Open</span>{% endif %}
+        </div>
+        {% if poll.id in voted_ids %}
+        <!-- Show Results -->
+        <div class="row g-2">
+            {% set total = poll.total_votes if poll.total_votes > 0 else 1 %}
+            <div class="col-md-4">
+                <div class="p-2 rounded" style="background:rgba(59,130,246,0.08);">
+                    <strong>{{ poll.option_a }}</strong>
+                    <div class="progress mt-1" style="height:8px;">
+                        <div class="progress-bar bg-primary" style="width:{{ (poll.votes_a / total * 100)|round }}%">
+                        </div>
+                    </div>
+                    <small>{{ poll.votes_a }} votes ({{ (poll.votes_a / total * 100)|round(1) }}%)</small>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-2 rounded" style="background:rgba(16,185,129,0.08);">
+                    <strong>{{ poll.option_b }}</strong>
+                    <div class="progress mt-1" style="height:8px;">
+                        <div class="progress-bar bg-success" style="width:{{ (poll.votes_b / total * 100)|round }}%">
+                        </div>
+                    </div>
+                    <small>{{ poll.votes_b }} votes ({{ (poll.votes_b / total * 100)|round(1) }}%)</small>
+                </div>
+            </div>
+            {% if poll.option_c %}
+            <div class="col-md-4">
+                <div class="p-2 rounded" style="background:rgba(245,158,11,0.08);">
+                    <strong>{{ poll.option_c }}</strong>
+                    <div class="progress mt-1" style="height:8px;">
+                        <div class="progress-bar bg-warning" style="width:{{ (poll.votes_c / total * 100)|round }}%">
+                        </div>
+                    </div>
+                    <small>{{ poll.votes_c }} votes ({{ (poll.votes_c / total * 100)|round(1) }}%)</small>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        {% else %}
+        <!-- Voting Form -->
+        <form method="POST" action="{{ url_for('modules.cast_vote', poll_id=poll.id) }}">
+            <div class="d-flex gap-2 flex-wrap">
+                <button type="submit" name="choice" value="a" class="btn btn-outline-primary"
+                    style="border-radius:var(--radius-md);"><i class="bi bi-circle me-1"></i>{{ poll.option_a
+                    }}</button>
+                <button type="submit" name="choice" value="b" class="btn btn-outline-success"
+                    style="border-radius:var(--radius-md);"><i class="bi bi-circle me-1"></i>{{ poll.option_b
+                    }}</button>
+                {% if poll.option_c %}<button type="submit" name="choice" value="c" class="btn btn-outline-warning"
+                    style="border-radius:var(--radius-md);"><i class="bi bi-circle me-1"></i>{{ poll.option_c
+                    }}</button>{% endif %}
+            </div>
+        </form>
+        {% endif %}
+    </div>
+    {% endfor %}
+    {% if not polls %}<div class="empty-state"><i class="bi bi-check2-square"></i>
+        <h5>No Active Polls</h5>
+        <p>Check back later for new polls.</p>
+    </div>{% endif %}
+</div>
+{% endblock %}

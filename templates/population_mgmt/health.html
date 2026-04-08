@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% block title %}Health Monitoring - Smart Village{% endblock %}
+{% block content %}
+<section class="dashboard-header" style="margin-top: 60px;">
+    <div class="container"><h2><i class="bi bi-hospital-fill me-2"></i>Health Monitoring Integration</h2><p>Track pregnant women, vaccinations, and health alerts</p></div>
+</section>
+<div class="container" style="padding-bottom: 3rem;">
+    <!-- Health Alerts -->
+    {% if health_alerts %}
+    <div class="mb-4">
+        {% for alert in health_alerts %}
+        <div class="alert alert-warning d-flex align-items-center gap-2 mb-2"><i class="bi bi-exclamation-triangle-fill"></i>{{ alert }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-3"><div class="pop-stat-card pop-stat-pink"><div class="pop-stat-icon"><i class="bi bi-heart-pulse-fill"></i></div><div class="pop-stat-info"><h3>{{ pregnant_women|length }}</h3><p>Pregnant Women</p></div></div></div>
+        <div class="col-md-3"><div class="pop-stat-card pop-stat-blue"><div class="pop-stat-icon"><i class="bi bi-person-wheelchair"></i></div><div class="pop-stat-info"><h3>{{ disabled_persons|length }}</h3><p>Disabled Persons</p></div></div></div>
+        <div class="col-md-3"><div class="pop-stat-card pop-stat-green"><div class="pop-stat-icon"><i class="bi bi-shield-check"></i></div><div class="pop-stat-info"><h3>{{ vaccinated_children }}</h3><p>Vaccinated Children</p></div></div></div>
+        <div class="col-md-3"><div class="pop-stat-card pop-stat-amber"><div class="pop-stat-icon"><i class="bi bi-activity"></i></div><div class="pop-stat-info"><h3>{{ chronic|length }}</h3><p>Chronic Illness</p></div></div></div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Pregnant Women -->
+        <div class="col-lg-6">
+            <div class="card-modern p-3">
+                <h6 class="fw-bold mb-3"><i class="bi bi-heart-pulse-fill text-danger me-2"></i>Pregnant Women ({{ pregnant_women|length }})</h6>
+                {% if pregnant_women %}
+                {% for pw in pregnant_women %}
+                <div class="pop-event-item">
+                    <div class="pop-event-icon" style="background: rgba(236,72,153,0.1); color: #ec4899;"><i class="bi bi-heart-fill"></i></div>
+                    <div>
+                        <strong>{{ pw.full_name }}</strong> <small class="text-muted">Age {{ pw.age }}</small>
+                        <br><small class="text-muted">{{ pw.ward or 'N/A' }} • {{ pw.citizen_uid }}</small>
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}<p class="text-muted text-center py-3">No pregnant women registered.</p>{% endif %}
+            </div>
+        </div>
+
+        <!-- Disabled Persons -->
+        <div class="col-lg-6">
+            <div class="card-modern p-3">
+                <h6 class="fw-bold mb-3"><i class="bi bi-person-wheelchair text-primary me-2"></i>Disabled Persons ({{ disabled_persons|length }})</h6>
+                {% if disabled_persons %}
+                {% for dp in disabled_persons %}
+                <div class="pop-event-item">
+                    <div class="pop-event-icon" style="background: rgba(59,130,246,0.1); color: #3b82f6;"><i class="bi bi-person-wheelchair"></i></div>
+                    <div>
+                        <strong>{{ dp.full_name }}</strong> <small class="text-muted">Age {{ dp.age }}</small>
+                        <br><small class="text-muted">{{ dp.disability_type or 'Not specified' }}</small>
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}<p class="text-muted text-center py-3">No disabled persons registered.</p>{% endif %}
+            </div>
+        </div>
+
+        <!-- Children Vaccination Status -->
+        <div class="col-12">
+            <div class="card-modern p-3">
+                <h6 class="fw-bold mb-3"><i class="bi bi-shield-check text-success me-2"></i>Children Under 5 - Vaccination Status</h6>
+                {% if children %}
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0">
+                        <thead><tr><th>Name</th><th>Age</th><th>Gender</th><th>Ward</th><th>Status</th><th>Action</th></tr></thead>
+                        <tbody>
+                            {% for c in children %}
+                            <tr>
+                                <td><strong>{{ c.full_name }}</strong></td>
+                                <td>{{ c.age }} yrs</td>
+                                <td>{{ c.gender }}</td>
+                                <td>{{ c.ward or '–' }}</td>
+                                <td><span class="badge bg-{{ 'success' if c.vaccinations.count() > 0 else 'warning' }}-subtle text-{{ 'success' if c.vaccinations.count() > 0 else 'warning' }}">{{ 'Vaccinated' if c.vaccinations.count() > 0 else 'Pending' }}</span></td>
+                                <td><a href="{{ url_for('pop_mgmt.citizen_detail', cid=c.id) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i></a></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}<p class="text-muted text-center py-3">No children under 5 registered.</p>{% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

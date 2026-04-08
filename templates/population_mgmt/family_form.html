@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Add' }} Family - Smart Village{% endblock %}
+{% block content %}
+<section class="dashboard-header" style="margin-top: 60px;">
+    <div class="container"><h2><i class="bi bi-house-add-fill me-2"></i>{{ 'Edit Family' if family else 'Add New Family' }}</h2><p>Register a new family unit</p></div>
+</section>
+<div class="container" style="padding-bottom: 3rem;">
+    <div class="row justify-content-center"><div class="col-lg-9">
+        <form method="POST" class="form-modern">
+            <h6 class="fw-bold mb-3"><i class="bi bi-info-circle text-primary me-2"></i>Basic Information</h6>
+            <div class="row g-3 mb-4">
+                <div class="col-md-6"><label class="form-label-custom">Family Name *</label><input type="text" name="family_name" class="form-control" value="{{ family.family_name if family else '' }}" required></div>
+                <div class="col-md-6"><label class="form-label-custom">Head of Family *</label><input type="text" name="head_name" class="form-control" value="{{ family.head_name if family else '' }}" required></div>
+                <div class="col-md-4"><label class="form-label-custom">Head Phone</label><input type="text" name="head_phone" class="form-control" value="{{ family.head_phone if family else '' }}"></div>
+                <div class="col-md-4"><label class="form-label-custom">Head Aadhaar</label><input type="text" name="head_aadhaar" class="form-control" value="{{ family.head_aadhaar if family else '' }}"></div>
+                <div class="col-md-4"><label class="form-label-custom">Ward</label><input type="text" name="ward" class="form-control" value="{{ family.ward if family else '' }}"></div>
+            </div>
+            <h6 class="fw-bold mb-3"><i class="bi bi-geo-alt text-danger me-2"></i>Address & GPS</h6>
+            <div class="row g-3 mb-4">
+                <div class="col-md-3"><label class="form-label-custom">House Number</label><input type="text" name="house_number" class="form-control" value="{{ family.house_number if family else '' }}"></div>
+                <div class="col-md-5"><label class="form-label-custom">Street</label><input type="text" name="street" class="form-control" value="{{ family.street if family else '' }}"></div>
+                <div class="col-md-2"><label class="form-label-custom">Latitude</label><input type="number" step="any" name="gps_latitude" class="form-control" value="{{ family.gps_latitude if family else '0.0' }}"></div>
+                <div class="col-md-2"><label class="form-label-custom">Longitude</label><input type="number" step="any" name="gps_longitude" class="form-control" value="{{ family.gps_longitude if family else '0.0' }}"></div>
+            </div>
+            <h6 class="fw-bold mb-3"><i class="bi bi-currency-rupee text-success me-2"></i>Economic Status</h6>
+            <div class="row g-3 mb-4">
+                <div class="col-md-3"><label class="form-label-custom">Status *</label><select name="economic_status" class="form-select"><option value="BPL" {{ 'selected' if family and family.economic_status == 'BPL' }}>BPL</option><option value="APL" {{ 'selected' if family and family.economic_status == 'APL' }}>APL</option></select></div>
+                <div class="col-md-3"><label class="form-label-custom">Ration Card</label><select name="ration_card_type" class="form-select"><option value="">None</option><option value="AAY">AAY</option><option value="PHH">PHH</option><option value="NPHH">NPHH</option></select></div>
+                <div class="col-md-3"><label class="form-label-custom">Annual Income (₹)</label><input type="number" name="annual_income" class="form-control" value="{{ family.annual_income if family else '0' }}"></div>
+                <div class="col-md-3"><label class="form-label-custom">Land (acres)</label><input type="number" step="0.1" name="land_area_acres" class="form-control" value="{{ family.land_area_acres if family else '0' }}"></div>
+            </div>
+            <h6 class="fw-bold mb-3"><i class="bi bi-house-check text-info me-2"></i>Amenities</h6>
+            <div class="row g-3 mb-4">
+                <div class="col-auto"><div class="form-check"><input class="form-check-input" type="checkbox" name="owns_house" id="oh" {{ 'checked' if family and family.owns_house }}><label class="form-check-label" for="oh">Owns House</label></div></div>
+                <div class="col-auto"><div class="form-check"><input class="form-check-input" type="checkbox" name="owns_land" id="ol" {{ 'checked' if family and family.owns_land }}><label class="form-check-label" for="ol">Owns Land</label></div></div>
+                <div class="col-auto"><div class="form-check"><input class="form-check-input" type="checkbox" name="has_toilet" id="ht" {{ 'checked' if not family or family.has_toilet }}><label class="form-check-label" for="ht">Toilet</label></div></div>
+                <div class="col-auto"><div class="form-check"><input class="form-check-input" type="checkbox" name="has_electricity" id="he" {{ 'checked' if not family or family.has_electricity }}><label class="form-check-label" for="he">Electricity</label></div></div>
+                <div class="col-auto"><div class="form-check"><input class="form-check-input" type="checkbox" name="has_water_supply" id="hw" {{ 'checked' if not family or family.has_water_supply }}><label class="form-check-label" for="hw">Water Supply</label></div></div>
+                <div class="col-auto"><div class="form-check"><input class="form-check-input" type="checkbox" name="has_gas_connection" id="hg" {{ 'checked' if family and family.has_gas_connection }}><label class="form-check-label" for="hg">Gas Connection</label></div></div>
+            </div>
+            <div class="d-flex gap-2 justify-content-end">
+                <a href="{{ url_for('pop_mgmt.family_list') }}" class="btn btn-outline-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary-custom"><i class="bi bi-check-lg me-1"></i>{{ 'Update' if family else 'Add Family' }}</button>
+            </div>
+        </form>
+    </div></div>
+</div>
+{% endblock %}

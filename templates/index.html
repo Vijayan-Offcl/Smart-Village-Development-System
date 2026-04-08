@@ -1,0 +1,406 @@
+{% extends 'base.html' %}
+
+{% block title %}Smart Village Development System - Digital Village Management{% endblock %}
+
+{% block content %}
+<style>
+/* ── Home page only: remove body background ── */
+body {
+    background-image: none !important;
+    background-color: #0a1a15 !important;
+}
+
+/* ── Hero section: full-screen image slider ── */
+.hero-section {
+    position: relative;
+    min-height: 88vh;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    padding: 2rem 0;
+    background: none !important;
+    animation: none !important;
+}
+
+/* Slider wrapper sits behind all hero content */
+.hero-slider-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+}
+
+/* Each slide fills the whole hero */
+.hero-slide {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    opacity: 0;
+    transition: opacity 1.5s ease-in-out;
+}
+
+/* Green-teal gradient overlay stays on top of every slide */
+.hero-slide::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(13,159,110,0.82) 0%, rgba(6,148,162,0.88) 100%);
+}
+
+/* Slide images */
+.hero-slide-1 { background-image: url('{{ url_for("static", filename="uploads/village_bg.jpg") }}'); }
+.hero-slide-2 { background-image: url('{{ url_for("static", filename="uploads/1.png") }}'); }
+
+/* Active slide is fully visible */
+.hero-slide.active { opacity: 1; }
+
+/* Slow Ken-Burns pan on active slide */
+.hero-slide.active {
+    animation: kenBurns 8s ease-in-out forwards;
+}
+@keyframes kenBurns {
+    0%   { transform: scale(1)    translateX(0);   }
+    100% { transform: scale(1.08) translateX(-1%); }
+}
+
+/* All hero text / card content must sit above the slider */
+.hero-section > .container,
+.hero-section::before,
+.hero-section::after {
+    position: relative;
+    z-index: 2;
+}
+
+/* Dot indicators */
+.slider-dots {
+    position: absolute;
+    bottom: 1.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 0.5rem;
+    z-index: 10;
+}
+.slider-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.4);
+    border: 2px solid rgba(255,255,255,0.6);
+    cursor: pointer;
+    transition: background 0.3s, transform 0.3s;
+}
+.slider-dot.active {
+    background: #fff;
+    transform: scale(1.25);
+}
+</style>
+
+<!-- ═══ HERO SECTION ═══ -->
+<section class="hero-section">
+    <!-- ── Background Image Slider ── -->
+    <div class="hero-slider-bg">
+        <div class="hero-slide hero-slide-1 active"></div>
+        <div class="hero-slide hero-slide-2"></div>
+    </div>
+
+    <!-- Dot navigation -->
+    <div class="slider-dots">
+        <div class="slider-dot active" data-index="0"></div>
+        <div class="slider-dot"        data-index="1"></div>
+    </div>
+
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-7">
+                <div class="hero-content">
+                    <div class="hero-badge">
+                        <i class="bi bi-shield-check"></i>
+                        Digital India Initiative
+                    </div>
+                    <h1 class="hero-title" style="white-space: nowrap;">
+                        Smart Village Development System
+                    </h1>
+                    <p class="hero-subtitle">
+                        Empowering rural communities through digital governance. 
+                        Track complaints, access government schemes, monitor resources, 
+                        and participate in village development — all in one platform.
+                    </p>
+                    <div class="d-flex gap-3 flex-wrap">
+                        {% if current_user.is_authenticated %}
+                            {% if current_user.role == 'admin' %}
+                                <a href="{{ url_for('admin_dashboard') }}" class="btn btn-primary-custom btn-lg">
+                                    <i class="bi bi-speedometer2 me-2"></i>Go to Dashboard
+                                </a>
+                            {% else %}
+                                <a href="{{ url_for('user_dashboard') }}" class="btn btn-primary-custom btn-lg">
+                                    <i class="bi bi-speedometer2 me-2"></i>My Dashboard
+                                </a>
+                            {% endif %}
+                        {% else %}
+                            <a href="{{ url_for('register') }}" class="btn btn-primary-custom btn-lg">
+                                <i class="bi bi-person-plus me-2"></i>Get Started
+                            </a>
+                            <a href="{{ url_for('login') }}" class="btn btn-outline-custom btn-lg">
+                                <i class="bi bi-box-arrow-in-right me-2"></i>Login
+                            </a>
+                        {% endif %}
+                    </div>
+                    <div class="hero-stats">
+                        <div class="hero-stat">
+                            <div class="hero-stat-number" data-counter="{{ stats.total_users }}">0</div>
+                            <div class="hero-stat-label">Registered Citizens</div>
+                        </div>
+                        <div class="hero-stat">
+                            <div class="hero-stat-number" data-counter="{{ stats.resolved_complaints }}">0</div>
+                            <div class="hero-stat-label">Issues Resolved</div>
+                        </div>
+                        <div class="hero-stat">
+                            <div class="hero-stat-number" data-counter="{{ stats.active_schemes }}">0</div>
+                            <div class="hero-stat-label">Active Schemes</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══ FEATURES SECTION ═══ -->
+{% if not (current_user.is_authenticated and current_user.role == 'admin') %}
+<section class="features-section" id="features">
+    <div class="container">
+        <div class="text-center mb-5">
+            <div class="section-badge">
+                <i class="bi bi-gear-fill"></i>
+                Our Modules
+            </div>
+            <h2 class="section-title">Comprehensive Village Management</h2>
+            <p class="section-subtitle mx-auto">Everything you need to digitally manage and monitor village development activities efficiently.</p>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-lg-3 col-md-6 fade-up">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="bi bi-chat-left-text-fill"></i>
+                    </div>
+                    <h5>Complaint Management</h5>
+                    <p>Submit and track complaints about village infrastructure and services with real-time status updates.</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 fade-up">
+                <div class="feature-card">
+                    <div class="feature-icon" style="background: linear-gradient(135deg, #0694a2, #047481);">
+                        <i class="bi bi-droplet-fill"></i>
+                    </div>
+                    <h5>Water Supply</h5>
+                    <p>Monitor water supply distribution, track usage patterns, and report quality issues instantly.</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 fade-up">
+                <div class="feature-card">
+                    <div class="feature-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+                        <i class="bi bi-lightning-fill"></i>
+                    </div>
+                    <h5>Electricity Monitoring</h5>
+                    <p>Track electricity consumption across village sectors with detailed usage analytics and reports.</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 fade-up">
+                <div class="feature-card">
+                    <div class="feature-icon" style="background: linear-gradient(135deg, #8b5cf6, #6b21a8);">
+                        <i class="bi bi-recycle"></i>
+                    </div>
+                    <h5>Waste Management</h5>
+                    <p>Schedule waste collection, track disposal records, and promote clean village initiatives.</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 fade-up">
+                <div class="feature-card">
+                    <div class="feature-icon" style="background: linear-gradient(135deg, #ec4899, #be185d);">
+                        <i class="bi bi-clipboard-check-fill"></i>
+                    </div>
+                    <h5>Government Schemes</h5>
+                    <p>Stay informed about latest government schemes and apply directly through the platform.</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 fade-up">
+                <div class="feature-card">
+                    <div class="feature-icon" style="background: linear-gradient(135deg, #14b8a6, #0d9488);">
+                        <i class="bi bi-flower1"></i>
+                    </div>
+                    <h5>Agriculture Support</h5>
+                    <p>Access agricultural guidance, weather forecasts, and crop management recommendations.</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 fade-up">
+                <div class="feature-card">
+                    <div class="feature-icon" style="background: linear-gradient(135deg, #3b82f6, #1d4ed8);">
+                        <i class="bi bi-heart-pulse-fill"></i>
+                    </div>
+                    <h5>Health & Education</h5>
+                    <p>Track health camps, vaccination drives, school enrollment, and education programs.</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 fade-up">
+                <div class="feature-card">
+                    <div class="feature-icon" style="background: linear-gradient(135deg, #ef4444, #b91c1c);">
+                        <i class="bi bi-graph-up-arrow"></i>
+                    </div>
+                    <h5>Budget & Reports</h5>
+                    <p>View budget allocations, track fund utilization, and generate analytical development reports.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- ═══ SCHEMES SECTION ═══ -->
+{% if schemes and not (current_user.is_authenticated and current_user.role == 'admin') %}
+<section class="schemes-section" id="schemes">
+    <div class="container">
+        <div class="text-center mb-5">
+            <div class="section-badge">
+                <i class="bi bi-award-fill"></i>
+                Government Schemes
+            </div>
+            <h2 class="section-title">Active Schemes & Programs</h2>
+            <p class="section-subtitle mx-auto">Explore and apply for various government welfare schemes available for our village citizens.</p>
+        </div>
+        
+        <div class="row g-4">
+            {% for scheme in schemes %}
+            <div class="col-lg-4 col-md-6 fade-up">
+                <div class="scheme-card">
+                    <span class="scheme-badge">{{ scheme.department or 'Government' }}</span>
+                    <h5>{{ scheme.name }}</h5>
+                    <p>{{ scheme.description }}</p>
+                    {% if scheme.last_date %}
+                    <div class="scheme-date">
+                        <i class="bi bi-calendar3 me-1"></i>Last Date: {{ scheme.last_date.strftime('%d %b %Y') }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="text-center mt-4">
+            <a href="{{ url_for('login') }}" class="btn btn-primary-custom">
+                <i class="bi bi-arrow-right me-1"></i>Login to Apply for Schemes
+            </a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- ═══ ANNOUNCEMENTS SECTION ═══ -->
+{% if announcements and not (current_user.is_authenticated and current_user.role == 'admin') %}
+<section class="announcements-section" id="announcements">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-5 mb-4">
+                <div class="section-badge">
+                    <i class="bi bi-megaphone-fill"></i>
+                    Announcements
+                </div>
+                <h2 class="section-title">Latest Updates</h2>
+                <p class="section-subtitle">Stay informed about the latest village announcements, events, and important notices.</p>
+            </div>
+            <div class="col-lg-7">
+                {% for announcement in announcements %}
+                <div class="announcement-item fade-up">
+                    <div class="ann-icon {{ announcement.category }}">
+                        {% if announcement.category == 'urgent' %}
+                            <i class="bi bi-exclamation-triangle-fill"></i>
+                        {% elif announcement.category == 'event' %}
+                            <i class="bi bi-calendar-event-fill"></i>
+                        {% elif announcement.category == 'notice' %}
+                            <i class="bi bi-info-circle-fill"></i>
+                        {% else %}
+                            <i class="bi bi-megaphone-fill"></i>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <h6>{{ announcement.title }}</h6>
+                        <p>{{ announcement.content[:150] }}{% if announcement.content|length > 150 %}...{% endif %}</p>
+                        <small class="text-muted">
+                            <i class="bi bi-clock me-1"></i>{{ announcement.created_at.strftime('%d %b %Y') }}
+                        </small>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- ═══ CTA SECTION ═══ -->
+{% if not (current_user.is_authenticated and current_user.role == 'admin') %}
+<section style="background: var(--primary-gradient); padding: 4rem 0;">
+    <div class="container text-center">
+        <h2 style="color: white; font-weight: 800; margin-bottom: 1rem;">Ready to Get Started?</h2>
+        <p style="color: rgba(255,255,255,0.85); font-size: 1.1rem; max-width: 500px; margin: 0 auto 2rem;">
+            Join our digital village community and contribute to the development of our village.
+        </p>
+        <div class="d-flex gap-3 justify-content-center flex-wrap">
+            <a href="{{ url_for('register') }}" class="btn btn-primary-custom btn-lg" style="background: white; color: var(--primary);">
+                <i class="bi bi-person-plus me-2"></i>Register Now
+            </a>
+            <a href="{{ url_for('about') }}" class="btn btn-outline-custom btn-lg">
+                <i class="bi bi-book me-2"></i>Learn More
+            </a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<script>
+// ── Hero background image slider ──────────────────────────────────────────
+(function () {
+    const slides = document.querySelectorAll('.hero-slide');
+    const dots   = document.querySelectorAll('.slider-dot');
+    let current  = 0;
+    let timer;
+
+    function goTo(index) {
+        // Remove active from current slide & dot
+        slides[current].classList.remove('active');
+        dots[current].classList.remove('active');
+
+        // Restart Ken-Burns by cloning the node
+        const next = slides[index];
+        const clone = next.cloneNode(true);
+        next.parentNode.replaceChild(clone, next);
+
+        // Activate new slide & dot
+        current = index;
+        document.querySelectorAll('.hero-slide')[current].classList.add('active');
+        dots[current].classList.add('active');
+    }
+
+    function autoPlay() {
+        timer = setInterval(function () {
+            const next = (current + 1) % slides.length;
+            goTo(next);
+        }, 6000);
+    }
+
+    // Dot click navigation
+    dots.forEach(function (dot) {
+        dot.addEventListener('click', function () {
+            clearInterval(timer);
+            goTo(parseInt(this.dataset.index));
+            autoPlay();
+        });
+    });
+
+    autoPlay();
+})();
+</script>
+
+{% endblock %}

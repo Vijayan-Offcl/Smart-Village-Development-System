@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}Book Appointment{% endblock %}
+{% block content %}
+<div class="dashboard-header" style="margin-top: 60px;">
+    <div class="container">
+        <h2><i class="bi bi-calendar-plus me-2"></i>Book Doctor Appointment</h2>
+        <p>Schedule an in-person or telemedicine consultation</p>
+    </div>
+</div>
+<div class="container dashboard-section">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="form-modern">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label-custom">Select Doctor *</label>
+                        <select class="form-select" name="doctor_id" required
+                            style="border:1.5px solid var(--border-color);border-radius:var(--radius-md);padding:0.7rem 1rem;">
+                            <option value="">Choose a doctor...</option>
+                            {% for doc in doctors %}<option value="{{ doc.id }}">Dr. {{ doc.name }} — {{
+                                doc.specialization }} (₹{{ doc.consultation_fee }})</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6"><label class="form-label-custom">Date *</label><input type="date"
+                                class="form-control" name="appointment_date" required
+                                style="border:1.5px solid var(--border-color);border-radius:var(--radius-md);padding:0.7rem 1rem;">
+                        </div>
+                        <div class="col-md-6"><label class="form-label-custom">Time Slot *</label>
+                            <select class="form-select" name="appointment_time" required
+                                style="border:1.5px solid var(--border-color);border-radius:var(--radius-md);padding:0.7rem 1rem;">
+                                <option value="09:00 AM">09:00 AM</option>
+                                <option value="10:00 AM">10:00 AM</option>
+                                <option value="11:00 AM">11:00 AM</option>
+                                <option value="02:00 PM">02:00 PM</option>
+                                <option value="03:00 PM">03:00 PM</option>
+                                <option value="04:00 PM">04:00 PM</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3"><label class="form-label-custom">Booking Type</label>
+                        <div class="d-flex gap-3">
+                            <div class="form-check"><input class="form-check-input" type="radio" name="booking_type"
+                                    value="in_person" id="inperson" checked><label class="form-check-label"
+                                    for="inperson"><i class="bi bi-person me-1"></i>In-Person</label></div>
+                            <div class="form-check"><input class="form-check-input" type="radio" name="booking_type"
+                                    value="telemedicine" id="tele"><label class="form-check-label" for="tele"><i
+                                        class="bi bi-camera-video me-1"></i>Telemedicine</label></div>
+                        </div>
+                    </div>
+                    <div class="mb-4"><label class="form-label-custom">Reason / Symptoms</label><textarea
+                            class="form-control" name="reason" rows="3"
+                            placeholder="Describe your symptoms or reason..."
+                            style="border:1.5px solid var(--border-color);border-radius:var(--radius-md);padding:0.7rem 1rem;"></textarea>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary-custom"><i class="bi bi-check-lg me-1"></i>Book
+                            Appointment</button>
+                        <a href="{{ url_for('modules.healthcare') }}" class="btn btn-secondary"
+                            style="border-radius:var(--radius-md);">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,278 @@
+{% extends 'base.html' %}
+{% block title %}E-Governance - Smart Village{% endblock %}
+
+{% block extra_css %}
+<style>
+/* Premium E-Governance CSS */
+.gov-hero {
+    position: relative;
+    padding: 85px 0 65px;
+    background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #1e3a8a 100%);
+    color: white;
+    margin-top: 56px;
+    border-radius: 0 0 40px 40px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+    overflow: hidden;
+}
+.gov-blob-1 { position: absolute; top: -10%; left: -5%; width: 450px; height: 450px; background: rgba(99, 102, 241, 0.4); filter: blur(90px); border-radius: 50%; animation: floatBlob 12s infinite ease-in-out; }
+.gov-blob-2 { position: absolute; bottom: -20%; right: -5%; width: 500px; height: 500px; background: rgba(236, 72, 153, 0.3); filter: blur(100px); border-radius: 50%; animation: floatBlob 15s infinite ease-in-out reverse; }
+
+@keyframes floatBlob {
+    0%, 100% { transform: translateY(0) scale(1) rotate(0deg); }
+    50% { transform: translateY(-40px) scale(1.05) rotate(10deg); }
+}
+
+.stat-glass-card {
+    background: var(--bs-body-bg);
+    border: 1px solid var(--bs-border-color-translucent);
+    border-radius: 20px;
+    padding: 24px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    height: 100%;
+}
+.stat-glass-card:hover { transform: translateY(-5px); box-shadow: 0 15px 35px rgba(0,0,0,0.08); border-color: var(--s-color); }
+.stat-icon-wrapper {
+    width: 60px; height: 60px;
+    border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.8rem; color: white; flex-shrink: 0;
+    box-shadow: 0 8px 20px color-mix(in srgb, var(--s-color) 40%, transparent);
+    background: linear-gradient(135deg, var(--s-color), color-mix(in srgb, var(--s-color) 60%, black));
+}
+.stat-info h3 { margin: 0; font-size: 1.8rem; font-weight: 800; line-height: 1.2; }
+.stat-info p { margin: 0; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px; opacity: 0.7; font-weight: 600; }
+
+.gov-action-card {
+    background: var(--bs-body-bg);
+    border: 1px solid var(--bs-border-color-translucent);
+    border-radius: 20px;
+    padding: 30px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+    text-decoration: none !important;
+    color: var(--bs-body-color) !important;
+    position: relative;
+    overflow: hidden;
+    height: 100%;
+}
+.gov-action-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 40px color-mix(in srgb, var(--a-color) 25%, transparent);
+    border-color: var(--a-color);
+}
+.gov-action-icon {
+    width: 70px; height: 70px;
+    border-radius: 20px;
+    background: color-mix(in srgb, var(--a-color) 12%, transparent);
+    color: var(--a-color);
+    font-size: 2.2rem;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 18px;
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.gov-action-card:hover .gov-action-icon {
+    transform: scale(1.1) rotate(5deg);
+    background: var(--a-color); color: white;
+    box-shadow: 0 10px 20px color-mix(in srgb, var(--a-color) 40%, transparent);
+}
+.gov-action-card h6 { font-weight: 800; font-size: 1.1rem; margin: 0; }
+.gov-action-card small { font-size: 0.8rem; font-weight: 600; opacity: 0.65; margin-top: 5px; }
+
+.premium-table-wrapper {
+    background: var(--bs-body-bg);
+    border: 1px solid var(--bs-border-color-translucent);
+    border-radius: 24px;
+    padding: 5px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+    overflow: hidden;
+}
+
+.fade-up { opacity: 0; transform: translateY(30px); animation: fadeUpAnim 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.delay-1 { animation-delay: 0.1s; } .delay-2 { animation-delay: 0.2s; } .delay-3 { animation-delay: 0.3s; } .delay-4 { animation-delay: 0.4s; }
+@keyframes fadeUpAnim { to { opacity: 1; transform: translateY(0); } }
+
+/* Modern Status Badge */
+.status-pill {
+    padding: 6px 14px;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: inline-flex; align-items: center; gap: 5px;
+}
+.status-scheduled { background: rgba(59,130,246,0.1); color: #3b82f6; border: 1px solid rgba(59,130,246,0.2); }
+.status-completed { background: rgba(16,185,129,0.1); color: #10b981; border: 1px solid rgba(16,185,129,0.2); }
+.status-cancelled { background: rgba(239,68,68,0.1); color: #ef4444; border: 1px solid rgba(239,68,68,0.2); }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Premium Hero Section -->
+<section class="gov-hero">
+    <div class="gov-blob-1"></div>
+    <div class="gov-blob-2"></div>
+    <div class="container position-relative z-3">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div class="fade-up">
+                <span class="badge bg-white bg-opacity-25 text-white px-3 py-2 rounded-pill fw-semibold mb-3 border border-white border-opacity-25 shadow-sm" style="backdrop-filter: blur(10px);">
+                    <i class="bi bi-bank2 text-warning me-1"></i> Digital Panchayat
+                </span>
+                <h1 style="font-weight: 800; font-size: 3rem; letter-spacing: -1px; text-shadow: 0 4px 20px rgba(0,0,0,0.3); margin-bottom: 0.5rem;">
+                    E-Governance Portal
+                </h1>
+                <p style="font-size: 1.15rem; font-weight: 300; opacity: 0.9; max-width: 650px; line-height: 1.5; margin-bottom: 0;">
+                    ஆன்லைன் சேவை விண்ணப்பம் • Digital Complaint Tracking • Panchayat Meetings • E-Voting
+                </p>
+            </div>
+            <div class="fade-up delay-1">
+                <a href="{{ url_for('modules.modules_hub') }}" class="btn btn-light rounded-pill px-4 fw-bold shadow">
+                    <i class="bi bi-grid-fill me-2"></i>All Modules
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container py-5" style="margin-top: -40px; position: relative; z-index: 10;">
+    <!-- ═══ METRICS ROW ═══ -->
+    <div class="row g-4 mb-5 fade-up delay-2">
+        {% set stats = [
+            {'val': services_count|default(0), 'label': 'Service Applications', 'icon': 'file-earmark-text-fill', 'color': '#3b82f6'},
+            {'val': meetings_count|default(0), 'label': 'Panchayat Meetings', 'icon': 'calendar-event-fill', 'color': '#10b981'},
+            {'val': active_polls|default(0), 'label': 'Active Polls', 'icon': 'check2-square', 'color': '#8b5cf6'},
+            {'val': 'OTP', 'label': 'Secure Verification', 'icon': 'shield-lock-fill', 'color': '#f59e0b'}
+        ] %}
+        
+        {% for s in stats %}
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-glass-card" style="--s-color: {{ s.color }};">
+                <div class="stat-icon-wrapper"><i class="bi bi-{{ s.icon }}"></i></div>
+                <div class="stat-info">
+                    {% if s.val == 'OTP' %}
+                    <h3>{{ s.val }}</h3>
+                    {% else %}
+                    <h3 data-counter="{{ s.val }}">0</h3>
+                    {% endif %}
+                    <p>{{ s.label }}</p>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- ═══ E-SERVICES GRID ═══ -->
+    <div class="d-flex align-items-center mb-4 fade-up delay-3">
+        <h4 style="font-weight: 800; margin:0;"><i class="bi bi-grid-fill text-primary me-2"></i>Available Services</h4>
+        <div style="flex-grow: 1; height: 2px; background: linear-gradient(90deg, rgba(59,130,246,0.3) 0%, transparent 100%); margin-left: 1.5rem;"></div>
+    </div>
+    
+    <div class="row g-4 mb-5 fade-up delay-3">
+        {% set services = [
+            {'url': 'modules.service_apply', 'icon': 'card-heading', 'title': 'Apply for Services', 'desc': 'Ration Card, Income Cert', 'color': '#3b82f6'},
+            {'url': 'modules.service_track', 'icon': 'search', 'title': 'Track Application', 'desc': 'Check status with tracking ID', 'color': '#06b6d4'},
+            {'url': 'modules.panchayat_meetings', 'icon': 'people-fill', 'title': 'Panchayat Meetings', 'desc': 'View minutes & decisions', 'color': '#10b981'},
+            {'url': 'modules.evoting', 'icon': 'ui-checks-grid', 'title': 'E-Voting', 'desc': 'Vote on local decisions', 'color': '#f59e0b'},
+            {'url': 'user_complaints', 'icon': 'chat-left-text-fill', 'title': 'Digital Complaints', 'desc': 'Register & track complaints', 'color': '#ef4444'},
+            {'url': 'about', 'icon': 'info-circle-fill', 'title': 'Village Info', 'desc': 'About & contact details', 'color': '#8b5cf6'}
+        ] %}
+        
+        {% for src in services %}
+        <div class="col-xl-4 col-md-6 col-6">
+            <a href="{{ url_for(src.url) }}" class="gov-action-card" style="--a-color: {{ src.color }};">
+                <div class="gov-action-icon"><i class="bi bi-{{ src.icon }}"></i></div>
+                <h6>{{ src.title }}</h6>
+                <small>{{ src.desc }}</small>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- ═══ MEETING REGISTRY ═══ -->
+    {% if recent_meetings %}
+    <div class="d-flex align-items-center mb-4 fade-up delay-4">
+        <h4 style="font-weight: 800; margin:0;"><i class="bi bi-calendar-check-fill text-success me-2"></i>Recent Panchayat Meetings</h4>
+        <div style="flex-grow: 1; height: 2px; background: linear-gradient(90deg, rgba(16,185,129,0.3) 0%, transparent 100%); margin-left: 1.5rem;"></div>
+    </div>
+
+    <div class="premium-table-wrapper mb-5 fade-up delay-4">
+        <div class="table-responsive">
+            <table class="table table-modern table-hover align-middle mb-0">
+                <thead style="background: rgba(0,0,0,0.02);">
+                    <tr>
+                        <th class="ps-4">Meeting Scope</th>
+                        <th>Date & Time</th>
+                        <th>Venue</th>
+                        <th class="pe-4 text-end">Current Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for m in recent_meetings %}
+                    <tr>
+                        <td class="ps-4 py-3">
+                            <div class="d-flex align-items-center gap-2">
+                                <div style="width:35px; height:35px; border-radius:10px; background:rgba(59,130,246,0.1); color:#3b82f6; display:flex; align-items:center; justify-content:center;">
+                                    <i class="bi bi-mic-fill"></i>
+                                </div>
+                                <strong class="text-dark dark:text-light" style="font-size:1.05rem;">{{ m.title }}</strong>
+                            </div>
+                        </td>
+                        <td class="fw-semibold opacity-75">
+                            <i class="bi bi-calendar3 me-1"></i>{{ m.meeting_date.strftime('%d %b %Y') }}
+                        </td>
+                        <td class="opacity-75">
+                            <i class="bi bi-geo-alt-fill text-muted me-1"></i>{{ m.venue }}
+                        </td>
+                        <td class="pe-4 text-end">
+                            {% set s_class = 'status-completed' if m.status == 'completed' else ('status-scheduled' if m.status == 'scheduled' else 'status-cancelled') %}
+                            {% set s_icon = 'check-circle-fill' if m.status == 'completed' else ('clock-fill' if m.status == 'scheduled' else 'x-circle-fill') %}
+                            <span class="status-pill {{ s_class }}">
+                                <i class="bi bi-{{ s_icon }}"></i> {{ m.status }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Data-Counter Animation Engine
+    const counters = document.querySelectorAll('[data-counter]');
+    counters.forEach(counter => {
+        const target = +counter.getAttribute('data-counter');
+        const duration = 1500;
+        const start = performance.now();
+        const step = (timestamp) => {
+            const progress = Math.min((timestamp - start) / duration, 1);
+            counter.innerText = Math.floor(progress * target).toLocaleString();
+            if (progress < 1) window.requestAnimationFrame(step);
+            else counter.innerText = target.toLocaleString();
+        };
+        if (target > 0) {
+            window.requestAnimationFrame(step);
+        } else {
+            counter.innerText = '0';
+        }
+    });
+});
+</script>
+{% endblock %}

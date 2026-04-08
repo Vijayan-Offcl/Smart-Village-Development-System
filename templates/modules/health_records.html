@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Health Records{% endblock %}
+{% block content %}
+<div class="dashboard-header" style="margin-top: 60px;">
+    <div class="container">
+        <h2><i class="bi bi-file-medical me-2"></i>Health Records</h2>
+        <p>Your complete health history and medical records</p>
+    </div>
+</div>
+<div class="container dashboard-section">
+    {% for r in records %}
+    <div class="card-modern mb-3 p-4">
+        <div class="d-flex justify-content-between align-items-start flex-wrap">
+            <div>
+                <span
+                    class="badge {% if r.record_type == 'vaccination' %}bg-success{% elif r.record_type == 'prescription' %}bg-primary{% elif r.record_type == 'lab_report' %}bg-info{% else %}bg-warning text-dark{% endif %} mb-2">{{
+                    r.record_type.replace('_',' ').title() }}</span>
+                <h5 style="font-weight:700;">{{ r.title }}</h5>
+                {% if r.doctor_name %}<small class="text-muted"><i class="bi bi-person me-1"></i>Dr. {{ r.doctor_name
+                    }}</small>{% endif %}
+            </div>
+            <small class="text-muted"><i class="bi bi-calendar3 me-1"></i>{{ r.record_date.strftime('%d %b %Y')
+                }}</small>
+        </div>
+        {% if r.diagnosis %}<p class="mt-2 mb-1" style="font-size:0.9rem;"><strong>Diagnosis:</strong> {{ r.diagnosis }}
+        </p>{% endif %}
+        {% if r.prescription %}<p class="mb-1" style="font-size:0.9rem;"><strong>Prescription:</strong> {{
+            r.prescription }}</p>{% endif %}
+        {% if r.next_visit %}<p class="mb-0" style="font-size:0.85rem;color:var(--primary);"><i
+                class="bi bi-calendar-event me-1"></i>Next visit: {{ r.next_visit.strftime('%d %b %Y') }}</p>{% endif %}
+    </div>
+    {% endfor %}
+    {% if not records %}<div class="empty-state"><i class="bi bi-file-medical"></i>
+        <h5>No Health Records</h5>
+    </div>{% endif %}
+</div>
+{% endblock %}

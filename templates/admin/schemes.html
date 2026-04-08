@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Schemes - Admin{% endblock %}
+
+{% block content %}
+<div class="dashboard-header" style="margin-top: 60px;">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center flex-wrap">
+            <div>
+                <h2><i class="bi bi-clipboard-check me-2"></i>Scheme Management</h2>
+                <p>Add, edit, and manage government schemes</p>
+            </div>
+            <a href="{{ url_for('add_scheme') }}" class="btn btn-outline-custom">
+                <i class="bi bi-plus-circle me-1"></i>Add New Scheme
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="container dashboard-section">
+    <div class="table-container">
+        <table class="table table-modern">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Scheme Name</th>
+                    <th>Department</th>
+                    <th>Last Date</th>
+                    <th>Applications</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for scheme in schemes.items %}
+                <tr>
+                    <td>{{ scheme.id }}</td>
+                    <td><strong>{{ scheme.name[:40] }}{% if scheme.name|length > 40 %}...{% endif %}</strong></td>
+                    <td>{{ scheme.department or '—' }}</td>
+                    <td>{{ scheme.last_date.strftime('%d %b %Y') if scheme.last_date else '—' }}</td>
+                    <td><span class="badge bg-primary rounded-pill">{{ scheme.applications.count() }}</span></td>
+                    <td>
+                        {% if scheme.is_active %}
+                        <span class="badge-status badge-resolved">Active</span>
+                        {% else %}
+                        <span class="badge-status badge-rejected">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="d-flex gap-1">
+                            <a href="{{ url_for('edit_scheme', scheme_id=scheme.id) }}"
+                                class="btn btn-sm btn-primary-custom btn-sm-custom">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <form method="POST" action="{{ url_for('delete_scheme', scheme_id=scheme.id) }}"
+                                onsubmit="return confirmAction('Delete this scheme?')">
+                                <button type="submit" class="btn btn-sm btn-danger btn-sm-custom"
+                                    style="border-radius: var(--radius-sm);">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+                {% if not schemes.items %}
+                <tr>
+                    <td colspan="7">
+                        <div class="empty-state">
+                            <i class="bi bi-clipboard"></i>
+                            <h5>No Schemes</h5>
+                            <p>No government schemes have been added yet.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if schemes.pages > 1 %}
+    <nav>
+        <ul class="pagination pagination-modern">
+            {% if schemes.has_prev %}
+            <li class="page-item"><a class="page-link" href="{{ url_for('admin_schemes', page=schemes.prev_num) }}"><i
+                        class="bi bi-chevron-left"></i></a></li>
+            {% endif %}
+            {% for page_num in schemes.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+            {% if page_num %}
+            <li class="page-item {% if page_num == schemes.page %}active{% endif %}"><a class="page-link"
+                    href="{{ url_for('admin_schemes', page=page_num) }}">{{ page_num }}</a></li>
+            {% else %}
+            <li class="page-item disabled"><span class="page-link">...</span></li>
+            {% endif %}
+            {% endfor %}
+            {% if schemes.has_next %}
+            <li class="page-item"><a class="page-link" href="{{ url_for('admin_schemes', page=schemes.next_num) }}"><i
+                        class="bi bi-chevron-right"></i></a></li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+{% endblock %}

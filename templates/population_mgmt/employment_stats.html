@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}Employment Statistics - Smart Village{% endblock %}
+{% block content %}
+<section class="dashboard-header" style="margin-top: 60px;">
+    <div class="container"><h2><i class="bi bi-briefcase-fill me-2"></i>Employment & Occupation Data</h2><p>Workforce statistics of {{ total }} village citizens</p></div>
+</section>
+<div class="container" style="padding-bottom: 3rem;">
+    <div class="row g-3 mb-4">
+        <div class="col-md-3"><div class="pop-stat-card pop-stat-green"><div class="pop-stat-icon"><i class="bi bi-people-fill"></i></div><div class="pop-stat-info"><h3>{{ working_age }}</h3><p>Working Age (19-60)</p></div></div></div>
+        <div class="col-md-3"><div class="pop-stat-card pop-stat-blue"><div class="pop-stat-icon"><i class="bi bi-briefcase-fill"></i></div><div class="pop-stat-info"><h3>{{ employed }}</h3><p>Employed</p></div></div></div>
+        <div class="col-md-3"><div class="pop-stat-card pop-stat-pink"><div class="pop-stat-icon"><i class="bi bi-person-x-fill"></i></div><div class="pop-stat-info"><h3>{{ unemployed }}</h3><p>Unemployed</p></div></div></div>
+        <div class="col-md-3"><div class="pop-stat-card pop-stat-amber"><div class="pop-stat-icon"><i class="bi bi-percent"></i></div><div class="pop-stat-info"><h3>{{ ((employed / working_age) * 100)|round(1) if working_age > 0 else 0 }}%</h3><p>Employment Rate</p></div></div></div>
+    </div>
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="chart-container" style="height: 400px;">
+                <h6><i class="bi bi-bar-chart-fill"></i> Occupation Distribution</h6>
+                <canvas id="occChart"></canvas>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="chart-container" style="height: 400px;">
+                <h6><i class="bi bi-pie-chart-fill"></i> Employment Breakdown</h6>
+                <canvas id="empChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="row g-3 mt-4">
+        {% for occ, count in occ_data.items() %}
+        <div class="col-lg-3 col-md-4 col-6">
+            <div class="card-modern p-3 text-center">
+                <h4 class="fw-bold mb-1" style="color: var(--primary);">{{ count }}</h4>
+                <p class="mb-1 fw-semibold">{{ occ }}</p>
+                <small class="text-muted">{{ ((count / total) * 100)|round(1) if total > 0 else 0 }}% of total</small>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const occData = {{ occ_data|tojson }};
+    const colors = ['#10b981','#3b82f6','#f59e0b','#8b5cf6','#ef4444','#06b6d4','#ec4899','#f97316'];
+    new Chart(document.getElementById('occChart'), {
+        type: 'bar', data: { labels: Object.keys(occData), datasets: [{ label: 'Count', data: Object.values(occData), backgroundColor: colors, borderRadius: 6, borderSkipped: false }] },
+        options: { responsive: true, maintainAspectRatio: false, indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { grid: { color: 'rgba(0,0,0,0.04)' } }, y: { grid: { display: false } } } }
+    });
+    new Chart(document.getElementById('empChart'), {
+        type: 'doughnut', data: { labels: ['Employed', 'Unemployed', 'Students/Others'], datasets: [{ data: [{{ employed }}, {{ unemployed }}, {{ working_age - employed - unemployed }}], backgroundColor: ['#10b981','#ef4444','#f59e0b'], borderWidth: 0, hoverOffset: 10 }] },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '60%', plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, padding: 15 } } } }
+    });
+});
+</script>
+{% endblock %}

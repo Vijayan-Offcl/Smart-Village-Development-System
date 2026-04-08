@@ -1,0 +1,278 @@
+{% extends 'base.html' %}
+
+{% block title %}People Calculation - Admin{% endblock %}
+
+{% block content %}
+<div class="dashboard-header" style="margin-top: 60px;">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center flex-wrap">
+            <div>
+                <h2><i class="bi bi-people-fill me-2"></i>People Calculation</h2>
+                <p>Manage ward-level population data, demographics, and census records</p>
+            </div>
+            <a href="{{ url_for('add_population') }}" class="btn btn-outline-custom">
+                <i class="bi bi-plus-circle me-1"></i>Add Record
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="container dashboard-section">
+    <!-- ═══ SUMMARY CARDS ═══ -->
+    <div class="row g-3 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card">
+                <div class="stat-icon green">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+                <div class="stat-info">
+                    <h4 data-counter="{{ totals.population }}">0</h4>
+                    <p>Total Population</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card">
+                <div class="stat-icon blue">
+                    <i class="bi bi-houses-fill"></i>
+                </div>
+                <div class="stat-info">
+                    <h4 data-counter="{{ totals.households }}">0</h4>
+                    <p>Total Households</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card">
+                <div class="stat-icon purple">
+                    <i class="bi bi-gender-ambiguous"></i>
+                </div>
+                <div class="stat-info">
+                    <h4 data-counter="{{ totals.gender_ratio }}">0</h4>
+                    <p>Gender Ratio (F/1000M)</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card">
+                <div class="stat-icon amber">
+                    <i class="bi bi-house-heart-fill"></i>
+                </div>
+                <div class="stat-info">
+                    <h4>{{ totals.avg_household }}</h4>
+                    <p>Avg Household Size</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ FILTER BAR ═══ -->
+    <div class="filter-bar">
+        <span class="filter-label"><i class="bi bi-funnel me-1"></i>Ward:</span>
+        <a href="{{ url_for('admin_population', year=year_filter, ward='all') }}"
+            class="filter-btn {% if ward_filter == 'all' %}active{% endif %}">All</a>
+        {% for w in wards %}
+        <a href="{{ url_for('admin_population', year=year_filter, ward=w) }}"
+            class="filter-btn {% if ward_filter == w %}active{% endif %}">{{ w }}</a>
+        {% endfor %}
+    </div>
+
+    <!-- ═══ CHARTS ROW ═══ -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-6">
+            <div class="chart-container" style="height: 350px;">
+                <h6><i class="bi bi-bar-chart-fill"></i> Ward-wise Population</h6>
+                <canvas id="wardPopChart"></canvas>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="chart-container" style="height: 350px;">
+                <h6><i class="bi bi-pie-chart-fill"></i> Age Distribution</h6>
+                <canvas id="ageDistChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ DATA TABLE ═══ -->
+    <div class="table-container">
+        <table class="table table-modern">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Ward</th>
+                    <th>Area</th>
+                    <th>Male</th>
+                    <th>Female</th>
+                    <th>Total</th>
+                    <th>Households</th>
+                    <th>Literacy %</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in records %}
+                <tr>
+                    <td>{{ record.id }}</td>
+                    <td><strong>{{ record.ward }}</strong></td>
+                    <td>{{ record.area_name or '–' }}</td>
+                    <td><i class="bi bi-gender-male text-primary me-1"></i>{{ record.male_count }}</td>
+                    <td><i class="bi bi-gender-female text-danger me-1"></i>{{ record.female_count }}</td>
+                    <td><strong>{{ record.total_population }}</strong></td>
+                    <td>{{ record.households }}</td>
+                    <td>
+                        <div class="d-flex align-items-center gap-1">
+                            <div class="progress" style="width:60px;height:6px;">
+                                <div class="progress-bar bg-success" style="width:{{ record.literacy_rate }}%"></div>
+                            </div>
+                            <small>{{ record.literacy_rate }}%</small>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="d-flex gap-1">
+                            <a href="{{ url_for('edit_population', record_id=record.id) }}"
+                                class="btn btn-sm btn-outline-primary" style="border-radius: var(--radius-md);"
+                                title="Edit">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <form action="{{ url_for('delete_population', record_id=record.id) }}" method="POST"
+                                onsubmit="return confirm('Delete this record?');" style="display:inline;">
+                                <button type="submit" class="btn btn-sm btn-outline-danger"
+                                    style="border-radius: var(--radius-md);" title="Delete">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+                {% if not records %}
+                <tr>
+                    <td colspan="9">
+                        <div class="empty-state"><i class="bi bi-inbox"></i>
+                            <h5>No Population Records</h5>
+                            <p>Add ward-level population data to get started.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ═══ AGE GROUP BREAKDOWN CARDS ═══ -->
+    {% if records %}
+    <div class="row g-3 mt-3">
+        <div class="col-12">
+            <h5 style="font-weight: 700; margin-bottom: 1rem;">
+                <i class="bi bi-diagram-3-fill text-primary me-2"></i>Age Group Summary
+            </h5>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="card-modern text-center p-3">
+                <i class="bi bi-emoji-smile text-success" style="font-size: 1.8rem;"></i>
+                <h4 class="mt-2 mb-0" style="font-weight:800;">{{ totals.children }}</h4>
+                <p class="mb-0" style="font-size: 0.85rem; opacity:0.7;">Children (0–14)</p>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="card-modern text-center p-3">
+                <i class="bi bi-person-arms-up text-primary" style="font-size: 1.8rem;"></i>
+                <h4 class="mt-2 mb-0" style="font-weight:800;">{{ totals.youth }}</h4>
+                <p class="mb-0" style="font-size: 0.85rem; opacity:0.7;">Youth (15–29)</p>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="card-modern text-center p-3">
+                <i class="bi bi-person-fill text-info" style="font-size: 1.8rem;"></i>
+                <h4 class="mt-2 mb-0" style="font-weight:800;">{{ totals.adults }}</h4>
+                <p class="mb-0" style="font-size: 0.85rem; opacity:0.7;">Adults (30–59)</p>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="card-modern text-center p-3">
+                <i class="bi bi-person-walking text-warning" style="font-size: 1.8rem;"></i>
+                <h4 class="mt-2 mb-0" style="font-weight:800;">{{ totals.seniors }}</h4>
+                <p class="mb-0" style="font-size: 0.85rem; opacity:0.7;">Seniors (60+)</p>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // ─── Ward-wise Population Bar Chart ───
+        const wardCtx = document.getElementById('wardPopChart');
+        if (wardCtx) {
+            new Chart(wardCtx, {
+                type: 'bar',
+                data: {
+                    labels: [{% for r in records %}'{{ r.ward }}'{% if not loop.last %}, {% endif %}{% endfor %}],
+                    datasets: [
+                        {
+                            label: 'Male',
+                            data: [{% for r in records %}{{ r.male_count }}{% if not loop.last %}, {% endif %}{% endfor %}],
+                            backgroundColor: 'rgba(59, 130, 246, 0.7)',
+                            borderColor: '#3b82f6',
+                            borderWidth: 1,
+                            borderRadius: 4
+                        },
+                        {
+                            label: 'Female',
+                            data: [{% for r in records %}{{ r.female_count }}{% if not loop.last %}, {% endif %}{% endfor %}],
+                            backgroundColor: 'rgba(236, 72, 153, 0.7)',
+                            borderColor: '#ec4899',
+                            borderWidth: 1,
+                            borderRadius: 4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top', labels: { font: { family: "'Inter', sans-serif", size: 11, weight: 500 }, usePointStyle: true, pointStyle: 'circle' } }
+                    },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { font: { size: 11 } } },
+                        y: { grid: { color: 'rgba(0,0,0,0.04)' }, ticks: { font: { size: 10 } } }
+                    }
+                }
+            });
+        }
+
+        // ─── Age Distribution Doughnut Chart ───
+        const ageCtx = document.getElementById('ageDistChart');
+        if (ageCtx) {
+            new Chart(ageCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Children (0–14)', 'Youth (15–29)', 'Adults (30–59)', 'Seniors (60+)'],
+                    datasets: [{
+                        data: [{{ totals.children }}, {{ totals.youth }}, {{ totals.adults }}, {{ totals.seniors }}],
+                        backgroundColor: ['#10b981', '#3b82f6', '#0694a2', '#f59e0b'],
+                        borderWidth: 0,
+                        hoverOffset: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '60%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: { family: "'Inter', sans-serif", size: 12, weight: 500 },
+                                padding: 15, usePointStyle: true, pointStyle: 'circle'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

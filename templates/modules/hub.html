@@ -1,0 +1,578 @@
+{% extends 'base.html' %}
+{% block title %}Smart Modules - Smart Village Development System{% endblock %}
+
+{% block content %}
+<style>
+/* Modern styling for the detailed modules hub */
+.module-header {
+    background: linear-gradient(135deg, #0a1a15 0%, #0d9f6e 100%);
+    color: white;
+    padding: 3rem 0;
+    margin-top: 60px;
+    text-align: center;
+}
+.module-header h1 {
+    font-weight: 800;
+    margin-bottom: 1rem;
+}
+.module-header p {
+    font-size: 1.1rem;
+    opacity: 0.9;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.module-section {
+    padding: 3rem 0;
+}
+
+.module-card {
+    background: white;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    padding: 2rem;
+    height: 100%;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border: 1px solid rgba(0,0,0,0.05);
+}
+.module-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-lg);
+}
+.module-card-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    color: white;
+    margin-bottom: 1.5rem;
+}
+
+/* Feature List Styles */
+.feature-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+.feature-list-item {
+    margin-bottom: 0.8rem;
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+    padding-bottom: 0.8rem;
+}
+.feature-list-item:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
+.feature-link {
+    display: flex;
+    align-items: flex-start;
+    text-decoration: none;
+    color: var(--text-dark);
+    transition: color 0.2s;
+}
+.feature-link:hover {
+    color: var(--primary);
+}
+.feature-link i {
+    margin-top: 2px;
+    margin-right: 10px;
+    color: var(--primary);
+    font-size: 1.1rem;
+}
+.feature-details {
+    flex: 1;
+}
+.feature-title {
+    font-weight: 600;
+    font-size: 0.95rem;
+    margin-bottom: 0.2rem;
+    display: block;
+}
+.feature-desc {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    font-weight: 400;
+}
+
+/* Colors for specific modules */
+.bg-edu { background: linear-gradient(135deg, #f59e0b, #d97706); }
+.bg-water { background: linear-gradient(135deg, #0ea5e9, #0284c7); }
+.bg-elec { background: linear-gradient(135deg, #fbbf24, #d97706); }
+.bg-waste { background: linear-gradient(135deg, #84cc16, #65a30d); }
+.bg-sec { background: linear-gradient(135deg, #e11d48, #be123c); }
+.bg-ana { background: linear-gradient(135deg, #8b5cf6, #6d28d9); }
+.bg-smart { background: linear-gradient(135deg, #ec4899, #be185d); }
+.bg-agri { background: linear-gradient(135deg, #10b981, #047857); }
+.bg-health { background: linear-gradient(135deg, #ef4444, #dc2626); }
+.bg-emp { background: linear-gradient(135deg, #6366f1, #4338ca); }
+.bg-gov { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+
+</style>
+
+<section class="module-header">
+    <div class="container">
+        <h1>Village Modules & Services</h1>
+        <p>Access all digital tools, tracking systems, and online services designed for a smarter village lifestyle.</p>
+    </div>
+</section>
+
+<div class="container module-section">
+    <!-- User Requested 7 Enhanced Modules -->
+    <div class="row g-4 mb-5">
+        
+        <!-- 1. Education Features -->
+        <div class="col-lg-4 col-md-6 fade-up">
+            <div class="module-card">
+                <div class="module-card-icon bg-edu">
+                    <i class="bi bi-mortarboard-fill"></i>
+                </div>
+                <h4 class="mb-4">📚 Village Education Portal</h4>
+                <ul class="feature-list">
+                    <li class="feature-list-item">
+                        <a href="{{ url_for('modules.study_materials') }}" class="feature-link">
+                            <i class="bi bi-laptop"></i>
+                            <div class="feature-details">
+                                <span class="feature-title">Online Learning Access</span>
+                                <span class="feature-desc">Students can access digital lessons and videos</span>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="feature-list-item">
+                        <a href="#" class="feature-link" onclick="alert('School Information portal opening soon.')">
+                            <i class="bi bi-building"></i>
+                            <div class="feature-details">
+                                <span class="feature-title">School Information</span>
+                                <span class="feature-desc">Details of nearby schools, teachers, and courses</span>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="feature-list-item">
+                        <a href="{{ url_for('modules.scholarships') }}" class="feature-link">
+                            <i class="bi bi-award-fill"></i>
+                            <div class="feature-details">
+                                <span class="feature-title">Scholarship Notifications</span>
+                                <span class="feature-desc">Government scholarship alerts and applications</span>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="feature-list-item">
+                        <a href="#" class="feature-link" onclick="alert('Student Attendance tracking system activated for parents.')">
+                            <i class="bi bi-clipboard-check"></i>
+                            <div class="feature-details">
+                                <span class="feature-title">Student Attendance Tracking</span>
+                                <span class="feature-desc">Parents can view daily attendance</span>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="feature-list-item">
+                        <a href="#" class="feature-link" onclick="alert('Exam Results Portal will be live during result declarations.')">
+                            <i class="bi bi-file-earmark-text"></i>
+                            <div class="feature-details">
+                                <span class="feature-title">Exam Results Portal</span>
+                                <span class="feature-desc">Students check their marks online</span>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="feature-list-item">
+                        <a href="{{ url_for('modules.skill_courses') }}" class="feature-link">
+                            <i class="bi bi-tools"></i>
+                            <div class="feature-details">
+                                <span class="feature-title">Skill Development Courses</span>
+                                <span class="feature-desc">Agriculture, computer training, etc.</span>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="feature-list-item">
+                        <a href="#" class="feature-link" onclick="alert('Village e-Library catalog access.')">
+                            <i class="bi bi-book-half"></i>
+                            <div class="feature-details">
+                                <span class="feature-title">Village Library System</span>
+                                <span class="feature-desc">View available books in village library</span>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="feature-list-item">
+                        {% if current_user.is_authenticated %}
+                        <a href="{{ url_for('new_complaint') }}?category=education" class="feature-link">
+                        {% else %}
+                        <a href="{{ url_for('login') }}" class="feature-link">
+                        {% endif %}
+                            <i class="bi bi-exclamation-circle"></i>
+                            <div class="feature-details">
+                                <span class="feature-title">Education Complaint / Request</span>
+                                <span class="feature-desc">Report teacher shortage or school issues</span>
+                            </div>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+
+        <!-- 4. Waste Management Features -->
+        <div class="col-lg-4 col-md-6 fade-up">
+            <div class="module-card">
+                <div class="module-card-icon bg-waste">
+                    <i class="bi bi-recycle"></i>
+                </div>
+                <h4 class="mb-4">♻️ Village Cleanliness</h4>
+                <ul class="feature-list">
+                    <li class="feature-list-item">
+                        <a href="{{ url_for('modules.waste_management') }}" class="feature-link">
+                            <i class="bi bi-calendar3"></i>
+                            <div class="feature-details">
+                                <span class="feature-title">Waste Collection Schedule</span>
+                                <span class="feature-desc">Garbage pickup timings by ward</span>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="feature-list-item">
+                        {% if current_user.is_authenticated %}
+                        <a href="{{ url_for('modules.report_waste') }}" class="feature-link">
+                        {% else %}
+                        <a href="{{ url_for('login') }}" class="feature-link">
+                        {% endif %}
+                            <i class="bi bi-trash-fill"></i>
+                            <div class="feature-details">
+                                <span class="feature-title">Garbage Complaint System</span>
+                                <span class="feature-desc">Report uncollected waste bins</span>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="feature-list-item">
+                        <a href="#" class="feature-link" onclick="alert('Green Bin: Wet/Organic Waste | Blue Bin: Dry/Recyclables')">
+                            <i class="bi bi-journal-text"></i>
+                            <div class="feature-details">
+                                <span class="feature-title">Waste Segregation Guide</span>
+                                <span class="feature-desc">Wet and dry waste instructions</span>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="feature-list-item">
+                        <a href="#" class="feature-link" onclick="alert('Nearest Recycling Center: Main Market Area, open 9 AM - 5 PM.')">
+                            <i class="bi bi-geo-alt"></i>
+                            <div class="feature-details">
+                                <span class="feature-title">Recycling Center Information</span>
+                                <span class="feature-desc">Locations for recycling</span>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="feature-list-item">
+                        <a href="#" class="feature-link" onclick="alert('Next Cleanliness Drive is on Sunday at 8:00 AM near Panchayat Bhawan.')">
+                            <i class="bi bi-people-fill"></i>
+                            <div class="feature-details">
+                                <span class="feature-title">Cleanliness Campaign Updates</span>
+                                <span class="feature-desc">Village cleaning drives announcements</span>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="feature-list-item">
+                        <a href="#" class="feature-link" onclick="alert('Smart Dustbins in Market Ward are at 45% capacity.')">
+                            <i class="bi bi-wifi"></i>
+                            <div class="feature-details">
+                                <span class="feature-title">Smart Dustbin Status</span>
+                                <span class="feature-desc">Bin full notification tracking (IoT)</span>
+                            </div>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 5. Security Features -->
+        <div class="col-lg-4 col-md-6 fade-up">
+            <div class="module-card">
+                <div class="module-card-icon bg-sec">
+                    <i class="bi bi-shield-lock-fill"></i>
+                </div>
+                <h4 class="mb-4">🔒 Village Safety System</h4>
+                <ul class="feature-list">
+                    <li class="feature-list-item">
+                        {% if current_user.is_authenticated %}
+                        <a href="{{ url_for('modules.report_emergency') }}" class="feature-link text-danger">
+                        {% else %}
+                        <a href="{{ url_for('login') }}" class="feature-link text-danger">
+                        {% endif %}
+                            <i class="bi bi-exclamation-octagon-fill text-danger"></i>
+                            <div class="feature-details">
+                                <span class="feature-title text-danger">Emergency Alert Button</span>
+                                <span class="feature-desc">Send priority emergency alert to admin/police</span>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="feature-list-item">
+                        <a href="tel:100" class="feature-link">
+                            <i class="bi bi-telephone-fill"></i>
+                            <div class="feature-details">
+                                <span class="feature-title">Police Station Contact</span>
+                                <span class="feature-desc">Quick emergency contact (Dial 100)</span>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="feature-list-item">
+                        {% if current_user.is_authenticated %}
+                        <a href="{{ url_for('new_complaint') }}?category=security" class="feature-link">
+                        {% else %}
+                        <a href="{{ url_for('login') }}" class="feature-link">
+                        {% endif %}
+                            <i class="bi bi-eye-slash-fill"></i>
+                            <div class="feature-details">
+                                <span class="feature-title">Suspicious Activity Reporting</span>
+                                <span class="feature-desc">Report crimes or unknown persons</span>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="feature-list-item">
+                        <a href="{{ url_for('modules.security') }}" class="feature-link">
+                            <i class="bi bi-camera-video-fill"></i>
+                            <div class="feature-details">
+                                <span class="feature-title">CCTV Monitoring Status</span>
+                                <span class="feature-desc">Public area camera online status</span>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="feature-list-item">
+                        {% if current_user.is_authenticated %}
+                        <a href="{{ url_for('modules.report_emergency') }}?type=women_safety" class="feature-link" style="color: #ec4899;">
+                        {% else %}
+                        <a href="{{ url_for('login') }}" class="feature-link" style="color: #ec4899;">
+                        {% endif %}
+                            <i class="bi bi-person-heart" style="color: #ec4899;"></i>
+                            <div class="feature-details">
+                                <span class="feature-title">Women Safety Feature</span>
+                                <span class="feature-desc">Specialized emergency help request</span>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="feature-list-item">
+                        <a href="#" class="feature-link" onclick="alert('Lost & Found dashboard opening soon. Please contact Panchayat office in the meantime.')">
+                            <i class="bi bi-search"></i>
+                            <div class="feature-details">
+                                <span class="feature-title">Lost & Found Section</span>
+                                <span class="feature-desc">Report lost or found items</span>
+                            </div>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 6. Analytics Dashboard for Users -->
+        <div class="col-lg-4 col-md-6 fade-up">
+            <div class="module-card">
+                <div class="module-card-icon bg-ana">
+                    <i class="bi bi-bar-chart-fill"></i>
+                </div>
+                <h4 class="mb-4">📊 Village Data Analytics</h4>
+                <ul class="feature-list">
+                    <li class="feature-list-item">
+                        <a href="{{ url_for('population_analytics') }}" class="feature-link">
+                            <i class="bi bi-people-fill"></i>
+                            <div class="feature-details">
+                                <span class="feature-title">Population Statistics</span>
+                                <span class="feature-desc">View latest population growth charts</span>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="feature-list-item">
+                        <a href="{{ url_for('modules.analytics_dashboard') }}" class="feature-link">
+                            <i class="bi bi-droplet-fill"></i>
+                            <div class="feature-details">
+                                <span class="feature-title">Water Usage Graph</span>
+                                <span class="feature-desc">Monthly village water consumption trends</span>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="feature-list-item">
+                        <a href="{{ url_for('modules.analytics_dashboard') }}" class="feature-link">
+                            <i class="bi bi-lightning-fill"></i>
+                            <div class="feature-details">
+                                <span class="feature-title">Electricity Consumption Chart</span>
+                                <span class="feature-desc">Energy usage analytics and graphs</span>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="feature-list-item">
+                        <a href="{{ url_for('modules.waste_management') }}" class="feature-link">
+                            <i class="bi bi-trash"></i>
+                            <div class="feature-details">
+                                <span class="feature-title">Waste Collection Report</span>
+                                <span class="feature-desc">Total waste collected and recycled per week</span>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="feature-list-item">
+                        <a href="{{ url_for('modules.analytics_dashboard') }}" class="feature-link">
+                            <i class="bi bi-graph-up-arrow"></i>
+                            <div class="feature-details">
+                                <span class="feature-title">Village Development Progress</span>
+                                <span class="feature-desc">Infrastructure and budget progress tracking</span>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="feature-list-item">
+                        <a href="{{ url_for('modules.agriculture') }}" class="feature-link">
+                            <i class="bi bi-cloud-sun"></i>
+                            <div class="feature-details">
+                                <span class="feature-title">Weather and Climate Data</span>
+                                <span class="feature-desc">Rainfall and temperature historical reports</span>
+                            </div>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 7. Additional Smart Features -->
+        <div class="col-lg-12 fade-up">
+            <div class="module-card">
+                <div class="d-flex align-items-center mb-4">
+                    <div class="module-card-icon bg-smart mb-0 me-3">
+                        <i class="bi bi-rocket-takeoff-fill"></i>
+                    </div>
+                    <h4 class="mb-0">🚀 Additional Smart Features</h4>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-4">
+                        <ul class="feature-list">
+                            <li class="feature-list-item">
+                                <a href="#" class="feature-link" onclick="if(window.initChatbot){ window.initChatbot(); } else { alert('AI Chatbot is active globally. Check the chat icon at the bottom right.'); }">
+                                    <i class="bi bi-robot"></i>
+                                    <div class="feature-details">
+                                        <span class="feature-title">AI Village Chatbot</span>
+                                        <span class="feature-desc">Instant answers to citizen questions</span>
+                                    </div>
+                                </a>
+                            </li>
+                            <li class="feature-list-item">
+                                <a href="{{ url_for('index') }}#announcements" class="feature-link">
+                                    <i class="bi bi-newspaper"></i>
+                                    <div class="feature-details">
+                                        <span class="feature-title">Village News & Announcements</span>
+                                        <span class="feature-desc">Latest updates from the Panchayat</span>
+                                    </div>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="col-md-4">
+                        <ul class="feature-list">
+                            <li class="feature-list-item">
+                                {% if current_user.is_authenticated %}
+                                <a href="{{ url_for('user_schemes') }}" class="feature-link">
+                                {% else %}
+                                <a href="{{ url_for('index') }}#schemes" class="feature-link">
+                                {% endif %}
+                                    <i class="bi bi-award"></i>
+                                    <div class="feature-details">
+                                        <span class="feature-title">Government Scheme Information</span>
+                                        <span class="feature-desc">Browse and apply for schemes</span>
+                                    </div>
+                                </a>
+                            </li>
+                            <li class="feature-list-item">
+                                {% if current_user.is_authenticated %}
+                                <a href="{{ url_for('new_complaint') }}" class="feature-link">
+                                {% else %}
+                                <a href="{{ url_for('login') }}" class="feature-link">
+                                {% endif %}
+                                    <i class="bi bi-chat-left-text"></i>
+                                    <div class="feature-details">
+                                        <span class="feature-title">Online Complaint System</span>
+                                        <span class="feature-desc">Centralized issue reporting</span>
+                                    </div>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="col-md-4">
+                        <ul class="feature-list">
+                            <li class="feature-list-item">
+                                <a href="{{ url_for('index') }}#announcements" class="feature-link">
+                                    <i class="bi bi-calendar-event"></i>
+                                    <div class="feature-details">
+                                        <span class="feature-title">Event Notification</span>
+                                        <span class="feature-desc">Village meetings, health camps, etc.</span>
+                                    </div>
+                                </a>
+                            </li>
+                            <li class="feature-list-item">
+                                <a href="#" class="feature-link" onclick="alert('SMS/Push notifications are enabled for your registered number.')">
+                                    <i class="bi bi-phone-vibrate"></i>
+                                    <div class="feature-details">
+                                        <span class="feature-title">Mobile Notification Alerts</span>
+                                        <span class="feature-desc">Receive critical updates on mobile</span>
+                                    </div>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+
+    <!-- Other Legacy / Included Modules -->
+    <h3 class="mb-4 mt-5"><i class="bi bi-collection-fill me-2 text-primary"></i>Other Supported Modules</h3>
+    <div class="row g-4">
+        <div class="col-lg-3 col-md-6 fade-up">
+            <div class="module-card p-3">
+                <div class="d-flex align-items-center">
+                    <div class="module-card-icon bg-agri mb-0 me-3" style="width: 45px; height: 45px; font-size: 1.2rem;">
+                        <i class="bi bi-tree"></i>
+                    </div>
+                    <div>
+                        <h6 class="mb-1"><a href="{{ url_for('modules.agriculture') }}" class="text-decoration-none text-dark">Smart Agriculture</a></h6>
+                        <span class="text-muted" style="font-size: 0.8rem;">Crop prediction & Soil</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 fade-up">
+            <div class="module-card p-3">
+                <div class="d-flex align-items-center">
+                    <div class="module-card-icon bg-health mb-0 me-3" style="width: 45px; height: 45px; font-size: 1.2rem;">
+                        <i class="bi bi-heart-pulse"></i>
+                    </div>
+                    <div>
+                        <h6 class="mb-1"><a href="{{ url_for('modules.healthcare') }}" class="text-decoration-none text-dark">Smart Healthcare</a></h6>
+                        <span class="text-muted" style="font-size: 0.8rem;">Doctors & Telemedicine</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 fade-up">
+            <div class="module-card p-3">
+                <div class="d-flex align-items-center">
+                    <div class="module-card-icon bg-emp mb-0 me-3" style="width: 45px; height: 45px; font-size: 1.2rem;">
+                        <i class="bi bi-briefcase"></i>
+                    </div>
+                    <div>
+                        <h6 class="mb-1"><a href="{{ url_for('modules.employment') }}" class="text-decoration-none text-dark">Employment Hub</a></h6>
+                        <span class="text-muted" style="font-size: 0.8rem;">Jobs & Marketplace</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 fade-up">
+            <div class="module-card p-3">
+                <div class="d-flex align-items-center">
+                    <div class="module-card-icon bg-gov mb-0 me-3" style="width: 45px; height: 45px; font-size: 1.2rem;">
+                        <i class="bi bi-building"></i>
+                    </div>
+                    <div>
+                        <h6 class="mb-1"><a href="{{ url_for('modules.egovernance') }}" class="text-decoration-none text-dark">E-Governance</a></h6>
+                        <span class="text-muted" style="font-size: 0.8rem;">E-voting & Certificates</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

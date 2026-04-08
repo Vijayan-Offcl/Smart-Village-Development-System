@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block title %}Announcements - Admin{% endblock %}
+
+{% block content %}
+<div class="dashboard-header" style="margin-top: 60px;">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center flex-wrap">
+            <div>
+                <h2><i class="bi bi-megaphone me-2"></i>Announcements</h2>
+                <p>Manage village announcements and notices</p>
+            </div>
+            <a href="{{ url_for('add_announcement') }}" class="btn btn-outline-custom">
+                <i class="bi bi-plus-circle me-1"></i>New Announcement
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="container dashboard-section">
+    {% for announcement in announcements %}
+    <div class="announcement-item mb-3">
+        <div class="ann-icon {{ announcement.category }}">
+            {% if announcement.category == 'urgent' %}<i class="bi bi-exclamation-triangle-fill"></i>
+            {% elif announcement.category == 'event' %}<i class="bi bi-calendar-event-fill"></i>
+            {% elif announcement.category == 'notice' %}<i class="bi bi-info-circle-fill"></i>
+            {% else %}<i class="bi bi-megaphone-fill"></i>{% endif %}
+        </div>
+        <div class="flex-grow-1">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <h6>{{ announcement.title }}</h6>
+                    <p>{{ announcement.content }}</p>
+                    <small class="text-muted"><i class="bi bi-clock me-1"></i>{{ announcement.created_at.strftime('%d %b
+                        %Y, %I:%M %p') }}</small>
+                </div>
+                <form method="POST" action="{{ url_for('delete_announcement', ann_id=announcement.id) }}"
+                    onsubmit="return confirmAction('Delete this announcement?')">
+                    <button type="submit" class="btn btn-sm btn-outline-danger"
+                        style="border-radius: var(--radius-sm);">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+
+    {% if not announcements %}
+    <div class="empty-state">
+        <i class="bi bi-megaphone"></i>
+        <h5>No Announcements</h5>
+        <p>No announcements have been published yet.</p>
+        <a href="{{ url_for('add_announcement') }}" class="btn btn-primary-custom mt-2">
+            <i class="bi bi-plus-circle me-1"></i>Create Announcement
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

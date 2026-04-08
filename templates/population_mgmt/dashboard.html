@@ -1,0 +1,1198 @@
+{% extends 'base.html' %}
+{% block title %}Population Dashboard - Smart Village{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ── HERO ── */
+.pop-hero { position:relative; padding:90px 0 70px; overflow:hidden; background:linear-gradient(135deg,#0f172a 0%,#1e1b4b 100%); color:white; margin-top:56px; border-radius:0 0 40px 40px; box-shadow:0 20px 40px rgba(0,0,0,.2); }
+.hero-blob-1 { position:absolute; top:-10%; left:-5%; width:400px; height:400px; background:rgba(59,130,246,.4); filter:blur(90px); border-radius:50%; animation:floatBlob 10s infinite ease-in-out; }
+.hero-blob-2 { position:absolute; bottom:-20%; right:-5%; width:500px; height:500px; background:rgba(236,72,153,.3); filter:blur(100px); border-radius:50%; animation:floatBlob 12s infinite ease-in-out reverse; }
+@keyframes floatBlob { 0%,100%{transform:translateY(0) scale(1);} 50%{transform:translateY(-30px) scale(1.05);} }
+
+.glass-pill { display:inline-flex; align-items:center; padding:6px 16px; background:rgba(255,255,255,.1); backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,.2); border-radius:100px; font-size:.85rem; font-weight:600; letter-spacing:.5px; text-transform:uppercase; margin-bottom:20px; }
+
+/* ── LIVE TICKER ── */
+.live-ticker { background:rgba(255,255,255,.06); backdrop-filter:blur(12px); border-top:1px solid rgba(255,255,255,.12); padding:12px 0; margin-top:30px; }
+.ticker-item { display:inline-flex; align-items:center; gap:8px; padding:0 30px; border-right:1px solid rgba(255,255,255,.15); font-size:.82rem; font-weight:600; opacity:.9; }
+.ticker-item:last-child { border-right:none; }
+.ticker-dot { width:8px; height:8px; border-radius:50%; animation:pulseDot 2s infinite; flex-shrink:0; }
+@keyframes pulseDot { 0%,100%{box-shadow:0 0 0 0 currentColor;} 50%{box-shadow:0 0 0 5px transparent;} }
+
+/* ── HERO STAT CIRCLES ── */
+.hero-stats-container { display:flex; gap:20px; justify-content:flex-end; align-items:center; }
+.hero-stat-circle { background:rgba(255,255,255,.05); backdrop-filter:blur(15px); border:1px solid rgba(255,255,255,.15); border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center; box-shadow:0 10px 30px rgba(0,0,0,.2); transition:all .4s cubic-bezier(.175,.885,.32,1.275); }
+.hero-stat-circle:hover { transform:translateY(-10px) scale(1.05); box-shadow:0 20px 40px rgba(59,130,246,.4); }
+.hero-stat-large { width:180px; height:180px; }
+.hero-stat-small { width:140px; height:140px; margin-top:40px; }
+.hero-stat-circle h2 { font-weight:800; margin:0; background:linear-gradient(to right,#fff,#cbd5e1); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+.hero-stat-large h2 { font-size:2.5rem; }
+.hero-stat-small h2 { font-size:1.8rem; }
+.hero-stat-circle span { font-size:.82rem; opacity:.8; font-weight:500; text-transform:uppercase; letter-spacing:1px; margin-top:5px; text-align:center; }
+
+/* ── HEALTH ALERT BANNER ── */
+.health-alert-bar { background:linear-gradient(90deg,rgba(239,68,68,.08),rgba(245,158,11,.06)); border:1px solid rgba(239,68,68,.2); border-radius:16px; padding:14px 20px; margin-bottom:2rem; }
+
+/* ── STAT GLASS CARDS ── */
+.stat-glass-card { background:rgba(255,255,255,.8); backdrop-filter:blur(16px); border:1px solid rgba(255,255,255,.4); border-radius:20px; padding:24px; display:flex; align-items:center; gap:20px; box-shadow:0 10px 30px rgba(0,0,0,.03); transition:all .3s ease; position:relative; overflow:hidden; cursor:pointer; }
+[data-theme="dark"] .stat-glass-card { background:rgba(30,41,59,.6); border-color:rgba(255,255,255,.05); }
+.stat-glass-card:hover { transform:translateY(-5px); box-shadow:0 15px 35px rgba(0,0,0,.1); }
+.stat-icon-wrapper { width:60px; height:60px; border-radius:16px; display:flex; align-items:center; justify-content:center; font-size:1.8rem; color:white; flex-shrink:0; }
+.stat-green { background:linear-gradient(135deg,#10b981,#059669); box-shadow:0 8px 20px rgba(16,185,129,.3); }
+.stat-blue { background:linear-gradient(135deg,#3b82f6,#2563eb); box-shadow:0 8px 20px rgba(59,130,246,.3); }
+.stat-pink { background:linear-gradient(135deg,#ec4899,#db2777); box-shadow:0 8px 20px rgba(236,72,153,.3); }
+.stat-amber { background:linear-gradient(135deg,#f59e0b,#d97706); box-shadow:0 8px 20px rgba(245,158,11,.3); }
+.stat-info h3 { margin:0; font-size:1.8rem; font-weight:800; line-height:1.2; }
+.stat-info p { margin:0; font-size:.9rem; text-transform:uppercase; letter-spacing:.5px; opacity:.7; font-weight:600; }
+.stat-trend { position:absolute; top:24px; right:24px; font-size:.85rem; font-weight:700; padding:4px 10px; border-radius:20px; }
+.live-badge { background:rgba(16,185,129,.1); color:#10b981; }
+
+/* ── AGE CARDS ── */
+.age-card-modern { background:var(--bs-body-bg); border:1px solid var(--bs-border-color-translucent); border-radius:16px; padding:20px; text-align:center; box-shadow:0 4px 15px rgba(0,0,0,.02); transition:all .3s ease; cursor:pointer; }
+.age-card-modern:hover { transform:translateY(-5px); box-shadow:0 12px 28px rgba(0,0,0,.08); border-color:var(--age-color); }
+.age-card-modern i { font-size:2rem; color:var(--age-color); margin-bottom:10px; display:inline-block; }
+.age-card-modern h3 { font-size:1.8rem; font-weight:800; margin:0; }
+.age-card-modern p { font-size:.85rem; text-transform:uppercase; font-weight:600; opacity:.7; margin:5px 0 15px; }
+.age-progress { height:6px; background:rgba(0,0,0,.05); border-radius:3px; overflow:hidden; }
+[data-theme="dark"] .age-progress { background:rgba(255,255,255,.05); }
+.age-bar { height:100%; background:var(--age-color); border-radius:3px; transition:width 1.5s ease; }
+
+/* ── CHART BOX ── */
+.premium-chart-box { background:var(--bs-body-bg); border:1px solid var(--bs-border-color-translucent); border-radius:20px; padding:24px; box-shadow:0 10px 30px rgba(0,0,0,.03); height:100%; display:flex; flex-direction:column; }
+.premium-chart-box .chart-title { font-weight:700; text-transform:uppercase; font-size:.82rem; letter-spacing:1px; opacity:.75; margin-bottom:20px; display:flex; align-items:center; gap:8px; }
+.chart-title-row { display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; }
+.chart-title-row .chart-title { margin-bottom:0; }
+
+/* ── ACTION TILES ── */
+.action-tile { display:flex; flex-direction:column; background:var(--bs-body-bg); border:1px solid var(--bs-border-color-translucent); border-radius:16px; padding:20px; text-decoration:none; color:var(--bs-body-color); transition:all .3s cubic-bezier(.16,1,.3,1); box-shadow:0 4px 15px rgba(0,0,0,.02); height:100%; position:relative; overflow:hidden; }
+.action-tile:hover { transform:translateY(-8px); box-shadow:0 15px 30px rgba(0,0,0,.08); border-color:var(--tile-color); color:var(--bs-body-color); }
+.action-tile-icon { width:48px; height:48px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:1.4rem; margin-bottom:15px; color:white; background:var(--tile-color); box-shadow:0 6px 15px color-mix(in srgb,var(--tile-color) 40%,transparent); }
+.action-tile h6 { font-weight:700; margin:0 0 5px; }
+.action-tile p { font-size:.8rem; opacity:.7; margin:0; line-height:1.4; }
+.tile-count-badge { position:absolute; top:12px; right:12px; font-size:.7rem; font-weight:800; padding:3px 8px; border-radius:50px; background:color-mix(in srgb,var(--tile-color) 12%,transparent); color:var(--tile-color); border:1px solid color-mix(in srgb,var(--tile-color) 20%,transparent); }
+
+/* ── QUICK STATS ROW ── */
+.mini-stat { display:flex; align-items:center; gap:14px; background:var(--bs-body-bg); border:1px solid var(--bs-border-color-translucent); border-radius:16px; padding:18px; box-shadow:0 4px 15px rgba(0,0,0,.02); height:100%; transition:all .3s; }
+.mini-stat:hover { transform:translateY(-4px); box-shadow:0 10px 24px rgba(0,0,0,.07); }
+.mini-icon { width:50px; height:50px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:1.5rem; flex-shrink:0; }
+.mini-stat h4 { margin:0; font-weight:800; font-size:1.4rem; }
+.mini-stat small { font-size:.78rem; font-weight:700; text-transform:uppercase; opacity:.65; letter-spacing:.5px; }
+
+/* ── EVENTS ── */
+.event-line-item { display:flex; align-items:flex-start; gap:15px; padding:15px; border-radius:12px; transition:background .3s; }
+.event-line-item:hover { background:rgba(0,0,0,.025); }
+[data-theme="dark"] .event-line-item:hover { background:rgba(255,255,255,.025); }
+.event-line-icon { width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.2rem; flex-shrink:0; }
+
+/* ── WARD TABLE ── */
+.ward-table-wrap { background:var(--bs-body-bg); border:1px solid var(--bs-border-color-translucent); border-radius:20px; overflow:hidden; box-shadow:0 8px 24px rgba(0,0,0,.03); }
+
+/* ── STATUS PILL ── */
+.spill { padding:5px 12px; border-radius:50px; font-size:.72rem; font-weight:800; text-transform:uppercase; letter-spacing:.5px; }
+
+/* ── ANIMATIONS ── */
+.fade-up { opacity:0; transform:translateY(28px); animation:fuAnim .8s cubic-bezier(.16,1,.3,1) forwards; }
+.delay-1{animation-delay:.1s;} .delay-2{animation-delay:.2s;} .delay-3{animation-delay:.3s;} .delay-4{animation-delay:.4s;}
+@keyframes fuAnim { to{opacity:1;transform:translateY(0);} }
+
+/* ── REFRESH INDICATOR ── */
+#refreshClock { font-size:.75rem; font-weight:700; opacity:.6; display:flex; align-items:center; gap:6px; }
+
+/* ── DATA ENTRY PANEL ── */
+.fab-btn {
+    position: fixed; bottom: 30px; right: 30px; z-index: 9999;
+    width: 62px; height: 62px; border-radius: 50%;
+    background: linear-gradient(135deg, #6366f1, #3b82f6);
+    border: none; color: white; font-size: 1.6rem;
+    box-shadow: 0 8px 30px rgba(99,102,241,.55);
+    cursor: pointer; transition: all .3s cubic-bezier(.175,.885,.32,1.275);
+    display: flex; align-items: center; justify-content: center;
+    animation: fabPulse 3s infinite;
+}
+@keyframes fabPulse {
+    0%, 100% { box-shadow: 0 8px 30px rgba(99,102,241,.55); }
+    50% { box-shadow: 0 8px 40px rgba(99,102,241,.8), 0 0 0 8px rgba(99,102,241,.1); }
+}
+.fab-btn:hover { transform: scale(1.12) rotate(15deg); box-shadow: 0 12px 35px rgba(99,102,241,.7); }
+
+.data-panel-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 10000;
+    opacity: 0; pointer-events: none; transition: opacity .3s ease;
+    backdrop-filter: blur(4px);
+}
+.data-panel-overlay.open { opacity: 1; pointer-events: all; }
+
+.data-panel {
+    position: fixed; top: 0; right: -550px; height: 100vh; width: min(540px, 95vw);
+    background: var(--bs-body-bg); z-index: 10001;
+    box-shadow: -10px 0 50px rgba(0,0,0,.2);
+    transition: right .4s cubic-bezier(.16,1,.3,1);
+    display: flex; flex-direction: column; overflow: hidden;
+}
+.data-panel.open { right: 0; }
+
+.panel-header {
+    padding: 20px 24px; background: linear-gradient(135deg, #0f172a, #1e1b4b);
+    color: white; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: space-between;
+}
+.panel-header h5 { margin: 0; font-weight: 800; font-size: 1.1rem; }
+.panel-close { background: rgba(255,255,255,.15); border: none; color: white; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-size: 1.1rem; display: flex; align-items: center; justify-content: center; transition: background .2s; }
+.panel-close:hover { background: rgba(255,255,255,.25); }
+
+.panel-tabs { display: flex; border-bottom: 1px solid var(--bs-border-color-translucent); flex-shrink: 0; overflow-x: auto; }
+.panel-tab { padding: 12px 16px; border: none; background: none; cursor: pointer; font-weight: 600; font-size: .83rem; color: var(--bs-secondary-color); border-bottom: 3px solid transparent; white-space: nowrap; transition: all .2s; }
+.panel-tab.active { color: #6366f1; border-bottom-color: #6366f1; }
+.panel-tab:hover:not(.active) { color: var(--bs-body-color); }
+
+.panel-body { flex: 1; overflow-y: auto; padding: 24px; }
+.tab-content-panel { display: none; }
+.tab-content-panel.active { display: block; }
+
+.form-group-line { margin-bottom: 14px; }
+.form-group-line label { font-weight: 600; font-size: .82rem; margin-bottom: 5px; display: block; }
+.panel-input { width: 100%; padding: 9px 13px; border: 1.5px solid var(--bs-border-color); border-radius: 10px; background: var(--bs-body-bg); color: var(--bs-body-color); font-size: .9rem; transition: border-color .2s, box-shadow .2s; }
+.panel-input:focus { outline: none; border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99,102,241,.12); }
+.panel-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+.seed-card { background: linear-gradient(135deg, rgba(99,102,241,.07), rgba(59,130,246,.05)); border: 1px solid rgba(99,102,241,.2); border-radius: 16px; padding: 20px; margin-bottom: 20px; }
+.seed-stat { text-align: center; }
+.seed-stat .num { font-size: 1.6rem; font-weight: 800; background: linear-gradient(135deg, #6366f1, #3b82f6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.seed-stat .lbl { font-size: .75rem; text-transform: uppercase; font-weight: 700; opacity: .65; }
+
+.btn-panel { width: 100%; padding: 11px; border-radius: 12px; border: none; font-weight: 700; cursor: pointer; transition: all .25s; font-size: .9rem; }
+.btn-panel-primary { background: linear-gradient(135deg, #6366f1, #3b82f6); color: white; box-shadow: 0 6px 20px rgba(99,102,241,.3); }
+.btn-panel-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(99,102,241,.4); }
+.btn-panel-success { background: linear-gradient(135deg, #10b981, #059669); color: white; box-shadow: 0 6px 20px rgba(16,185,129,.3); }
+.btn-panel-success:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(16,185,129,.4); }
+.btn-panel-danger { background: linear-gradient(135deg, #ef4444, #dc2626); color: white; box-shadow: 0 6px 20px rgba(239,68,68,.3); }
+.btn-panel-danger:hover { transform: translateY(-2px); }
+.btn-panel-warning { background: linear-gradient(135deg, #f59e0b, #d97706); color: white; }
+.btn-panel-warning:hover { transform: translateY(-2px); }
+
+/* Toast Notifications */
+.toast-container-custom { position: fixed; bottom: 100px; right: 24px; z-index: 99999; display: flex; flex-direction: column; gap: 10px; }
+.toast-custom { background: var(--bs-body-bg); border: 1px solid var(--bs-border-color-translucent); border-radius: 14px; padding: 14px 18px; display: flex; align-items: center; gap: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.12); font-size: .88rem; font-weight: 600; min-width: 300px; max-width: 400px; animation: slideInToast .4s cubic-bezier(.16,1,.3,1) forwards; }
+@keyframes slideInToast { from { opacity: 0; transform: translateX(100%); } to { opacity: 1; transform: translateX(0); } }
+.toast-custom.fade-out { animation: fadeOutToast .4s ease forwards; }
+@keyframes fadeOutToast { to { opacity: 0; transform: translateX(100%); } }
+.toast-icon { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 1.1rem; }
+.toast-success .toast-icon { background: rgba(16,185,129,.15); color: #10b981; }
+.toast-error .toast-icon { background: rgba(239,68,68,.15); color: #ef4444; }
+.toast-info .toast-icon { background: rgba(99,102,241,.15); color: #6366f1; }
+
+/* Loading spinner in button */
+.btn-loading { position: relative; pointer-events: none; opacity: .8; }
+.btn-loading::after { content: ''; position: absolute; top: 50%; left: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; border: 2px solid rgba(255,255,255,.5); border-top-color: white; border-radius: 50%; animation: spin .6s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="pop-hero">
+    <div class="hero-blob-1"></div>
+    <div class="hero-blob-2"></div>
+    <div class="container position-relative z-3">
+        <div class="row align-items-center">
+            <div class="col-lg-7 fade-up">
+                <span class="glass-pill"><span class="spinner-grow spinner-grow-sm text-danger me-2" style="width:.8rem;height:.8rem;"></span> Live Update</span>
+                <h1 style="font-weight:800;font-size:3.2rem;letter-spacing:-1px;text-shadow:0 4px 20px rgba(0,0,0,.3);margin-bottom:1rem;">Population Dashboard</h1>
+                <p style="font-size:1.1rem;font-weight:300;opacity:.9;max-width:580px;line-height:1.6;margin-bottom:1.5rem;">
+                    Real-time demographic management with live analytics, AI prediction, and interactive geospatial mapping.
+                </p>
+                <div class="d-flex gap-3 flex-wrap">
+                    <a href="{{ url_for('pop_mgmt.citizen_list') }}" class="btn btn-primary btn-lg fw-bold" style="border-radius:30px;box-shadow:0 8px 25px rgba(13,110,253,.4);padding:.75rem 2rem;">
+                        <i class="bi bi-people-fill me-2"></i>Citizens
+                    </a>
+                    <a href="{{ url_for('pop_mgmt.family_list') }}" class="btn btn-light btn-lg fw-bold text-dark" style="border-radius:30px;padding:.75rem 2rem;">
+                        <i class="bi bi-house-heart-fill me-2"></i>Families
+                    </a>
+                    <a href="{{ url_for('pop_mgmt.birth_list') }}" class="btn btn-outline-light btn-lg fw-bold" style="border-radius:30px;padding:.75rem 2rem;">
+                        <i class="bi bi-file-earmark-plus me-2"></i>Register Birth
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-5 d-none d-lg-block fade-up delay-1">
+                <div class="hero-stats-container">
+                    <div class="hero-stat-circle hero-stat-large" onclick="scrollToSection('statsSection')">
+                        <h2 id="heroTotal" data-counter="{{ stats.total }}">0</h2>
+                        <span>Total Populace</span>
+                    </div>
+                    <div class="hero-stat-circle hero-stat-small">
+                        <h2 data-counter="{{ stats.families }}">0</h2>
+                        <span>Households</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Live Ticker -->
+        <div class="live-ticker mt-4">
+            <div class="d-flex flex-wrap">
+                <div class="ticker-item"><span class="ticker-dot" style="background:#10b981;color:#10b981;"></span> <span>Total: <strong>{{ stats.total }}</strong></span></div>
+                <div class="ticker-item"><span class="ticker-dot" style="background:#3b82f6;color:#3b82f6;"></span> <span>Male: <strong>{{ stats.male }}</strong></span></div>
+                <div class="ticker-item"><span class="ticker-dot" style="background:#ec4899;color:#ec4899;"></span> <span>Female: <strong>{{ stats.female }}</strong></span></div>
+                <div class="ticker-item"><span class="ticker-dot" style="background:#f59e0b;color:#f59e0b;"></span> <span>Births (Total): <strong>{{ stats.total_births }}</strong></span></div>
+                <div class="ticker-item"><span class="ticker-dot" style="background:#ef4444;color:#ef4444;"></span> <span>Deaths (Total): <strong>{{ stats.total_deaths }}</strong></span></div>
+                <div class="ticker-item"><span class="ticker-dot" style="background:#8b5cf6;color:#8b5cf6;"></span> <span>BPL Families: <strong>{{ stats.bpl }}</strong></span></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container py-5" style="margin-top:-30px;position:relative;z-index:10;" id="statsSection">
+
+    <!-- ── HEALTH ALERT BANNER ── -->
+    {% if stats.pregnant > 0 or stats.disabled > 0 %}
+    <div class="health-alert-bar fade-up delay-1 mb-4 d-flex align-items-center gap-3 flex-wrap">
+        <i class="bi bi-exclamation-triangle-fill text-warning fs-4"></i>
+        <div class="d-flex gap-4 flex-wrap">
+            {% if stats.pregnant > 0 %}
+            <span class="fw-semibold"><i class="bi bi-heart-pulse-fill text-danger me-1"></i> <strong>{{ stats.pregnant }}</strong> Pregnant women need health monitoring</span>
+            {% endif %}
+            {% if stats.disabled > 0 %}
+            <span class="fw-semibold"><i class="bi bi-person-wheelchair text-info me-1"></i> <strong>{{ stats.disabled }}</strong> Disabled persons eligible for disability schemes</span>
+            {% endif %}
+        </div>
+        <a href="{{ url_for('pop_mgmt.health_monitoring') }}" class="btn btn-sm btn-danger fw-bold rounded-pill ms-auto px-3">View Health Monitor →</a>
+    </div>
+    {% endif %}
+
+    <!-- ── CORE STATS ── -->
+    <div class="d-flex justify-content-between align-items-center mb-3 fade-up delay-2">
+        <h5 class="fw-bold mb-0">Core Population Metrics</h5>
+        <div id="refreshClock"><i class="bi bi-arrow-clockwise text-success"></i> Auto-refreshes every 30s</div>
+    </div>
+    <div class="row g-4 mb-5 fade-up delay-2">
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-glass-card" onclick="location.href='{{ url_for('pop_mgmt.citizen_list') }}'">
+                <div class="stat-icon-wrapper stat-green"><i class="bi bi-people-fill"></i></div>
+                <div class="stat-info"><h3 id="statTotal" data-counter="{{ stats.total }}">0</h3><p>Total Population</p></div>
+                <div class="stat-trend live-badge"><i class="bi bi-activity me-1"></i>Live</div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <a href="{{ url_for('pop_mgmt.family_list') }}" class="text-decoration-none">
+                <div class="stat-glass-card">
+                    <div class="stat-icon-wrapper" style="background:linear-gradient(135deg,#8b5cf6,#7c3aed);box-shadow:0 8px 20px rgba(139,92,246,.3);"><i class="bi bi-house-heart-fill"></i></div>
+                    <div class="stat-info"><h3 data-counter="{{ stats.families }}">0</h3><p>Households</p></div>
+                </div>
+            </a>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-glass-card">
+                <div class="stat-icon-wrapper stat-blue"><i class="bi bi-gender-male"></i></div>
+                <div class="stat-info"><h3 data-counter="{{ stats.male }}">0</h3><p>Males</p></div>
+                <div class="stat-trend" style="background:rgba(59,130,246,.1);color:#3b82f6;">{{ ((stats.male / stats.total) * 100)|round(1) if stats.total > 0 else 0 }}%</div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-glass-card">
+                <div class="stat-icon-wrapper stat-pink"><i class="bi bi-gender-female"></i></div>
+                <div class="stat-info"><h3 data-counter="{{ stats.female }}">0</h3><p>Females</p></div>
+                <div class="stat-trend" style="background:rgba(236,72,153,.1);color:#ec4899;">{{ ((stats.female / stats.total) * 100)|round(1) if stats.total > 0 else 0 }}%</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── AGE GROUPS ── -->
+    <div class="d-flex justify-content-between align-items-center mb-4 fade-up delay-2">
+        <h5 class="fw-bold mb-0"><i class="bi bi-diagram-3-fill text-primary me-2"></i>Demographic Spectrum</h5>
+        <a href="{{ url_for('pop_mgmt.age_analysis') }}" class="btn btn-sm btn-outline-primary fw-bold" style="border-radius:20px;">Detailed Analysis →</a>
+    </div>
+    <div class="row g-4 mb-5 fade-up delay-3">
+        {% set age_groups = [
+            {'label':'Infants (0-5)','count':stats.infants,'pct':((stats.infants/stats.total)*100)|round(1) if stats.total>0 else 0,'color':'#f59e0b','icon':'emoji-smile-fill','url':url_for('pop_mgmt.age_analysis')},
+            {'label':'Students (6-18)','count':stats.students,'pct':((stats.students/stats.total)*100)|round(1) if stats.total>0 else 0,'color':'#3b82f6','icon':'book-fill','url':url_for('pop_mgmt.age_analysis')},
+            {'label':'Working (19-60)','count':stats.working,'pct':((stats.working/stats.total)*100)|round(1) if stats.total>0 else 0,'color':'#10b981','icon':'briefcase-fill','url':url_for('pop_mgmt.employment_stats')},
+            {'label':'Seniors (60+)','count':stats.seniors,'pct':((stats.seniors/stats.total)*100)|round(1) if stats.total>0 else 0,'color':'#ef4444','icon':'person-walking','url':url_for('pop_mgmt.scheme_eligibility')}
+        ] %}
+        {% for ag in age_groups %}
+        <div class="col-lg-3 col-sm-6">
+            <a href="{{ ag.url }}" class="text-decoration-none">
+                <div class="age-card-modern" style="--age-color:{{ ag.color }};">
+                    <i class="bi bi-{{ ag.icon }}"></i>
+                    <h3 data-counter="{{ ag.count }}">0</h3>
+                    <p>{{ ag.label }}</p>
+                    <div class="age-progress"><div class="age-bar" style="width:{{ ag.pct }}%;"></div></div>
+                    <div class="mt-2" style="font-size:.8rem;font-weight:800;color:var(--age-color);">{{ ag.pct }}% of population</div>
+                </div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- ── CHARTS ROW 1 ── -->
+    <div class="row g-4 mb-5 fade-up delay-3">
+        <div class="col-lg-7">
+            <div class="premium-chart-box">
+                <div class="chart-title-row">
+                    <div class="chart-title"><i class="bi bi-graph-up-arrow text-success fs-5"></i> Population Growth Dynamics</div>
+                    <a href="{{ url_for('pop_mgmt.reports') }}" class="btn btn-sm btn-outline-success fw-bold" style="border-radius:20px;">Full Report</a>
+                </div>
+                <div style="flex:1;position:relative;min-height:220px;"><canvas id="growthChart"></canvas></div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="premium-chart-box">
+                <div class="chart-title-row">
+                    <div class="chart-title"><i class="bi bi-pie-chart-fill text-primary fs-5"></i> Gender Proportions</div>
+                </div>
+                <div class="text-center mb-2" style="font-size:.8rem;font-weight:700;opacity:.7;">
+                    Sex Ratio: <strong>{{ stats.gender_ratio }} ♀ per 1000 ♂</strong>
+                </div>
+                <div style="flex:1;position:relative;min-height:200px;"><canvas id="genderChart"></canvas></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── CHARTS ROW 2 ── -->
+    <div class="row g-4 mb-5 fade-up delay-4">
+        <div class="col-lg-6">
+            <div class="premium-chart-box" style="min-height:380px;">
+                <div class="chart-title-row">
+                    <div class="chart-title"><i class="bi bi-briefcase-fill text-warning fs-5"></i> Workforce Distribution</div>
+                    <a href="{{ url_for('pop_mgmt.employment_stats') }}" class="btn btn-sm btn-outline-warning fw-bold" style="border-radius:20px;">Details</a>
+                </div>
+                <div style="flex:1;position:relative;"><canvas id="occupationChart"></canvas></div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="premium-chart-box" style="min-height:380px;">
+                <div class="chart-title-row">
+                    <div class="chart-title"><i class="bi bi-mortarboard-fill text-info fs-5"></i> Education Analytics</div>
+                    <a href="{{ url_for('pop_mgmt.education_stats') }}" class="btn btn-sm btn-outline-info fw-bold" style="border-radius:20px;">Details</a>
+                </div>
+                <div style="flex:1;position:relative;"><canvas id="educationChart"></canvas></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── MINI STATS ── -->
+    <div class="row g-4 mb-5 fade-up delay-4">
+        {% set qs=[
+            ('Pregnant Women',stats.pregnant,'#ec4899','heart-pulse-fill',url_for('pop_mgmt.health_monitoring')),
+            ('Disabled Persons',stats.disabled,'#8b5cf6','person-wheelchair',url_for('pop_mgmt.health_monitoring')),
+            ('Net Migration',stats.migration_in - stats.migration_out,'#06b6d4','arrow-left-right',url_for('pop_mgmt.migration_list')),
+            ('Gender Ratio ♀/1000♂',stats.gender_ratio,'#f59e0b','gender-ambiguous',None)
+        ] %}
+        {% for q in qs %}
+        <div class="col-lg-3 col-sm-6">
+            {% if q[4] %}<a href="{{ q[4] }}" class="text-decoration-none">{% endif %}
+            <div class="mini-stat">
+                <div class="mini-icon" style="background:color-mix(in srgb,{{ q[2] }} 12%,transparent);color:{{ q[2] }};"><i class="bi bi-{{ q[3] }}"></i></div>
+                <div><h4 style="color:var(--bs-body-color);">{{ q[1] }}</h4><small>{{ q[0] }}</small></div>
+            </div>
+            {% if q[4] %}</a>{% endif %}
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- ── BPL / APL ROW ── -->
+    <div class="row g-4 mb-5 fade-up delay-4">
+        <div class="col-lg-6">
+            <div class="premium-chart-box">
+                <div class="chart-title"><i class="bi bi-shield-check text-success fs-5"></i> Economic Status — BPL vs APL</div>
+                <div class="row g-3 mt-2">
+                    <div class="col-6">
+                        <div class="text-center p-4 rounded-3" style="background:rgba(239,68,68,.07);border:1px solid rgba(239,68,68,.15);">
+                            <div style="font-size:2.2rem;font-weight:800;color:#ef4444;">{{ stats.bpl }}</div>
+                            <div class="fw-bold text-muted" style="font-size:.85rem;">BPL Families</div>
+                            <a href="{{ url_for('pop_mgmt.scheme_eligibility') }}" class="btn btn-sm btn-danger mt-2 fw-bold rounded-pill">Check Schemes</a>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="text-center p-4 rounded-3" style="background:rgba(16,185,129,.07);border:1px solid rgba(16,185,129,.15);">
+                            <div style="font-size:2.2rem;font-weight:800;color:#10b981;">{{ stats.apl }}</div>
+                            <div class="fw-bold text-muted" style="font-size:.85rem;">APL Families</div>
+                            <a href="{{ url_for('pop_mgmt.family_list') }}" class="btn btn-sm btn-success mt-2 fw-bold rounded-pill">View Families</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <div class="d-flex justify-content-between mb-1 fw-semibold" style="font-size:.85rem;"><span>BPL Share</span><span class="text-danger">{{ ((stats.bpl/(stats.bpl+stats.apl))*100)|round(1) if (stats.bpl+stats.apl) > 0 else 0 }}%</span></div>
+                    <div style="height:10px;background:rgba(0,0,0,.06);border-radius:10px;overflow:hidden;">
+                        <div style="height:100%;width:{{ ((stats.bpl/(stats.bpl+stats.apl))*100)|round(1) if (stats.bpl+stats.apl) > 0 else 0 }}%;background:linear-gradient(90deg,#ef4444,#f59e0b);border-radius:10px;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="premium-chart-box">
+                <div class="chart-title"><i class="bi bi-magic text-purple fs-5" style="color:#6366f1;"></i> AI Population Forecast</div>
+                <div class="p-3 rounded-3 mb-3" style="background:rgba(99,102,241,.06);border:1px solid rgba(99,102,241,.15);">
+                    <div class="d-flex align-items-center gap-3">
+                        <div style="font-size:2.5rem;">🤖</div>
+                        <div>
+                            <p class="mb-1 fw-bold" style="font-size:1rem;">Smart Predict Engine</p>
+                            <p class="mb-0 text-muted" style="font-size:.85rem;">AI-powered 10-year forecast using birth/death trend analysis and migration patterns.</p>
+                        </div>
+                    </div>
+                </div>
+                <a href="{{ url_for('pop_mgmt.population_prediction') }}" class="btn btn-primary w-100 fw-bold rounded-3 py-2 mb-2">
+                    <i class="bi bi-magic me-2"></i>View 10-Year Population Forecast
+                </a>
+                <a href="{{ url_for('pop_mgmt.scheme_eligibility') }}" class="btn btn-outline-success w-100 fw-bold rounded-3 py-2">
+                    <i class="bi bi-shield-fill-check me-2"></i>Auto-Find Scheme Eligibility
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── MISSION CONTROL TILES ── -->
+    <h5 style="font-weight:800;margin-bottom:22px;" class="fade-up delay-4"><i class="bi bi-grid-fill text-primary me-2"></i>Mission Control Core</h5>
+    <div class="row g-4 mb-5 fade-up delay-4">
+        {% set tiles=[
+            ('pop_mgmt.citizen_list','people-fill','Citizens Registry','View & manage all citizen records','#10b981',stats.total),
+            ('pop_mgmt.family_list','house-heart-fill','Family Tracker','Family-wise population tracking','#3b82f6',stats.families),
+            ('pop_mgmt.birth_list','file-earmark-plus-fill','Birth Registration','Register births & certificates','#f59e0b',stats.total_births),
+            ('pop_mgmt.death_list','file-earmark-minus-fill','Death Registration','Register deaths & certificates','#ef4444',stats.total_deaths),
+            ('pop_mgmt.migration_list','arrow-left-right','Migration Tracking','Track in/out movement','#06b6d4',stats.migration_in - stats.migration_out),
+            ('pop_mgmt.age_analysis','bar-chart-fill','Age Analysis','Demographic age breakdown','#8b5cf6',None),
+            ('pop_mgmt.employment_stats','briefcase-fill','Employment Data','Occupation & employment stats','#f97316',stats.working),
+            ('pop_mgmt.education_stats','mortarboard-fill','Education Stats','Literacy rate & education level','#14b8a6',None),
+            ('pop_mgmt.health_monitoring','hospital-fill','Health Monitor','Health data & pregnant/disabled','#ec4899',stats.pregnant),
+            ('pop_mgmt.population_prediction','magic','Smart Predict','AI-powered population forecast','#6366f1',None),
+            ('pop_mgmt.scheme_eligibility','shield-check','Scheme Finder','Auto-find scheme eligibility','#059669',stats.bpl),
+            ('pop_mgmt.population_map','map-fill','GIS Map','Interactive map-based view','#0ea5e9',None),
+            ('pop_mgmt.reports','file-earmark-bar-graph-fill','Reports','Generate PDF/Excel reports','#d946ef',None),
+            ('pop_mgmt.disaster_data','exclamation-triangle-fill','Disaster Rescue','Emergency population info','#dc2626',stats.disabled)
+        ] %}
+        {% for t in tiles %}
+        <div class="col-xl-3 col-lg-4 col-sm-6">
+            <a href="{{ url_for(t[0]) }}" class="action-tile" style="--tile-color:{{ t[4] }};">
+                {% if t[5] is not none %}<div class="tile-count-badge">{{ t[5] }}</div>{% endif %}
+                <div class="action-tile-icon"><i class="bi bi-{{ t[1] }}"></i></div>
+                <h6>{{ t[2] }}</h6>
+                <p>{{ t[3] }}</p>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- ── BIRTH / DEATH REGISTRIES ── -->
+    <div class="row g-4 mb-5 fade-up delay-4">
+        <div class="col-lg-6">
+            <div class="premium-chart-box">
+                <div class="chart-title-row">
+                    <div class="chart-title"><i class="bi bi-activity text-success fs-5"></i> Recent Birth Registry</div>
+                    <a href="{{ url_for('pop_mgmt.birth_list') }}" class="btn btn-sm btn-outline-success fw-bold" style="border-radius:20px;">All Records →</a>
+                </div>
+                {% if recent_births %}
+                <div class="list-group list-group-flush">
+                    {% for b in recent_births %}
+                    <a href="{{ url_for('pop_mgmt.birth_list') }}" class="text-decoration-none text-body">
+                        <div class="event-line-item">
+                            <div class="event-line-icon" style="background:rgba(16,185,129,.1);color:#10b981;"><i class="bi bi-balloon-fill"></i></div>
+                            <div class="flex-grow-1">
+                                <strong>{{ b.child_name }}</strong>
+                                <span class="badge rounded-pill bg-{{ 'primary' if b.gender == 'Male' else 'danger' }} bg-opacity-10 text-{{ 'primary' if b.gender == 'Male' else 'danger' }} ms-2 px-2">{{ b.gender }}</span>
+                                <div class="text-muted mt-1" style="font-size:.84rem;"><i class="bi bi-calendar3 me-1"></i>{{ b.date_of_birth.strftime('%d %b %Y') }} &bull; <span class="font-monospace">{{ b.certificate_no }}</span></div>
+                            </div>
+                            <span class="badge bg-success bg-opacity-10 text-success fw-bold">Born</span>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+                <a href="{{ url_for('pop_mgmt.register_birth') }}" class="btn btn-success w-100 fw-bold rounded-3 mt-3 py-2"><i class="bi bi-plus-circle-fill me-2"></i>Register New Birth</a>
+                {% else %}
+                <div class="text-center text-muted py-4">
+                    <i class="bi bi-emoji-sunglasses" style="font-size:3rem;opacity:.2;"></i>
+                    <p class="mt-3 fw-bold">No recent births recorded</p>
+                    <a href="{{ url_for('pop_mgmt.register_birth') }}" class="btn btn-success fw-bold rounded-3 mt-1"><i class="bi bi-plus-circle me-2"></i>Register First Birth</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="premium-chart-box">
+                <div class="chart-title-row">
+                    <div class="chart-title"><i class="bi bi-heartbreak-fill text-danger fs-5"></i> Recent Death Registry</div>
+                    <a href="{{ url_for('pop_mgmt.death_list') }}" class="btn btn-sm btn-outline-danger fw-bold" style="border-radius:20px;">All Records →</a>
+                </div>
+                {% if recent_deaths %}
+                <div class="list-group list-group-flush">
+                    {% for d in recent_deaths %}
+                    <a href="{{ url_for('pop_mgmt.death_list') }}" class="text-decoration-none text-body">
+                        <div class="event-line-item">
+                            <div class="event-line-icon" style="background:rgba(239,68,68,.1);color:#ef4444;"><i class="bi bi-flower1"></i></div>
+                            <div class="flex-grow-1">
+                                <strong>{{ d.deceased_name }}</strong>
+                                {% if d.age_at_death %}<span class="badge rounded-pill bg-secondary bg-opacity-10 text-secondary ms-2 px-2">Age {{ d.age_at_death }}</span>{% endif %}
+                                <div class="text-muted mt-1" style="font-size:.84rem;"><i class="bi bi-calendar3 me-1"></i>{{ d.date_of_death.strftime('%d %b %Y') }} &bull; <span class="font-monospace">{{ d.certificate_no }}</span></div>
+                            </div>
+                            <span class="badge bg-danger bg-opacity-10 text-danger fw-bold">Deceased</span>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+                <a href="{{ url_for('pop_mgmt.register_death') }}" class="btn btn-danger w-100 fw-bold rounded-3 mt-3 py-2"><i class="bi bi-plus-circle-fill me-2"></i>Register Death Record</a>
+                {% else %}
+                <div class="text-center text-muted py-4">
+                    <i class="bi bi-clipboard-check" style="font-size:3rem;opacity:.2;"></i>
+                    <p class="mt-3 fw-bold">No recent deaths recorded</p>
+                    <a href="{{ url_for('pop_mgmt.register_death') }}" class="btn btn-danger fw-bold rounded-3 mt-1"><i class="bi bi-plus-circle me-2"></i>Register Death</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const monthlyStats = {{ monthly_stats|tojson }};
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    const textColor = isDark ? '#cbd5e1' : '#475569';
+    const gridColor = isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)';
+    const font = { family:"'Inter',sans-serif", weight:500 };
+    Chart.defaults.color = textColor;
+    Chart.defaults.font.family = "'Inter',sans-serif";
+
+    // 1. Growth Chart
+    const gCtx = document.getElementById('growthChart').getContext('2d');
+    const birthGrad = gCtx.createLinearGradient(0,0,0,350);
+    birthGrad.addColorStop(0,'rgba(16,185,129,0.5)'); birthGrad.addColorStop(1,'rgba(16,185,129,0.01)');
+    const deathGrad = gCtx.createLinearGradient(0,0,0,350);
+    deathGrad.addColorStop(0,'rgba(239,68,68,0.4)'); deathGrad.addColorStop(1,'rgba(239,68,68,0.01)');
+    new Chart(document.getElementById('growthChart'), {
+        type:'line',
+        data:{
+            labels: monthlyStats.map(s=>s.month),
+            datasets:[
+                {label:'Births',data:monthlyStats.map(s=>s.births),borderColor:'#10b981',backgroundColor:birthGrad,fill:true,tension:0.4,borderWidth:3,pointRadius:4,pointHoverRadius:8,pointBackgroundColor:'#fff',pointBorderColor:'#10b981',pointBorderWidth:2},
+                {label:'Deaths',data:monthlyStats.map(s=>s.deaths),borderColor:'#ef4444',backgroundColor:deathGrad,fill:true,tension:0.4,borderWidth:3,pointRadius:4,pointHoverRadius:8,pointBackgroundColor:'#fff',pointBorderColor:'#ef4444',pointBorderWidth:2}
+            ]
+        },
+        options:{
+            responsive:true,maintainAspectRatio:false,
+            plugins:{legend:{position:'top',labels:{font,usePointStyle:true,boxWidth:8,padding:20}},tooltip:{backgroundColor:'rgba(15,23,42,0.9)',padding:12,cornerRadius:8}},
+            scales:{x:{grid:{display:false},ticks:{font:{size:11}}},y:{beginAtZero:true,border:{dash:[4,4]},grid:{color:gridColor},ticks:{font:{size:11},stepSize:1}}}
+        }
+    });
+
+    // 2. Gender Doughnut
+    new Chart(document.getElementById('genderChart'), {
+        type:'doughnut',
+        data:{labels:['Male','Female'],datasets:[{data:[{{ stats.male }},{{ stats.female }}],backgroundColor:['#3b82f6','#ec4899'],borderWidth:0,hoverOffset:15,borderRadius:5}]},
+        options:{responsive:true,maintainAspectRatio:false,cutout:'75%',layout:{padding:15},plugins:{legend:{position:'bottom',labels:{font:{family:"'Inter'",size:13,weight:600},padding:25,usePointStyle:true}},tooltip:{backgroundColor:'rgba(15,23,42,0.9)',padding:12,cornerRadius:8}}}
+    });
+
+    // 3. Occupation Bar
+    const occData = {{ stats.occ_counts|tojson }};
+    const occCtx = document.getElementById('occupationChart').getContext('2d');
+    let grad = occCtx.createLinearGradient(0,0,400,0);
+    grad.addColorStop(0,'#3b82f6'); grad.addColorStop(1,'#8b5cf6');
+    new Chart(document.getElementById('occupationChart'), {
+        type:'bar',
+        data:{labels:Object.keys(occData),datasets:[{label:'Workers',data:Object.values(occData),backgroundColor:grad,borderRadius:6,maxBarThickness:28}]},
+        options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false},tooltip:{backgroundColor:'rgba(15,23,42,0.9)',padding:12,cornerRadius:8}},scales:{x:{grid:{color:gridColor},ticks:{font:{size:11}}},y:{grid:{display:false},ticks:{font}}}}
+    });
+
+    // 4. Education Polar
+    const eduData = {{ stats.edu_counts|tojson }};
+    new Chart(document.getElementById('educationChart'), {
+        type:'polarArea',
+        data:{labels:Object.keys(eduData),datasets:[{data:Object.values(eduData),backgroundColor:['rgba(59,130,246,.6)','rgba(16,185,129,.6)','rgba(245,158,11,.6)','rgba(236,72,153,.6)','rgba(139,92,246,.6)'],borderWidth:2,borderColor:isDark?'#1e293b':'#ffffff'}]},
+        options:{responsive:true,maintainAspectRatio:false,scales:{r:{grid:{color:gridColor},ticks:{display:false},angleLines:{color:gridColor}}},plugins:{legend:{position:'right',labels:{font,usePointStyle:true,padding:14}},tooltip:{backgroundColor:'rgba(15,23,42,0.9)',padding:12,cornerRadius:8}}}
+    });
+
+    // Counter animation
+    document.querySelectorAll('[data-counter]').forEach(counter => {
+        const target = +counter.getAttribute('data-counter');
+        const start = performance.now();
+        function step(ts) {
+            const p = Math.min((ts - start)/2000, 1);
+            counter.innerText = Math.floor(p * target).toLocaleString();
+            if(p < 1) requestAnimationFrame(step);
+            else counter.innerText = target.toLocaleString();
+        }
+        requestAnimationFrame(step);
+    });
+
+    // Auto-refresh stats every 30s
+    setInterval(() => {
+        fetch('{{ url_for("pop_mgmt.api_pop_stats") }}')
+            .then(r => r.json())
+            .then(d => {
+                const totalEl = document.getElementById('statTotal');
+                if(totalEl) totalEl.textContent = parseInt(d.total).toLocaleString();
+                const heroEl = document.getElementById('heroTotal');
+                if(heroEl) heroEl.textContent = parseInt(d.total).toLocaleString();
+            }).catch(()=>{});
+    }, 30000);
+});
+
+function scrollToSection(id){
+    document.getElementById(id)?.scrollIntoView({behavior:'smooth'});
+}
+</script>
+
+<!-- ══ DATA ENTRY FLOATING ACTION BUTTON ══ -->
+<button class="fab-btn" id="fabBtn" title="Quick Data Entry" onclick="openDataPanel()">
+    <i class="bi bi-plus-lg"></i>
+</button>
+
+<!-- ══ DATA PANEL OVERLAY ══ -->
+<div class="data-panel-overlay" id="panelOverlay" onclick="closeDataPanel()"></div>
+
+<!-- ══ DATA ENTRY SLIDE-IN PANEL ══ -->
+<div class="data-panel" id="dataPanel">
+    <div class="panel-header">
+        <div>
+            <h5><i class="bi bi-database-fill-add me-2"></i>Population Data Entry</h5>
+            <div style="font-size:.78rem;opacity:.7;margin-top:3px;">Add citizens, families, and vital events</div>
+        </div>
+        <button class="panel-close" onclick="closeDataPanel()"><i class="bi bi-x-lg"></i></button>
+    </div>
+
+    <div class="panel-tabs">
+        <button class="panel-tab active" onclick="switchTab('seed', this)">🌱 Load Sample Data</button>
+        <button class="panel-tab" onclick="switchTab('citizen', this)">👤 Add Citizen</button>
+        <button class="panel-tab" onclick="switchTab('family', this)">🏠 Add Family</button>
+        <button class="panel-tab" onclick="switchTab('birth', this)">👶 Register Birth</button>
+    </div>
+
+    <div class="panel-body">
+
+        <!-- ── TAB 1: SEED DATA ── -->
+        <div class="tab-content-panel active" id="tab-seed">
+            <div class="seed-card">
+                <h6 class="fw-bold mb-3"><i class="bi bi-magic text-primary me-2"></i>One-Click Village Generator</h6>
+                <p class="text-muted mb-3" style="font-size:.87rem;">Instantly populate your dashboard with <strong>250+ realistic citizens</strong>, 60+ families, births, deaths, and migration records using authentic Indian village data.</p>
+                <div class="row g-3 mb-4 text-center">
+                    <div class="col-4">
+                        <div class="seed-stat">
+                            <div class="num">~250</div>
+                            <div class="lbl">Citizens</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="seed-stat">
+                            <div class="num">~60</div>
+                            <div class="lbl">Families</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="seed-stat">
+                            <div class="num">8</div>
+                            <div class="lbl">Wards</div>
+                        </div>
+                    </div>
+                </div>
+                <button class="btn-panel btn-panel-primary mb-2" id="btnSeed" onclick="seedSampleData()">
+                    <i class="bi bi-magic me-2"></i>Generate Village Data Now
+                </button>
+                <p class="text-muted text-center" style="font-size:.78rem;margin:8px 0;">Includes: births, deaths, migration, BPL/APL families, education & occupation data</p>
+            </div>
+
+            <div style="border:1px solid var(--bs-border-color-translucent); border-radius:12px; padding:16px; margin-bottom:16px;">
+                <h6 class="fw-bold mb-2" style="color:#ef4444;"><i class="bi bi-trash3-fill me-2"></i>Clear All Data</h6>
+                <p class="text-muted mb-3" style="font-size:.83rem;">Remove all citizen, family, birth, death, and migration records to start fresh.</p>
+                <button class="btn-panel btn-panel-danger" id="btnClear" onclick="clearAllData()">
+                    <i class="bi bi-trash-fill me-2"></i>Clear All Population Data
+                </button>
+            </div>
+
+            <div style="background:rgba(16,185,129,.06); border:1px solid rgba(16,185,129,.2); border-radius:12px; padding:16px;">
+                <h6 class="fw-bold mb-2" style="color:#10b981;"><i class="bi bi-info-circle-fill me-2"></i>What happens?</h6>
+                <ul style="font-size:.83rem; margin:0; padding-left:18px; line-height:1.8; color:var(--bs-secondary-color);">
+                    <li>Realistic Indian names (male/female)</li>
+                    <li>8 wards with proper distribution</li>
+                    <li>BPL/APL economic classification</li>
+                    <li>Age-appropriate occupations & education</li>
+                    <li>Pregnant women & disabled persons</li>
+                    <li>12 months of birth/death records for charts</li>
+                    <li>Migration in/out records</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- ── TAB 2: ADD CITIZEN ── -->
+        <div class="tab-content-panel" id="tab-citizen">
+            <h6 class="fw-bold mb-3"><i class="bi bi-person-plus-fill text-success me-2"></i>Register New Citizen</h6>
+            <div class="panel-row">
+                <div class="form-group-line">
+                    <label>First Name *</label>
+                    <input type="text" class="panel-input" id="c_first_name" placeholder="e.g. Ramesh">
+                </div>
+                <div class="form-group-line">
+                    <label>Last Name</label>
+                    <input type="text" class="panel-input" id="c_last_name" placeholder="e.g. Sharma">
+                </div>
+            </div>
+            <div class="panel-row">
+                <div class="form-group-line">
+                    <label>Date of Birth *</label>
+                    <input type="date" class="panel-input" id="c_dob">
+                </div>
+                <div class="form-group-line">
+                    <label>Gender *</label>
+                    <select class="panel-input" id="c_gender">
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+            </div>
+            <div class="panel-row">
+                <div class="form-group-line">
+                    <label>Ward</label>
+                    <select class="panel-input" id="c_ward">
+                        <option>Ward 1</option><option>Ward 2</option><option>Ward 3</option>
+                        <option>Ward 4</option><option>Ward 5</option><option>Ward 6</option>
+                        <option>Ward 7</option><option>Ward 8</option>
+                    </select>
+                </div>
+                <div class="form-group-line">
+                    <label>Phone</label>
+                    <input type="text" class="panel-input" id="c_phone" placeholder="9876543210">
+                </div>
+            </div>
+            <div class="panel-row">
+                <div class="form-group-line">
+                    <label>Education</label>
+                    <select class="panel-input" id="c_education">
+                        <option>Illiterate</option><option>Primary</option><option>High School</option>
+                        <option>Graduate</option><option>Postgraduate</option>
+                    </select>
+                </div>
+                <div class="form-group-line">
+                    <label>Occupation</label>
+                    <select class="panel-input" id="c_occupation">
+                        <option>Farmer</option><option>Government Employee</option>
+                        <option>Private Employee</option><option>Business</option>
+                        <option>Unemployed</option><option>Student</option><option>Homemaker</option>
+                    </select>
+                </div>
+            </div>
+            <div class="panel-row">
+                <div class="form-group-line">
+                    <label>Caste Category</label>
+                    <select class="panel-input" id="c_caste">
+                        <option>General</option><option>OBC</option><option>SC</option><option>ST</option>
+                    </select>
+                </div>
+                <div class="form-group-line">
+                    <label>Marital Status</label>
+                    <select class="panel-input" id="c_marital">
+                        <option>Single</option><option>Married</option><option>Widowed</option><option>Divorced</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group-line">
+                <label>Blood Group</label>
+                <select class="panel-input" id="c_blood">
+                    <option value="">Select</option>
+                    <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+                    <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+                </select>
+            </div>
+            <div style="display:flex; gap:16px; margin-bottom:14px; font-size:.88rem; font-weight:600;">
+                <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+                    <input type="checkbox" id="c_pregnant"> Pregnant
+                </label>
+                <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+                    <input type="checkbox" id="c_disabled"> Disabled
+                </label>
+            </div>
+            <button class="btn-panel btn-panel-success" id="btnAddCitizen" onclick="addCitizen()">
+                <i class="bi bi-person-check-fill me-2"></i>Register Citizen
+            </button>
+        </div>
+
+        <!-- ── TAB 3: ADD FAMILY ── -->
+        <div class="tab-content-panel" id="tab-family">
+            <h6 class="fw-bold mb-3"><i class="bi bi-house-add-fill text-primary me-2"></i>Register New Family</h6>
+            <div class="panel-row">
+                <div class="form-group-line">
+                    <label>Family Name *</label>
+                    <input type="text" class="panel-input" id="f_name" placeholder="e.g. Sharma Family">
+                </div>
+                <div class="form-group-line">
+                    <label>Head of Family *</label>
+                    <input type="text" class="panel-input" id="f_head" placeholder="e.g. Ramesh Sharma">
+                </div>
+            </div>
+            <div class="panel-row">
+                <div class="form-group-line">
+                    <label>Head Phone</label>
+                    <input type="text" class="panel-input" id="f_phone" placeholder="9876543210">
+                </div>
+                <div class="form-group-line">
+                    <label>Ward</label>
+                    <select class="panel-input" id="f_ward">
+                        <option>Ward 1</option><option>Ward 2</option><option>Ward 3</option>
+                        <option>Ward 4</option><option>Ward 5</option><option>Ward 6</option>
+                        <option>Ward 7</option><option>Ward 8</option>
+                    </select>
+                </div>
+            </div>
+            <div class="panel-row">
+                <div class="form-group-line">
+                    <label>House Number</label>
+                    <input type="text" class="panel-input" id="f_house" placeholder="e.g. 42">
+                </div>
+                <div class="form-group-line">
+                    <label>Street</label>
+                    <input type="text" class="panel-input" id="f_street" placeholder="e.g. Main Road">
+                </div>
+            </div>
+            <div class="panel-row">
+                <div class="form-group-line">
+                    <label>Economic Status</label>
+                    <select class="panel-input" id="f_eco">
+                        <option value="BPL">BPL (Below Poverty Line)</option>
+                        <option value="APL">APL (Above Poverty Line)</option>
+                    </select>
+                </div>
+                <div class="form-group-line">
+                    <label>Annual Income (₹)</label>
+                    <input type="number" class="panel-input" id="f_income" placeholder="50000">
+                </div>
+            </div>
+            <div class="form-group-line">
+                <label>Ration Card Type</label>
+                <select class="panel-input" id="f_ration">
+                    <option value="">None</option>
+                    <option value="AAY">AAY (Antyodaya)</option>
+                    <option value="PHH">PHH (Priority Household)</option>
+                    <option value="NPHH">NPHH (Non-Priority)</option>
+                </select>
+            </div>
+            <div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:16px; font-size:.83rem; font-weight:600;">
+                <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="f_house_own" checked> Owns House</label>
+                <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="f_land"> Owns Land</label>
+                <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="f_toilet" checked> Toilet</label>
+                <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="f_electric" checked> Electricity</label>
+                <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="f_water" checked> Water Supply</label>
+                <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="f_gas"> Gas Connection</label>
+            </div>
+            <button class="btn-panel btn-panel-primary" id="btnAddFamily" onclick="addFamily()">
+                <i class="bi bi-house-check-fill me-2"></i>Register Family
+            </button>
+        </div>
+
+        <!-- ── TAB 4: REGISTER BIRTH ── -->
+        <div class="tab-content-panel" id="tab-birth">
+            <h6 class="fw-bold mb-3"><i class="bi bi-balloon-heart-fill text-success me-2"></i>Register New Birth</h6>
+            <div class="panel-row">
+                <div class="form-group-line">
+                    <label>Child Full Name *</label>
+                    <input type="text" class="panel-input" id="b_name" placeholder="e.g. Priya Sharma">
+                </div>
+                <div class="form-group-line">
+                    <label>Gender *</label>
+                    <select class="panel-input" id="b_gender">
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                    </select>
+                </div>
+            </div>
+            <div class="panel-row">
+                <div class="form-group-line">
+                    <label>Date of Birth *</label>
+                    <input type="date" class="panel-input" id="b_dob">
+                </div>
+                <div class="form-group-line">
+                    <label>Weight (kg)</label>
+                    <input type="number" step="0.1" class="panel-input" id="b_weight" placeholder="3.2">
+                </div>
+            </div>
+            <div class="panel-row">
+                <div class="form-group-line">
+                    <label>Father's Name</label>
+                    <input type="text" class="panel-input" id="b_father" placeholder="Father's name">
+                </div>
+                <div class="form-group-line">
+                    <label>Mother's Name</label>
+                    <input type="text" class="panel-input" id="b_mother" placeholder="Mother's name">
+                </div>
+            </div>
+            <div class="panel-row">
+                <div class="form-group-line">
+                    <label>Ward</label>
+                    <select class="panel-input" id="b_ward">
+                        <option>Ward 1</option><option>Ward 2</option><option>Ward 3</option>
+                        <option>Ward 4</option><option>Ward 5</option><option>Ward 6</option>
+                        <option>Ward 7</option><option>Ward 8</option>
+                    </select>
+                </div>
+                <div class="form-group-line">
+                    <label>Place of Birth</label>
+                    <select class="panel-input" id="b_place">
+                        <option>Village Health Center</option>
+                        <option>District Hospital</option>
+                        <option>Home</option>
+                        <option>PHC</option>
+                    </select>
+                </div>
+            </div>
+            <div style="background:rgba(16,185,129,.06);border:1px solid rgba(16,185,129,.15);border-radius:10px;padding:12px 14px;margin-bottom:16px;font-size:.83rem;color:var(--bs-secondary-color);">
+                <i class="bi bi-info-circle-fill text-success me-2"></i>
+                A citizen record will be automatically created for the newborn.
+            </div>
+            <button class="btn-panel btn-panel-success" id="btnRegBirth" onclick="registerBirth()">
+                <i class="bi bi-file-earmark-plus-fill me-2"></i>Register Birth & Issue Certificate
+            </button>
+        </div>
+
+    </div>
+</div>
+
+<!-- ══ TOAST NOTIFICATION CONTAINER ══ -->
+<div class="toast-container-custom" id="toastContainer"></div>
+
+<script>
+// ── Panel open/close ──
+function openDataPanel() {
+    document.getElementById('dataPanel').classList.add('open');
+    document.getElementById('panelOverlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+}
+function closeDataPanel() {
+    document.getElementById('dataPanel').classList.remove('open');
+    document.getElementById('panelOverlay').classList.remove('open');
+    document.body.style.overflow = '';
+}
+
+// ── Tab switching ──
+function switchTab(name, btn) {
+    document.querySelectorAll('.tab-content-panel').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.panel-tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    btn.classList.add('active');
+}
+
+// ── Toast notifications ──
+function showToast(msg, type = 'success') {
+    const icons = { success: 'bi-check-circle-fill', error: 'bi-x-circle-fill', info: 'bi-info-circle-fill' };
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    toast.className = `toast-custom toast-${type}`;
+    toast.innerHTML = `<div class="toast-icon"><i class="bi ${icons[type]}"></i></div><div>${msg}</div>`;
+    container.appendChild(toast);
+    setTimeout(() => {
+        toast.classList.add('fade-out');
+        setTimeout(() => toast.remove(), 400);
+    }, 4500);
+}
+
+// ── Set loading state on button ──
+function setLoading(btnId, loading) {
+    const btn = document.getElementById(btnId);
+    if (!btn) return;
+    if (loading) { btn.classList.add('btn-loading'); btn.textContent = ''; }
+    else { btn.classList.remove('btn-loading'); }
+}
+
+// ── Seed Sample Data ──
+async function seedSampleData() {
+    const btn = document.getElementById('btnSeed');
+    const origHtml = btn.innerHTML;
+    btn.innerHTML = '<span style="opacity:.5">Generating village data...</span>';
+    btn.classList.add('btn-loading');
+    btn.disabled = true;
+    try {
+        const res = await fetch('{{ url_for("pop_mgmt.api_seed_sample_data") }}', { method: 'POST', headers: { 'Content-Type': 'application/json' } });
+        const data = await res.json();
+        if (data.success) {
+            showToast(data.message, 'success');
+            setTimeout(() => location.reload(), 2000);
+        } else {
+            showToast(data.message || data.error || 'Failed to seed data', 'error');
+            btn.innerHTML = origHtml;
+            btn.classList.remove('btn-loading');
+            btn.disabled = false;
+        }
+    } catch (e) {
+        showToast('Network error: ' + e.message, 'error');
+        btn.innerHTML = origHtml;
+        btn.classList.remove('btn-loading');
+        btn.disabled = false;
+    }
+}
+
+// ── Clear All Data ──
+async function clearAllData() {
+    if (!confirm('⚠️ Are you sure you want to DELETE all population data? This cannot be undone.')) return;
+    const btn = document.getElementById('btnClear');
+    const origHtml = btn.innerHTML;
+    btn.innerHTML = '<span style="opacity:.5">Clearing...</span>';
+    btn.classList.add('btn-loading');
+    btn.disabled = true;
+    try {
+        const res = await fetch('{{ url_for("pop_mgmt.api_clear_data") }}', { method: 'POST', headers: { 'Content-Type': 'application/json' } });
+        const data = await res.json();
+        if (data.success) {
+            showToast(data.message, 'info');
+            setTimeout(() => location.reload(), 1500);
+        } else {
+            showToast(data.error || 'Failed to clear data', 'error');
+            btn.innerHTML = origHtml;
+            btn.classList.remove('btn-loading');
+            btn.disabled = false;
+        }
+    } catch (e) {
+        showToast('Error: ' + e.message, 'error');
+        btn.innerHTML = origHtml;
+        btn.classList.remove('btn-loading');
+        btn.disabled = false;
+    }
+}
+
+// ── Add Citizen ──
+async function addCitizen() {
+    const fn = document.getElementById('c_first_name').value.trim();
+    const dob = document.getElementById('c_dob').value;
+    if (!fn || !dob) { showToast('First name and date of birth are required!', 'error'); return; }
+
+    const btn = document.getElementById('btnAddCitizen');
+    const origHtml = btn.innerHTML;
+    btn.innerHTML = 'Registering...';
+    btn.classList.add('btn-loading');
+    btn.disabled = true;
+
+    const payload = {
+        first_name: fn,
+        last_name: document.getElementById('c_last_name').value.trim(),
+        date_of_birth: dob,
+        gender: document.getElementById('c_gender').value,
+        ward: document.getElementById('c_ward').value,
+        phone: document.getElementById('c_phone').value.trim(),
+        education_level: document.getElementById('c_education').value,
+        occupation: document.getElementById('c_occupation').value,
+        caste_category: document.getElementById('c_caste').value,
+        marital_status: document.getElementById('c_marital').value,
+        blood_group: document.getElementById('c_blood').value,
+        is_pregnant: document.getElementById('c_pregnant').checked,
+        is_disabled: document.getElementById('c_disabled').checked,
+    };
+    try {
+        const res = await fetch('{{ url_for("pop_mgmt.api_quick_add_citizen") }}', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data.success) {
+            showToast(`✅ ${data.message} (UID: ${data.uid})`, 'success');
+            // Reset form
+            ['c_first_name','c_last_name','c_phone'].forEach(id => document.getElementById(id).value = '');
+            document.getElementById('c_dob').value = '';
+            document.getElementById('c_pregnant').checked = false;
+            document.getElementById('c_disabled').checked = false;
+            setTimeout(() => location.reload(), 2500);
+        } else {
+            showToast('Error: ' + (data.error || 'Unknown error'), 'error');
+        }
+    } catch (e) {
+        showToast('Network error: ' + e.message, 'error');
+    }
+    btn.innerHTML = origHtml;
+    btn.classList.remove('btn-loading');
+    btn.disabled = false;
+}
+
+// ── Add Family ──
+async function addFamily() {
+    const name = document.getElementById('f_name').value.trim();
+    const head = document.getElementById('f_head').value.trim();
+    if (!name || !head) { showToast('Family name and head name are required!', 'error'); return; }
+
+    const btn = document.getElementById('btnAddFamily');
+    const origHtml = btn.innerHTML;
+    btn.innerHTML = 'Registering...';
+    btn.classList.add('btn-loading');
+    btn.disabled = true;
+
+    const payload = {
+        family_name: name,
+        head_name: head,
+        head_phone: document.getElementById('f_phone').value.trim(),
+        ward: document.getElementById('f_ward').value,
+        house_number: document.getElementById('f_house').value.trim(),
+        street: document.getElementById('f_street').value.trim(),
+        economic_status: document.getElementById('f_eco').value,
+        annual_income: parseFloat(document.getElementById('f_income').value) || 0,
+        ration_card_type: document.getElementById('f_ration').value,
+        owns_house: document.getElementById('f_house_own').checked,
+        owns_land: document.getElementById('f_land').checked,
+        has_toilet: document.getElementById('f_toilet').checked,
+        has_electricity: document.getElementById('f_electric').checked,
+        has_water_supply: document.getElementById('f_water').checked,
+        has_gas_connection: document.getElementById('f_gas').checked,
+    };
+    try {
+        const res = await fetch('{{ url_for("pop_mgmt.api_quick_add_family") }}', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data.success) {
+            showToast(`🏠 ${data.message} (ID: ${data.code})`, 'success');
+            ['f_name','f_head','f_phone','f_house','f_street'].forEach(id => document.getElementById(id).value = '');
+            document.getElementById('f_income').value = '';
+            setTimeout(() => location.reload(), 2500);
+        } else {
+            showToast('Error: ' + (data.error || 'Unknown error'), 'error');
+        }
+    } catch (e) {
+        showToast('Network error: ' + e.message, 'error');
+    }
+    btn.innerHTML = origHtml;
+    btn.classList.remove('btn-loading');
+    btn.disabled = false;
+}
+
+// ── Register Birth ──
+async function registerBirth() {
+    const name = document.getElementById('b_name').value.trim();
+    const dob = document.getElementById('b_dob').value;
+    if (!name || !dob) { showToast('Child name and date of birth are required!', 'error'); return; }
+
+    const btn = document.getElementById('btnRegBirth');
+    const origHtml = btn.innerHTML;
+    btn.innerHTML = 'Registering...';
+    btn.classList.add('btn-loading');
+    btn.disabled = true;
+
+    const payload = {
+        child_name: name,
+        gender: document.getElementById('b_gender').value,
+        date_of_birth: dob,
+        weight_kg: parseFloat(document.getElementById('b_weight').value) || 3.2,
+        father_name: document.getElementById('b_father').value.trim(),
+        mother_name: document.getElementById('b_mother').value.trim(),
+        ward: document.getElementById('b_ward').value,
+        place_of_birth: document.getElementById('b_place').value,
+    };
+    try {
+        const res = await fetch('{{ url_for("pop_mgmt.api_quick_add_birth") }}', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data.success) {
+            showToast(`👶 ${data.message}`, 'success');
+            ['b_name','b_father','b_mother','b_weight'].forEach(id => document.getElementById(id).value = '');
+            document.getElementById('b_dob').value = '';
+            setTimeout(() => location.reload(), 2500);
+        } else {
+            showToast('Error: ' + (data.error || 'Unknown error'), 'error');
+        }
+    } catch (e) {
+        showToast('Network error: ' + e.message, 'error');
+    }
+    btn.innerHTML = origHtml;
+    btn.classList.remove('btn-loading');
+    btn.disabled = false;
+}
+
+// ── Set today's date as default ──
+document.addEventListener('DOMContentLoaded', function() {
+    const today = new Date().toISOString().split('T')[0];
+    const dobEl = document.getElementById('b_dob');
+    if (dobEl) dobEl.value = today;
+    const cDob = document.getElementById('c_dob');
+    if (cDob) cDob.max = today;
+});
+</script>
+{% endblock %}

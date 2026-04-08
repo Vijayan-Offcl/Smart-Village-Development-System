@@ -1,0 +1,472 @@
+{% extends 'base.html' %}
+
+{% block title %}Reports & Analytics - Admin{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Premium Animations & Styling */
+    @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .dashboard-header {
+        background: linear-gradient(135deg, #0f172a, #1e293b, #312e81);
+        color: white;
+        padding: 50px 0;
+        margin-top: 60px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        position: relative;
+        overflow: hidden;
+        border-bottom: 4px solid #4f46e5;
+    }
+    .dashboard-header::before {
+        content: '';
+        position: absolute;
+        top: -50%; left: -50%;
+        width: 200%; height: 200%;
+        background: radial-gradient(circle, rgba(99,102,241,0.15) 0%, transparent 60%);
+        animation: rotate 25s linear infinite;
+    }
+    @keyframes rotate { 100% { transform: rotate(360deg); } }
+    
+    .dashboard-header h2 {
+        font-weight: 800;
+        letter-spacing: -0.5px;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+    
+    .dashboard-header p {
+        color: #94a3b8;
+        font-size: 1.1rem;
+        margin-top: 5px;
+        font-weight: 300;
+    }
+
+    .export-btn {
+        background: rgba(255,255,255,0.1);
+        border: 1px solid rgba(255,255,255,0.2);
+        color: white;
+        font-weight: 600;
+        border-radius: 8px;
+        backdrop-filter: blur(5px);
+        transition: all 0.3s ease;
+    }
+    .export-btn:hover {
+        background: white;
+        color: #0f172a;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(255,255,255,0.2);
+    }
+
+    .dashboard-section {
+        background-color: #f8fafc;
+        padding: 40px 0 60px;
+        min-height: 100vh;
+    }
+
+    .chart-container {
+        background: white;
+        border-radius: 20px;
+        padding: 24px;
+        box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -1px rgba(0,0,0,0.03);
+        border: 1px solid rgba(226, 232, 240, 0.8);
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        animation: fadeInUp 0.7s ease-out forwards;
+        opacity: 0;
+        position: relative;
+        z-index: 1;
+    }
+    .chart-container:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 40px -5px rgba(79, 70, 229, 0.15);
+        border-color: rgba(99, 102, 241, 0.4);
+        z-index: 2;
+    }
+    
+    /* Staggered animation delays */
+    .row:nth-of-type(1) > div:nth-child(1) .chart-container { animation-delay: 0.1s; }
+    .row:nth-of-type(1) > div:nth-child(2) .chart-container { animation-delay: 0.2s; }
+    .row:nth-of-type(2) > div:nth-child(1) .chart-container { animation-delay: 0.3s; }
+    .row:nth-of-type(2) > div:nth-child(2) .chart-container { animation-delay: 0.4s; }
+    .row:nth-of-type(3) > div:nth-child(1) .chart-container { animation-delay: 0.5s; }
+    .row:nth-of-type(3) > div:nth-child(2) .chart-container { animation-delay: 0.6s; }
+    
+    .chart-container h6 {
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 1.1rem;
+        padding-bottom: 15px;
+        border-bottom: 1px dashed #cbd5e1;
+    }
+    .chart-container h6 i {
+        color: #4f46e5;
+        background: #eef2ff;
+        padding: 10px;
+        border-radius: 10px;
+        box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+    /* Table Enhancements */
+    .section-header {
+        margin-top: 50px;
+        animation: fadeInUp 0.7s ease-out 0.7s forwards;
+        opacity: 0;
+    }
+    .section-header h5 {
+        font-weight: 800;
+        color: #0f172a;
+        font-size: 1.5rem;
+        position: relative;
+        display: inline-block;
+        padding-bottom: 10px;
+    }
+    .section-header h5::after {
+        content: '';
+        position: absolute;
+        bottom: 0; left: 0;
+        width: 60px; height: 4px;
+        background: linear-gradient(90deg, #4f46e5, #ec4899);
+        border-radius: 2px;
+    }
+
+    .table-container {
+        border-radius: 20px;
+        box-shadow: 0 10px 30px -5px rgba(0,0,0,0.1);
+        background: white;
+        overflow: hidden;
+        animation: fadeInUp 0.7s ease-out 0.8s forwards;
+        opacity: 0;
+        border: 1px solid #e2e8f0;
+    }
+    .table-modern {
+        width: 100%;
+        margin-bottom: 0;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+    .table-modern thead th {
+        background: #f8fafc;
+        color: #64748b;
+        font-weight: 700;
+        text-transform: uppercase;
+        font-size: 0.8rem;
+        letter-spacing: 1px;
+        padding: 20px;
+        border-bottom: 2px solid #e2e8f0;
+        border-top: none;
+    }
+    .table-modern tbody td {
+        padding: 20px;
+        vertical-align: middle;
+        color: #334155;
+        font-weight: 600;
+        border-bottom: 1px solid #f1f5f9;
+        transition: all 0.2s ease;
+    }
+    .table-modern tbody tr:last-child td {
+        border-bottom: none;
+    }
+    .table-modern tbody tr {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .table-modern tbody tr:hover {
+        transform: scale(1.01);
+        background: #fff;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+        position: relative;
+        z-index: 10;
+        border-radius: 8px;
+    }
+    .table-modern tbody tr:hover td {
+        color: #0f172a;
+        border-bottom-color: transparent;
+    }
+    
+    /* Progress Bars */
+    .budget-progress {
+        background: #e2e8f0;
+        border-radius: 20px;
+        height: 12px;
+        overflow: hidden;
+        box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+        width: 100%;
+        position: relative;
+    }
+    .budget-progress-bar {
+        height: 100%;
+        border-radius: 20px;
+        transition: width 1.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        position: absolute;
+        left: 0; top: 0;
+    }
+    .budget-progress-bar::after {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; bottom: 0; right: 0;
+        background: linear-gradient(45deg, rgba(255,255,255,0.15) 25%, transparent 25%, transparent 50%, rgba(255,255,255,0.15) 50%, rgba(255,255,255,0.15) 75%, transparent 75%, transparent);
+        background-size: 1rem 1rem;
+        animation: progress-stripes 1s linear infinite;
+    }
+    @keyframes progress-stripes {
+        from { background-position: 1rem 0; }
+        to { background-position: 0 0; }
+    }
+    
+    .budget-progress-bar.low { background: linear-gradient(90deg, #10b981, #34d399); box-shadow: 0 0 10px rgba(16,185,129,0.4); }
+    .budget-progress-bar.medium { background: linear-gradient(90deg, #f59e0b, #fbbf24); box-shadow: 0 0 10px rgba(245,158,11,0.4); }
+    .budget-progress-bar.high { background: linear-gradient(90deg, #ef4444, #f87171); box-shadow: 0 0 10px rgba(239,68,68,0.4); }
+
+    /* Badges */
+    .badge-status {
+        padding: 8px 14px;
+        border-radius: 30px;
+        font-size: 0.8rem;
+        font-weight: 800;
+        letter-spacing: 0.5px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 60px;
+    }
+    .badge-resolved { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; box-shadow: 0 2px 5px rgba(22,101,52,0.1); }
+    .badge-pending { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; box-shadow: 0 2px 5px rgba(146,64,14,0.1); }
+    .badge-rejected { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; box-shadow: 0 2px 5px rgba(153,27,27,0.1); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-header" style="margin-top: 60px;">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center flex-wrap">
+            <div>
+                <h2><i class="bi bi-graph-up me-2"></i>Reports & Analytics</h2>
+                <p>Comprehensive village development analytics with interactive charts</p>
+            </div>
+            <div class="d-flex gap-2 flex-wrap">
+                <div class="dropdown">
+                    <button class="btn export-btn dropdown-toggle" data-bs-toggle="dropdown">
+                        <i class="bi bi-download me-1"></i>Export Reports
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="{{ url_for('admin_ext.export_report', report_type='population') }}">
+                            <i class="bi bi-people me-2 text-success"></i>Population Report</a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('admin_ext.export_report', report_type='complaints') }}">
+                            <i class="bi bi-chat-left-text me-2 text-warning"></i>Complaints Report</a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('admin_ext.export_report', report_type='schemes') }}">
+                            <i class="bi bi-clipboard-check me-2 text-primary"></i>Schemes Report</a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('admin_ext.export_report', report_type='projects') }}">
+                            <i class="bi bi-buildings me-2 text-info"></i>Projects Report</a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('admin_ext.export_report', report_type='resources') }}">
+                            <i class="bi bi-speedometer me-2 text-danger"></i>Resources Report</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="{{ url_for('admin_ext.export_report', report_type='users') }}">
+                            <i class="bi bi-person-lines-fill me-2"></i>All Users Report</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container dashboard-section">
+    <!-- Row 1: Complaint Charts -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-6">
+            <div class="chart-container" style="height: 350px;">
+                <h6><i class="bi bi-pie-chart-fill"></i> Complaints by Status</h6>
+                <canvas id="complaintStatusChart"></canvas>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="chart-container" style="height: 350px;">
+                <h6><i class="bi bi-bar-chart-fill"></i> Complaints by Category</h6>
+                <canvas id="complaintCategoryChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Row 2: Resource Charts -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-6">
+            <div class="chart-container" style="height: 350px;">
+                <h6><i class="bi bi-graph-up-arrow"></i> Water Usage Trend (2025)</h6>
+                <canvas id="waterTrendChart"></canvas>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="chart-container" style="height: 350px;">
+                <h6><i class="bi bi-lightning-fill"></i> Electricity Consumption (2025)</h6>
+                <canvas id="electricityTrendChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Row 3: Budget & Applications -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-8">
+            <div class="chart-container" style="height: 400px;">
+                <h6><i class="bi bi-wallet2"></i> Budget Utilization - FY 2025-26</h6>
+                <canvas id="budgetUtilChart"></canvas>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="chart-container" style="height: 400px;">
+                <h6><i class="bi bi-file-earmark-text"></i> Application Status</h6>
+                <canvas id="appStatusChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Budget Summary Table -->
+    <div class="section-header mt-4">
+        <h5><i class="bi bi-table me-2 text-primary"></i>Budget Summary Table</h5>
+    </div>
+    <div class="table-container">
+        <table class="table table-modern">
+            <thead>
+                <tr>
+                    <th>Category</th>
+                    <th>Allocated (₹)</th>
+                    <th>Spent (₹)</th>
+                    <th>Utilization</th>
+                    <th>Progress</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for budget in budgets %}
+                <tr>
+                    <td><strong>{{ budget.category }}</strong></td>
+                    <td>₹{{ "{:,.0f}".format(budget.allocated_amount) }}</td>
+                    <td>₹{{ "{:,.0f}".format(budget.spent_amount) }}</td>
+                    <td>
+                        <span
+                            class="badge-status {% if budget.utilization_percentage > 80 %}badge-rejected{% elif budget.utilization_percentage > 60 %}badge-pending{% else %}badge-resolved{% endif %}">
+                            {{ budget.utilization_percentage }}%
+                        </span>
+                    </td>
+                    <td style="min-width: 140px;">
+                        <div class="budget-progress">
+                            <div class="budget-progress-bar {% if budget.utilization_percentage > 80 %}high{% elif budget.utilization_percentage > 60 %}medium{% else %}low{% endif %}"
+                                style="width: {{ budget.utilization_percentage }}%;"></div>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const opts = getDefaultChartOptions();
+
+        // ─── Complaint Status Doughnut ───
+        new Chart(document.getElementById('complaintStatusChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Pending', 'In Progress', 'Resolved', 'Rejected'],
+                datasets: [{
+                    data: [{{ complaint_stats.pending }}, {{ complaint_stats.in_progress }}, {{ complaint_stats.resolved }}, {{ complaint_stats.rejected }}],
+        backgroundColor: ['#f59e0b', '#3b82f6', '#0d9f6e', '#ef4444'],
+        borderWidth: 0,
+        hoverOffset: 8
+            }]
+        },
+        options: {
+        responsive: true, maintainAspectRatio: false,
+        cutout: '60%',
+        plugins: { legend: { position: 'bottom', labels: { font: { family: "'Inter'", size: 12 }, padding: 15, usePointStyle: true, pointStyle: 'circle' } } }
+    }
+    });
+
+    // ─── Complaint Category Bar ───
+    new Chart(document.getElementById('complaintCategoryChart'), {
+        type: 'bar',
+        data: {
+            labels: [{% for cat, count in category_stats.items() %}'{{ cat | capitalize }}'{% if not loop.last %}, {% endif %}{% endfor %}],
+        datasets: [{
+            label: 'Complaints',
+            data: [{% for cat, count in category_stats.items() %}{{ count }}{% if not loop.last %}, {% endif %} {% endfor %}],
+    backgroundColor: ['#0694a2', '#f59e0b', '#8b5cf6', '#0d9f6e', '#6b7280'],
+        borderRadius: 8, borderSkipped: false
+            }]
+        },
+    options: { ...opts, plugins: { ...opts.plugins, legend: { display: false } } }
+    });
+
+    // ─── Water Trend Line ───
+    const waterCtx = document.getElementById('waterTrendChart').getContext('2d');
+    const waterGrad = waterCtx.createLinearGradient(0, 0, 0, 300);
+    waterGrad.addColorStop(0, 'rgba(6, 148, 162, 0.25)'); waterGrad.addColorStop(1, 'rgba(6, 148, 162, 0.01)');
+    new Chart(waterCtx, {
+        type: 'line',
+        data: {
+            labels: [{% for r in water_data %}'{{ r.month[:3] }}'{% if not loop.last %}, {% endif %}{% endfor %}],
+        datasets: [{
+            label: 'Water (KL)', data: [{% for r in water_data %}{{ r.usage_value }}{% if not loop.last %}, {% endif %} {% endfor %}],
+    borderColor: '#0694a2', backgroundColor: waterGrad, fill: true, tension: 0.4, borderWidth: 2.5,
+        pointRadius: 4, pointHoverRadius: 7, pointBackgroundColor: '#0694a2'
+            }]
+        },
+    options: opts
+    });
+
+    // ─── Electricity Trend Line ───
+    const elecCtx = document.getElementById('electricityTrendChart').getContext('2d');
+    const elecGrad = elecCtx.createLinearGradient(0, 0, 0, 300);
+    elecGrad.addColorStop(0, 'rgba(245, 158, 11, 0.25)'); elecGrad.addColorStop(1, 'rgba(245, 158, 11, 0.01)');
+    new Chart(elecCtx, {
+        type: 'line',
+        data: {
+            labels: [{% for r in electricity_data %}'{{ r.month[:3] }}'{% if not loop.last %}, {% endif %}{% endfor %}],
+        datasets: [{
+            label: 'Electricity (MWh)', data: [{% for r in electricity_data %}{{ r.usage_value }}{% if not loop.last %}, {% endif %} {% endfor %}],
+    borderColor: '#f59e0b', backgroundColor: elecGrad, fill: true, tension: 0.4, borderWidth: 2.5,
+        pointRadius: 4, pointHoverRadius: 7, pointBackgroundColor: '#f59e0b'
+            }]
+        },
+    options: opts
+    });
+
+    // ─── Budget Utilization Horizontal Bar ───
+    new Chart(document.getElementById('budgetUtilChart'), {
+        type: 'bar',
+        data: {
+            labels: [{% for b in budgets %}'{{ b.category }}'{% if not loop.last %}, {% endif %}{% endfor %}],
+        datasets: [
+        { label: 'Allocated (₹)', data: [{% for b in budgets %}{{ b.allocated_amount }}{% if not loop.last %}, {% endif %} {% endfor %}],
+    backgroundColor: 'rgba(13, 159, 110, 0.2)', borderColor: '#0d9f6e', borderWidth: 2, borderRadius: 6 },
+    { label: 'Spent (₹)', data: [{% for b in budgets %}{{ b.spent_amount }}{% if not loop.last %}, {% endif %} {% endfor %}],
+    backgroundColor: 'rgba(239, 68, 68, 0.2)', borderColor: '#ef4444', borderWidth: 2, borderRadius: 6 }
+            ]
+        },
+    options: opts
+    });
+
+    // ─── Application Status Pie ───
+    new Chart(document.getElementById('appStatusChart'), {
+        type: 'pie',
+        data: {
+            labels: ['Pending', 'Approved', 'Rejected'],
+            datasets: [{
+                data: [{{ app_stats.pending }}, {{ app_stats.approved }}, {{ app_stats.rejected }}],
+        backgroundColor: ['#f59e0b', '#0d9f6e', '#ef4444'],
+        borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom', labels: { font: { family: "'Inter'", size: 12 }, padding: 15, usePointStyle: true, pointStyle: 'circle' } } }
+    }
+    });
+});
+</script>
+{% endblock %}

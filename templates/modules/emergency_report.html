@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}Report Emergency{% endblock %}
+{% block content %}
+<div class="dashboard-header"
+    style="margin-top: 60px; background: linear-gradient(135deg, #e02424, #991b1b) !important;">
+    <div class="container">
+        <h2><i class="bi bi-exclamation-octagon me-2"></i>Report Emergency</h2>
+        <p>Alert response teams immediately — fire, flood, accident, medical, crime</p>
+    </div>
+</div>
+<div class="container dashboard-section">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="form-modern">
+                <form method="POST">
+                    <div class="mb-3"><label class="form-label-custom">Alert Type *</label>
+                        <select class="form-select" name="alert_type" required
+                            style="border:1.5px solid var(--border-color);border-radius:var(--radius-md);padding:0.7rem 1rem;">
+                            <option value="">Select type...</option>
+                            <option value="fire">🔥 Fire</option>
+                            <option value="flood">🌊 Flood</option>
+                            <option value="accident">🚗 Accident</option>
+                            <option value="medical">🏥 Medical Emergency</option>
+                            <option value="crime">🚨 Crime</option>
+                            <option value="natural_disaster">🌪️ Natural Disaster</option>
+                        </select>
+                    </div>
+                    <div class="mb-3"><label class="form-label-custom">Title *</label><input type="text"
+                            class="form-control" name="title" required placeholder="Brief description"
+                            style="border:1.5px solid var(--border-color);border-radius:var(--radius-md);padding:0.7rem 1rem;">
+                    </div>
+                    <div class="mb-3"><label class="form-label-custom">Location</label><input type="text"
+                            class="form-control" name="location" placeholder="Where is the emergency?"
+                            style="border:1.5px solid var(--border-color);border-radius:var(--radius-md);padding:0.7rem 1rem;">
+                    </div>
+                    <div class="mb-3"><label class="form-label-custom">Severity</label>
+                        <select class="form-select" name="severity"
+                            style="border:1.5px solid var(--border-color);border-radius:var(--radius-md);padding:0.7rem 1rem;">
+                            <option value="low">Low</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="high">High</option>
+                            <option value="critical">Critical</option>
+                        </select>
+                    </div>
+                    <div class="mb-4"><label class="form-label-custom">Details</label><textarea class="form-control"
+                            name="description" rows="3" placeholder="Additional details..."
+                            style="border:1.5px solid var(--border-color);border-radius:var(--radius-md);padding:0.7rem 1rem;"></textarea>
+                    </div>
+                    <button type="submit" class="btn w-100"
+                        style="background:linear-gradient(135deg,#e02424,#991b1b);color:white;border:none;padding:0.7rem;border-radius:var(--radius-md);font-weight:700;font-size:1rem;"><i
+                            class="bi bi-send-exclamation me-1"></i>Send Emergency Alert</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

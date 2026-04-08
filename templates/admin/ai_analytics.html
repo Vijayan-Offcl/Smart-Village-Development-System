@@ -1,0 +1,430 @@
+{% extends 'base.html' %}
+
+{% block title %}AI & Data Analytics Dashboard - Smart Village{% endblock %}
+
+{% block extra_css %}
+<style>
+    .ai-dashboard-header {
+        background: linear-gradient(135deg, #0f172a, #1e293b);
+        color: white;
+        padding: 40px 0;
+        margin-top: 60px;
+    }
+    .ai-metric-card {
+        background: white;
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        border-top: 4px solid var(--primary-color);
+        transition: transform 0.3s;
+    }
+    .ai-metric-card:hover {
+        transform: translateY(-5px);
+    }
+    .ai-metric-title {
+        color: #64748b;
+        font-size: 0.9rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+    }
+    .ai-metric-value {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: #0f172a;
+    }
+    .ai-chart-container {
+        background: white;
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 24px;
+        box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        height: 380px; /* Fixed height for charts */
+        display: flex;
+        flex-direction: column;
+    }
+    .ai-chart-container canvas {
+        flex-grow: 1;
+        max-height: 280px;
+    }
+    .ai-recommendation-card {
+        background: #f8fafc;
+        border-left: 4px solid #3b82f6;
+        padding: 15px;
+        margin-bottom: 15px;
+        border-radius: 4px;
+    }
+    
+    .section-title {
+        display: flex;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #e2e8f0;
+    }
+    .section-title i {
+        font-size: 1.5rem;
+        margin-right: 10px;
+        color: #3b82f6;
+    }
+    
+    /* Chart grid layout */
+    .chart-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+        gap: 24px;
+        margin-bottom: 30px;
+    }
+    
+    @media (max-width: 768px) {
+        .chart-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Add an overlay wrapper so the background image doesn't drown out the charts -->
+<div style="background-color: #f8fafc; min-height: 100vh; padding-bottom: 50px;">
+<div class="ai-dashboard-header">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <h1 class="fw-bold"><i class="bi bi-cpu text-info me-2"></i>AI & Data Analytics Engine</h1>
+                <p class="mb-0 text-light opacity-75">14-Module Advanced Predictive Analytics, Monitoring, and Recommendations Panel.</p>
+            </div>
+            <div class="col-lg-4 text-end">
+                <span class="badge bg-success p-2 fs-6"><i class="bi bi-check-circle me-1"></i>Systems Online</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container mt-4 mb-5 pb-5">
+
+    <!-- MODULE 14: Real-Time Monitoring Panel -->
+    <h4 class="section-title mt-4"><i class="bi bi-activity text-danger"></i> 14. Real-Time Smart Village Monitoring</h4>
+    <div class="row g-3 mb-5">
+        <div class="col-md-4 col-sm-6">
+            <div class="ai-metric-card" style="border-top-color: #3b82f6;">
+                <div class="ai-metric-title">Population Count</div>
+                <div class="ai-metric-value">{{ realtime.population }}</div>
+            </div>
+        </div>
+        <div class="col-md-4 col-sm-6">
+            <div class="ai-metric-card" style="border-top-color: #0ea5e9;">
+                <div class="ai-metric-title">Water Level</div>
+                <div class="ai-metric-value">{{ realtime.water_level }}</div>
+            </div>
+        </div>
+        <div class="col-md-4 col-sm-6">
+            <div class="ai-metric-card" style="border-top-color: #10b981;">
+                <div class="ai-metric-title">Air Quality Index</div>
+                <div class="ai-metric-value text-success">{{ realtime.air_quality }}</div>
+            </div>
+        </div>
+        <div class="col-md-4 col-sm-6">
+            <div class="ai-metric-card" style="border-top-color: #f59e0b;">
+                <div class="ai-metric-title">Electricity Usage</div>
+                <div class="ai-metric-value">{{ realtime.electricity }}</div>
+            </div>
+        </div>
+        <div class="col-md-4 col-sm-6">
+            <div class="ai-metric-card" style="border-top-color: #8b5cf6;">
+                <div class="ai-metric-title">Waste Collection</div>
+                <div class="ai-metric-value">{{ realtime.waste_collected }}</div>
+            </div>
+        </div>
+        <div class="col-md-4 col-sm-6">
+            <div class="ai-metric-card" style="border-top-color: #ef4444;">
+                <div class="ai-metric-title">Emergency Alerts</div>
+                <div class="ai-metric-value text-success">{{ realtime.emergency_status }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODULE 12: AI Smart Recommendation & 9: Smart Alert -->
+    <div class="row mb-5">
+        <div class="col-lg-6">
+            <h4 class="section-title"><i class="bi bi-lightbulb-fill text-warning"></i> 12. AI Recommendations</h4>
+            <div class="ai-chart-container" style="height: auto; min-height: 380px;">
+                {% for rec in recommendations %}
+                <div class="ai-recommendation-card">
+                    <i class="bi bi-robot text-primary me-2"></i> {{ rec }}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <h4 class="section-title"><i class="bi bi-exclamation-triangle-fill text-danger"></i> 9. Smart Alert System</h4>
+            <div class="ai-chart-container" style="height: auto; min-height: 380px;">
+                <div class="alert alert-danger" role="alert">
+                    <i class="bi bi-fire me-2"></i> <strong>Fire Alert Module:</strong> Standing by... No alerts.
+                </div>
+                <div class="alert alert-warning" role="alert">
+                    <i class="bi bi-droplet-half me-2"></i> <strong>Water Shortage:</strong> 85% probability of minor shortage in Ward 3.
+                </div>
+                <div class="alert alert-info" role="alert">
+                    <i class="bi bi-cloud-rain me-2"></i> <strong>Flood Warning:</strong> Risk is extremely low (2%).
+                </div>
+                <div class="alert alert-success" role="alert">
+                    <i class="bi bi-shield-check me-2"></i> <strong>Disease Outbreak:</strong> No outbreaks detected.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="chart-grid">
+        <!-- MODULE 1: Population -->
+        <div class="ai-chart-container">
+            <h5 class="mb-4"><i class="bi bi-people text-primary me-2"></i>1. AI Population Analytics</h5>
+            <canvas id="populationChart" height="250"></canvas>
+        </div>
+
+        <!-- MODULE 2: Agriculture -->
+        <div class="ai-chart-container">
+            <h5 class="mb-4"><i class="bi bi-flower1 text-success me-2"></i>2. AI Agriculture Analytics</h5>
+            <canvas id="agricultureChart" height="250"></canvas>
+            <p class="text-muted small mt-2 text-center">AI Yield Prediction Score (Out of 100)</p>
+        </div>
+
+        <!-- MODULE 3: Water -->
+        <div class="ai-chart-container">
+            <h5 class="mb-4"><i class="bi bi-droplet text-info me-2"></i>3. Water Management</h5>
+            <canvas id="waterChart" height="250"></canvas>
+        </div>
+
+        <!-- MODULE 4: Energy -->
+        <div class="ai-chart-container">
+            <h5 class="mb-4"><i class="bi bi-lightning text-warning me-2"></i>4. Energy Consumption</h5>
+            <canvas id="energyChart" height="250"></canvas>
+        </div>
+
+        <!-- MODULE 5: CO2 Emissions -->
+        <div class="ai-chart-container">
+            <h5 class="mb-4"><i class="bi bi-cloud-haze text-secondary me-2"></i>5. CO₂ Emission Tracker</h5>
+            <canvas id="co2Chart" height="250"></canvas>
+        </div>
+
+        <!-- MODULE 6: Health Analytics -->
+        <div class="ai-chart-container">
+            <h5 class="mb-4"><i class="bi bi-heart-pulse text-danger me-2"></i>6. AI Health Analytics</h5>
+            <canvas id="healthChart" height="250"></canvas>
+            <p class="text-muted small mt-2 text-center">Disease Outbreak Probability (%)</p>
+        </div>
+
+        <!-- MODULE 7: Waste Management -->
+        <div class="ai-chart-container">
+            <h5 class="mb-4"><i class="bi bi-trash text-dark me-2"></i>7. Waste Management Analysis</h5>
+            <canvas id="wasteChart" height="250"></canvas>
+        </div>
+
+        <!-- MODULE 8: Smart Transportation -->
+        <div class="ai-chart-container">
+            <h5 class="mb-4"><i class="bi bi-car-front text-primary me-2"></i>8. Smart Transportation</h5>
+            <canvas id="transportChart" height="250"></canvas>
+        </div>
+        
+        <!-- MODULE 10: Development Projects -->
+        <div class="ai-chart-container">
+            <h5 class="mb-4"><i class="bi bi-building text-info me-2"></i>10. Village Development Progress</h5>
+            <canvas id="projectsChart" height="250"></canvas>
+            <p class="text-muted small mt-2 text-center">Project Completion Percentage</p>
+        </div>
+        
+        <!-- MODULE 11: Citizen Feedback -->
+        <div class="ai-chart-container">
+            <h5 class="mb-4"><i class="bi bi-chat-quote text-success me-2"></i>11. Citizen Feedback Sentiment</h5>
+            <canvas id="sentimentChart" height="250"></canvas>
+        </div>
+    </div>
+</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Add Chart.js for Module 13: Advanced Data Visualization -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    
+    // Fetch AI Data for all charts
+    fetch('{{ url_for("analytics.api_ai_data") }}')
+        .then(response => response.json())
+        .then(data => {
+            
+            // Common Options
+            const commonOptions = {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom' }
+                }
+            };
+            
+            // 1. Population Growth & Prediction Chart
+            new Chart(document.getElementById('populationChart'), {
+                type: 'line',
+                data: {
+                    labels: data.population.labels,
+                    datasets: [{
+                        label: 'Total Population',
+                        data: data.population.growth,
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        fill: true,
+                        segment: {
+                            borderDash: ctx => ctx.p0DataIndex >= 3 ? [6, 6] : undefined,
+                        }
+                    }]
+                },
+                options: commonOptions
+            });
+
+            // 2. Agriculture Analytics (Bar)
+            new Chart(document.getElementById('agricultureChart'), {
+                type: 'bar',
+                data: {
+                    labels: data.agriculture.labels,
+                    datasets: [{
+                        label: 'AI Yield Predictability Score',
+                        data: data.agriculture.values,
+                        backgroundColor: ['#22c55e', '#84cc16', '#eab308', '#f59e0b', '#3b82f6']
+                    }]
+                },
+                options: commonOptions
+            });
+
+            // 3. Water Management (Line - Dual Axis simulation)
+            new Chart(document.getElementById('waterChart'), {
+                type: 'line',
+                data: {
+                    labels: data.water.labels,
+                    datasets: [
+                        {
+                            label: 'Water Usage (Liters)',
+                            data: data.water.usage,
+                            borderColor: '#0ea5e9',
+                            tension: 0.3
+                        },
+                        {
+                            label: 'Groundwater Level',
+                            data: data.water.groundwater,
+                            borderColor: '#6366f1',
+                            borderDash: [5, 5],
+                            tension: 0.3
+                        }
+                    ]
+                },
+                options: commonOptions
+            });
+
+            // 4. Energy Consumption (Bar Stacked)
+            new Chart(document.getElementById('energyChart'), {
+                type: 'bar',
+                data: {
+                    labels: data.energy.labels,
+                    datasets: [
+                        {
+                            label: 'Grid Electricity (kWh)',
+                            data: data.energy.usage,
+                            backgroundColor: '#f59e0b'
+                        },
+                        {
+                            label: 'Solar Output (kWh)',
+                            data: data.energy.solar,
+                            backgroundColor: '#22c55e'
+                        }
+                    ]
+                },
+                options: { ...commonOptions, scales: { x: { stacked: true }, y: { stacked: true } } }
+            });
+
+            // 5. CO2 Emissions
+            new Chart(document.getElementById('co2Chart'), {
+                type: 'line',
+                data: {
+                    labels: data.environment.labels,
+                    datasets: [{
+                        label: 'CO₂ Emissions (kg)',
+                        data: data.environment.co2,
+                        borderColor: '#ef4444',
+                        backgroundColor: 'rgba(239, 68, 68, 0.2)',
+                        fill: true
+                    }]
+                },
+                options: commonOptions
+            });
+
+            // 6. Health & Disease (Polar Area)
+            new Chart(document.getElementById('healthChart'), {
+                type: 'polarArea',
+                data: {
+                    labels: data.health.labels,
+                    datasets: [{
+                        data: data.health.values,
+                        backgroundColor: ['#ef4444', '#f97316', '#84cc16', '#3b82f6', '#8b5cf6']
+                    }]
+                },
+                options: { ...commonOptions, plugins: { legend: { position: 'right' } } }
+            });
+
+            // 7. Waste Management (Doughnut)
+            new Chart(document.getElementById('wasteChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: data.waste.labels,
+                    datasets: [{
+                        data: data.waste.values,
+                        backgroundColor: ['#22c55e', '#ef4444', '#3b82f6', '#1e293b']
+                    }]
+                },
+                options: { ...commonOptions, cutout: '60%' }
+            });
+
+            // 8. Smart Transportation (Pie)
+            new Chart(document.getElementById('transportChart'), {
+                type: 'pie',
+                data: {
+                    labels: data.transportation.labels,
+                    datasets: [{
+                        data: data.transportation.values,
+                        backgroundColor: ['#6366f1', '#ec4899', '#fada5e', '#14b8a6', '#64748b']
+                    }]
+                },
+                options: commonOptions
+            });
+
+            // 10. Projects Progress (Horizontal Bar)
+            new Chart(document.getElementById('projectsChart'), {
+                type: 'bar',
+                data: {
+                    labels: data.projects.labels,
+                    datasets: [{
+                        label: 'Completion %',
+                        data: data.projects.values,
+                        backgroundColor: '#0ea5e9'
+                    }]
+                },
+                options: { ...commonOptions, indexAxis: 'y' }
+            });
+
+            // 11. Citizen Sentiment Feedback (Doughnut)
+            new Chart(document.getElementById('sentimentChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: data.sentiment.labels,
+                    datasets: [{
+                        data: data.sentiment.values,
+                        backgroundColor: ['#22c55e', '#94a3b8', '#ef4444']
+                    }]
+                },
+                options: commonOptions
+            });
+            
+        });
+});
+</script>
+{% endblock %}

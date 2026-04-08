@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Register Death - Smart Village{% endblock %}
+{% block content %}
+<section class="dashboard-header" style="margin-top: 60px;">
+    <div class="container"><h2><i class="bi bi-file-earmark-minus-fill me-2"></i>Register Death</h2><p>Register a death to automatically decrease village population</p></div>
+</section>
+<div class="container" style="padding-bottom: 3rem;">
+    <div class="row justify-content-center"><div class="col-lg-8">
+        <form method="POST" class="form-modern">
+            <div class="alert alert-danger d-flex gap-2 align-items-center"><i class="bi bi-exclamation-triangle-fill"></i>The linked citizen will be marked as deceased and removed from active population.</div>
+            <div class="row g-3">
+                <div class="col-md-8"><label class="form-label-custom">Deceased Name *</label><input type="text" name="deceased_name" class="form-control" required></div>
+                <div class="col-md-4"><label class="form-label-custom">Gender *</label><select name="gender" class="form-select"><option value="Male">Male</option><option value="Female">Female</option></select></div>
+                <div class="col-md-4"><label class="form-label-custom">Date of Death *</label><input type="date" name="date_of_death" class="form-control" required></div>
+                <div class="col-md-4"><label class="form-label-custom">Date of Birth</label><input type="date" name="date_of_birth" class="form-control"></div>
+                <div class="col-md-4"><label class="form-label-custom">Age at Death</label><input type="number" name="age_at_death" class="form-control"></div>
+                <div class="col-md-6"><label class="form-label-custom">Cause of Death</label><input type="text" name="cause_of_death" class="form-control"></div>
+                <div class="col-md-6"><label class="form-label-custom">Place of Death</label><input type="text" name="place_of_death" class="form-control"></div>
+                <div class="col-md-6"><label class="form-label-custom">Link to Citizen Record</label><select name="citizen_id" class="form-select"><option value="">Select Citizen</option>{% for c in citizens %}<option value="{{ c.id }}">{{ c.citizen_uid }} - {{ c.full_name }} (Age {{ c.age }})</option>{% endfor %}</select></div>
+                <div class="col-md-6"><label class="form-label-custom">Ward</label><input type="text" name="ward" class="form-control"></div>
+                <div class="col-md-4"><label class="form-label-custom">Informant Name</label><input type="text" name="informant_name" class="form-control"></div>
+                <div class="col-md-4"><label class="form-label-custom">Relation to Deceased</label><input type="text" name="informant_relation" class="form-control"></div>
+                <div class="col-md-4"><label class="form-label-custom">Family</label><select name="family_id" class="form-select"><option value="">Select</option>{% for f in families %}<option value="{{ f.id }}">{{ f.family_id_code }} - {{ f.family_name }}</option>{% endfor %}</select></div>
+                <div class="col-12"><label class="form-label-custom">Remarks</label><textarea name="remarks" class="form-control" rows="2"></textarea></div>
+            </div>
+            <div class="d-flex gap-2 justify-content-end mt-3">
+                <a href="{{ url_for('pop_mgmt.death_list') }}" class="btn btn-outline-secondary">Cancel</a>
+                <button type="submit" class="btn btn-danger"><i class="bi bi-check-lg me-1"></i>Register Death</button>
+            </div>
+        </form>
+    </div></div>
+</div>
+{% endblock %}

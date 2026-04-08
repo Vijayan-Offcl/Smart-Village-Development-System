@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}AI Crop Recommendation{% endblock %}
+{% block content %}
+<div class="dashboard-header" style="margin-top: 60px;">
+    <div class="container">
+        <h2><i class="bi bi-stars me-2"></i>AI Crop Recommendation</h2>
+        <p>பயிர் பரிந்துரை — AI-powered crop suggestions based on soil and season</p>
+    </div>
+</div>
+<div class="container dashboard-section">
+    <div class="filter-bar mb-3">
+        <span class="filter-label"><i class="bi bi-funnel me-1"></i>Season:</span>
+        {% for s in ['all','kharif','rabi','zaid'] %}
+        <a href="{{ url_for('modules.crop_recommend', soil=soil_type, season=s) }}"
+            class="filter-btn {% if season == s %}active{% endif %}">{{ s.title() }}</a>
+        {% endfor %}
+        <span class="filter-label ms-3">Soil:</span>
+        {% for s in ['all','clay','loamy','sandy','red','black'] %}
+        <a href="{{ url_for('modules.crop_recommend', soil=s, season=season) }}"
+            class="filter-btn {% if soil_type == s %}active{% endif %}">{{ s.title() }}</a>
+        {% endfor %}
+    </div>
+    <div class="row g-3">
+        {% for crop in crops %}
+        <div class="col-lg-4 col-md-6">
+            <div class="card-modern p-4">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div
+                        style="width:50px;height:50px;border-radius:var(--radius-lg);background:linear-gradient(135deg,#d1fae5,#6ee7b7);display:flex;align-items:center;justify-content:center;font-size:1.5rem;">
+                        🌾</div>
+                    <div>
+                        <h5 class="mb-0" style="font-weight:700;">{{ crop.crop_name }}</h5>{% if crop.crop_name_tamil
+                        %}<small class="text-muted">{{ crop.crop_name_tamil }}</small>{% endif %}
+                    </div>
+                    <div class="ms-auto text-center">
+                        <div style="font-size:1.3rem;font-weight:800;color:var(--success);">{{ crop.suitability_score
+                            }}%</div><small class="text-muted">AI Score</small>
+                    </div>
+                </div>
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <span class="badge bg-success bg-opacity-10 text-success"><i class="bi bi-calendar3 me-1"></i>{{
+                        crop.season }}</span>
+                    <span class="badge bg-info bg-opacity-10 text-info"><i class="bi bi-layers me-1"></i>{{
+                        crop.soil_type }}</span>
+                    <span class="badge bg-primary bg-opacity-10 text-primary"><i class="bi bi-droplet me-1"></i>{{
+                        crop.water_requirement }}</span>
+                    {% if crop.duration_days %}<span class="badge bg-warning bg-opacity-10 text-warning"><i
+                            class="bi bi-clock me-1"></i>{{ crop.duration_days }} days</span>{% endif %}
+                </div>
+                {% if crop.expected_yield %}<p style="font-size:0.85rem;"><strong>Expected Yield:</strong> {{
+                    crop.expected_yield }}</p>{% endif %}
+                {% if crop.best_practices %}<p style="font-size:0.85rem;color:var(--text-secondary);"><strong>Best
+                        Practices:</strong> {{ crop.best_practices }}</p>{% endif %}
+                {% if crop.fertilizer_info %}<p style="font-size:0.85rem;color:var(--text-secondary);">
+                    <strong>Fertilizer:</strong> {{ crop.fertilizer_info }}</p>{% endif %}
+            </div>
+        </div>
+        {% endfor %}
+        {% if not crops %}<div class="col-12">
+            <div class="empty-state"><i class="bi bi-search"></i>
+                <h5>No crops match your filters</h5>
+            </div>
+        </div>{% endif %}
+    </div>
+</div>
+{% endblock %}

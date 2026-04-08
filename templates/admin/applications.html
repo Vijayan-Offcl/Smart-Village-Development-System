@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+
+{% block title %}Scheme Applications - Admin{% endblock %}
+
+{% block content %}
+<div class="dashboard-header" style="margin-top: 60px;">
+    <div class="container">
+        <h2><i class="bi bi-file-earmark-text me-2"></i>Scheme Applications</h2>
+        <p>Review and manage citizen scheme applications</p>
+    </div>
+</div>
+
+<div class="container dashboard-section">
+    <!-- Filter Bar -->
+    <div class="filter-bar">
+        <span class="filter-label"><i class="bi bi-funnel me-1"></i>Status:</span>
+        <a href="{{ url_for('admin_applications', status='all') }}"
+            class="filter-btn {% if status_filter == 'all' %}active{% endif %}">All</a>
+        <a href="{{ url_for('admin_applications', status='pending') }}"
+            class="filter-btn {% if status_filter == 'pending' %}active{% endif %}">Pending</a>
+        <a href="{{ url_for('admin_applications', status='approved') }}"
+            class="filter-btn {% if status_filter == 'approved' %}active{% endif %}">Approved</a>
+        <a href="{{ url_for('admin_applications', status='rejected') }}"
+            class="filter-btn {% if status_filter == 'rejected' %}active{% endif %}">Rejected</a>
+    </div>
+
+    <div class="table-container">
+        <table class="table table-modern">
+            <thead>
+                <tr>
+                    <th>#ID</th>
+                    <th>Applicant</th>
+                    <th>Email</th>
+                    <th>Scheme</th>
+                    <th>Applied On</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for app in applications.items %}
+                <tr>
+                    <td>{{ app.id }}</td>
+                    <td><strong>{{ app.applicant.name }}</strong></td>
+                    <td>{{ app.applicant.email }}</td>
+                    <td>{{ app.scheme.name[:30] }}{% if app.scheme.name|length > 30 %}...{% endif %}</td>
+                    <td>{{ app.applied_at.strftime('%d %b %Y') }}</td>
+                    <td><span class="badge-status badge-{{ app.status }}">{{ app.status }}</span></td>
+                    <td>
+                        <button class="btn btn-sm btn-primary-custom btn-sm-custom" data-bs-toggle="modal"
+                            data-bs-target="#appModal{{ app.id }}">
+                            <i class="bi bi-pencil-square"></i>
+                        </button>
+                    </td>
+                </tr>
+
+                <!-- Update Modal -->
+                <div class="modal fade" id="appModal{{ app.id }}" tabindex="-1">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title"><i class="bi bi-pencil-square me-2 text-primary"></i>Application
+                                    #{{ app.id }}</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <form method="POST" action="{{ url_for('update_application', app_id=app.id) }}">
+                                <div class="modal-body">
+                                    <p><strong>Applicant:</strong> {{ app.applicant.name }}</p>
+                                    <p><strong>Scheme:</strong> {{ app.scheme.name }}</p>
+                                    <p><strong>Eligibility:</strong> {{ app.scheme.eligibility }}</p>
+                                    <hr>
+                                    <div class="mb-3">
+                                        <label class="form-label-custom">Update Status</label>
+                                        <select class="form-select" name="status"
+                                            style="border: 1.5px solid var(--border-color); border-radius: var(--radius-md);">
+                                            <option value="pending" {% if app.status=='pending' %}selected{% endif %}>
+                                                Pending</option>
+                                            <option value="approved" {% if app.status=='approved' %}selected{% endif %}>
+                                                Approved</option>
+                                            <option value="rejected" {% if app.status=='rejected' %}selected{% endif %}>
+                                                Rejected</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label-custom">Remarks</label>
+                                        <textarea class="form-control" name="remarks" rows="3"
+                                            style="border: 1.5px solid var(--border-color); border-radius: var(--radius-md);">{{ app.remarks or '' }}</textarea>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary"
+                                        data-bs-dismiss="modal">Cancel</button>
+                                    <button type="submit" class="btn btn-primary-custom"><i
+                                            class="bi bi-check-lg me-1"></i>Update</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+                {% if not applications.items %}
+                <tr>
+                    <td colspan="7">
+                        <div class="empty-state"><i class="bi bi-inbox"></i>
+                            <h5>No Applications</h5>
+                            <p>No applications found.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if applications.pages > 1 %}
+    <nav>
+        <ul class="pagination pagination-modern">
+            {% if applications.has_prev %}
+            <li class="page-item"><a class="page-link"
+                    href="{{ url_for('admin_applications', page=applications.prev_num, status=status_filter) }}"><i
+                        class="bi bi-chevron-left"></i></a></li>
+            {% endif %}
+            {% for pn in applications.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+            {% if pn %}
+            <li class="page-item {% if pn == applications.page %}active{% endif %}"><a class="page-link"
+                    href="{{ url_for('admin_applications', page=pn, status=status_filter) }}">{{ pn }}</a></li>
+            {% else %}
+            <li class="page-item disabled"><span class="page-link">...</span></li>
+            {% endif %}
+            {% endfor %}
+            {% if applications.has_next %}
+            <li class="page-item"><a class="page-link"
+                    href="{{ url_for('admin_applications', page=applications.next_num, status=status_filter) }}"><i
+                        class="bi bi-chevron-right"></i></a></li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+{% endblock %}

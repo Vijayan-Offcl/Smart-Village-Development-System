@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}{{ family.family_name }} - Family Details{% endblock %}
+{% block content %}
+<section class="dashboard-header" style="margin-top: 60px;">
+    <div class="container">
+        <h2><i class="bi bi-house-heart-fill me-2"></i>{{ family.family_name }}</h2>
+        <p>Family ID: <strong>{{ family.family_id_code }}</strong> | Ward: {{ family.ward or 'N/A' }} | Status: 
+            <span class="badge bg-{{ 'danger' if family.economic_status == 'BPL' else 'success' }}">{{ family.economic_status }}</span></p>
+    </div>
+</section>
+<div class="container" style="padding-bottom: 3rem;">
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="card-modern p-4">
+                <h6 class="fw-bold mb-3"><i class="bi bi-info-circle me-2 text-primary"></i>Family Details</h6>
+                <p><strong>Head:</strong> {{ family.head_name }}</p>
+                <p><strong>Phone:</strong> {{ family.head_phone or 'N/A' }}</p>
+                <p><strong>Address:</strong> {{ family.house_number or '' }} {{ family.street or '' }}</p>
+                <p><strong>Ration Card:</strong> {{ family.ration_card_type or 'N/A' }}</p>
+                <p><strong>Annual Income:</strong> ₹{{ family.annual_income|int }}</p>
+                <p><strong>Land:</strong> {{ family.land_area_acres }} acres{% if family.owns_land %} (Owned){% endif %}</p>
+                <hr>
+                <h6 class="fw-bold mb-2">Amenities</h6>
+                <div class="d-flex flex-wrap gap-2">
+                    <span class="badge bg-{{ 'success' if family.has_toilet else 'secondary' }}-subtle text-{{ 'success' if family.has_toilet else 'secondary' }}">🚽 Toilet</span>
+                    <span class="badge bg-{{ 'success' if family.has_electricity else 'secondary' }}-subtle text-{{ 'success' if family.has_electricity else 'secondary' }}">⚡ Electricity</span>
+                    <span class="badge bg-{{ 'success' if family.has_water_supply else 'secondary' }}-subtle text-{{ 'success' if family.has_water_supply else 'secondary' }}">💧 Water</span>
+                    <span class="badge bg-{{ 'success' if family.has_gas_connection else 'secondary' }}-subtle text-{{ 'success' if family.has_gas_connection else 'secondary' }}">🔥 Gas</span>
+                </div>
+                {% if family.gps_latitude and family.gps_longitude %}
+                <hr><p class="mb-0"><i class="bi bi-geo-alt text-danger me-1"></i>GPS: {{ family.gps_latitude }}, {{ family.gps_longitude }}</p>
+                {% endif %}
+            </div>
+        </div>
+        <div class="col-lg-8">
+            <div class="card-modern p-3">
+                <h6 class="fw-bold mb-3"><i class="bi bi-people-fill text-primary me-2"></i>Family Members ({{ members|length }})</h6>
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0">
+                        <thead><tr><th>ID</th><th>Name</th><th>Age</th><th>Gender</th><th>Relation</th><th>Occupation</th><th>Action</th></tr></thead>
+                        <tbody>
+                            {% for m in members %}
+                            <tr>
+                                <td><code>{{ m.citizen_uid }}</code></td>
+                                <td><strong>{{ m.full_name }}</strong>{% if m.is_family_head %} <span class="badge bg-warning-subtle text-warning">Head</span>{% endif %}</td>
+                                <td>{{ m.age }}</td>
+                                <td>{{ m.gender }}</td>
+                                <td>{{ 'Head' if m.is_family_head else '–' }}</td>
+                                <td>{{ m.occupation }}</td>
+                                <td><a href="{{ url_for('pop_mgmt.citizen_detail', cid=m.id) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i></a></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% if not members %}<p class="text-muted text-center py-3">No members linked to this family.</p>{% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

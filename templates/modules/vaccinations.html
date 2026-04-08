@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Vaccination Schedule{% endblock %}
+{% block content %}
+<div class="dashboard-header" style="margin-top: 60px;">
+    <div class="container">
+        <h2><i class="bi bi-shield-plus me-2"></i>Vaccination Schedule & Alerts</h2>
+        <p>Upcoming vaccination camps — register early to secure your dose</p>
+    </div>
+</div>
+<div class="container dashboard-section">
+    <div class="row g-3">
+        {% for v in alerts %}
+        <div class="col-lg-4 col-md-6">
+            <div class="card-modern p-4">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <div
+                        style="width:45px;height:45px;border-radius:var(--radius-md);background:linear-gradient(135deg,#fee2e2,#fecaca);display:flex;align-items:center;justify-content:center;">
+                        <i class="bi bi-shield-plus text-danger" style="font-size:1.3rem;"></i></div>
+                    <div>
+                        <h6 class="mb-0 fw-bold">{{ v.vaccine_name }}</h6><small class="text-muted">{{
+                            v.target_group.replace('_',' ').title() }}</small>
+                    </div>
+                </div>
+                <div style="font-size:0.85rem;">
+                    <p class="mb-1"><i class="bi bi-calendar3 me-1 text-primary"></i>{{ v.camp_date.strftime('%d %b %Y')
+                        }}</p>
+                    <p class="mb-1"><i class="bi bi-geo-alt me-1 text-danger"></i>{{ v.venue }}</p>
+                    {% if v.time_slot %}<p class="mb-1"><i class="bi bi-clock me-1 text-info"></i>{{ v.time_slot }}</p>
+                    {% endif %}
+                </div>
+                <div class="d-flex justify-content-between align-items-center mt-3">
+                    <div class="progress flex-grow-1 me-2" style="height:6px;">
+                        <div class="progress-bar bg-danger"
+                            style="width:{{ (v.registered_count / v.available_doses * 100) if v.available_doses > 0 else 0 }}%">
+                        </div>
+                    </div>
+                    <small class="text-muted">{{ v.available_doses - v.registered_count }}/{{ v.available_doses
+                        }}</small>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        {% if not alerts %}<div class="col-12">
+            <div class="empty-state"><i class="bi bi-shield-x"></i>
+                <h5>No Upcoming Vaccinations</h5>
+            </div>
+        </div>{% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,277 @@
+{% extends 'base.html' %}
+{% block title %}Admin - Citizen Service Applications{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ── Header ── */
+    .services-header {
+        position: relative;
+        overflow: hidden;
+        border-radius: var(--radius-xl);
+        background: var(--primary-gradient);
+        color: white;
+        padding: 3rem 2rem;
+        margin-bottom: 2rem;
+        box-shadow: var(--shadow-xl);
+    }
+    .services-header::before {
+        content: '';
+        position: absolute;
+        top: -50%; right: -20%;
+        width: 400px; height: 400px;
+        background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%);
+        border-radius: 50%;
+        animation: floatShape 8s ease-in-out infinite;
+    }
+    @keyframes floatShape {
+        0%, 100% { transform: translateY(0) scale(1); }
+        50% { transform: translateY(-30px) scale(1.05); }
+    }
+
+    /* ── Filter Bar ── */
+    .filter-wrapper {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 50px;
+        padding: 0.5rem;
+        display: inline-flex;
+        gap: 0.3rem;
+        flex-wrap: wrap;
+        box-shadow: var(--shadow-sm);
+    }
+    .filter-pill {
+        color: var(--text-secondary);
+        font-weight: 600;
+        font-size: 0.85rem;
+        padding: 0.6rem 1.2rem;
+        border-radius: 50px;
+        transition: all var(--transition-base);
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .filter-pill:hover {
+        background: rgba(13, 159, 110, 0.08);
+        color: var(--primary-dark);
+        transform: translateY(-1px);
+    }
+    .filter-pill.active {
+        background: var(--primary-gradient);
+        color: white;
+        box-shadow: 0 4px 10px rgba(13, 159, 110, 0.3);
+    }
+
+    /* ── Tracking ID ── */
+    .tracking-code {
+        font-family: 'JetBrains Mono', 'Courier New', monospace;
+        font-weight: 800;
+        font-size: 0.85rem;
+        color: var(--primary);
+        background: rgba(13, 159, 110, 0.1);
+        padding: 4px 10px;
+        border-radius: 6px;
+        border: 1px dashed rgba(13, 159, 110, 0.3);
+    }
+
+    /* ── Modern Select ── */
+    .action-select {
+        border-radius: 8px 0 0 8px !important;
+        border: 1px solid var(--border-color);
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        background-color: var(--bg-body);
+        transition: all 0.3s ease;
+    }
+    .action-select:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 0.2rem rgba(13, 159, 110, 0.25);
+    }
+    .action-btn {
+        border-radius: 0 8px 8px 0 !important;
+        background: var(--primary-gradient);
+        border: none;
+        color: white;
+        padding: 0.4rem 1rem;
+        transition: all 0.3s ease;
+    }
+    .action-btn:hover {
+        background: var(--primary-dark);
+        opacity: 0.9;
+    }
+
+    /* ── Priority Badges ── */
+    .priority-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 10px;
+        border-radius: 50px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    .priority-urgent {
+        background: rgba(220, 38, 38, 0.1);
+        color: #dc2626;
+        border: 1px solid rgba(220, 38, 38, 0.2);
+    }
+    .priority-normal {
+        background: rgba(107, 114, 128, 0.1);
+        color: #4b5563;
+        border: 1px solid rgba(107, 114, 128, 0.2);
+    }
+    [data-theme="dark"] .priority-urgent { color: #fca5a5; }
+    [data-theme="dark"] .priority-normal { color: #d1d5db; }
+
+    /* ── Status Indicators ── */
+    .status-dot {
+        width: 8px; height: 8px;
+        border-radius: 50%;
+        display: inline-block;
+        margin-right: 6px;
+    }
+    .status-badge-custom {
+        display: inline-flex; align-items: center;
+        padding: 5px 12px; border-radius: 50px;
+        font-size: 0.78rem; font-weight: 700;
+        background: var(--bg-body); border: 1px solid var(--border-color);
+    }
+    .status-submitted .status-dot { background: #3b82f6; box-shadow: 0 0 6px #3b82f6; }
+    .status-processing .status-dot { background: #f59e0b; box-shadow: 0 0 6px #f59e0b; }
+    .status-approved .status-dot { background: #10b981; box-shadow: 0 0 6px #10b981; }
+    .status-rejected .status-dot { background: #ef4444; box-shadow: 0 0 6px #ef4444; }
+    .status-delivered .status-dot { background: #8b5cf6; box-shadow: 0 0 6px #8b5cf6; }
+
+    .service-icon {
+        width: 38px; height: 38px;
+        border-radius: 10px;
+        background: rgba(13, 159, 110, 0.1);
+        color: var(--primary);
+        display: inline-flex; align-items: center; justify-content: center;
+        font-size: 1.1rem; margin-right: 12px;
+    }
+
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container" style="margin-top: 80px;">
+    <!-- ── Premium Header ── -->
+    <div class="services-header fade-up">
+        <div class="position-relative z-1">
+            <h1 class="fw-bold mb-2 display-5"><i class="bi bi-file-earmark-check-fill me-3"></i>Service Applications</h1>
+            <p class="fs-5 opacity-75 mb-0" style="max-width: 600px;">Review, process, and manage citizen requests for certificates, schemes, and essential services smoothly.</p>
+        </div>
+    </div>
+
+    <!-- ── Filter Area ── -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 fade-up" style="animation-delay: 0.1s;">
+        <div class="filter-wrapper mb-3 mb-md-0">
+            <span class="ps-3 pe-2 fw-bold text-muted" style="font-size: 0.9rem;"><i class="bi bi-funnel-fill me-1"></i> View:</span>
+            {% set filters = [
+                ('all', 'All Applications', 'bi-layers'),
+                ('submitted', 'Submitted', 'bi-inbox'),
+                ('processing', 'Processing', 'bi-hourglass-split'),
+                ('approved', 'Approved', 'bi-check-circle'),
+                ('rejected', 'Rejected', 'bi-x-circle'),
+                ('delivered', 'Delivered', 'bi-box-seam')
+            ] %}
+            
+            {% for status_val, label, icon in filters %}
+            <a href="{{ url_for('modules.admin_services', status=status_val) }}"
+                class="filter-pill {% if status_filter == status_val %}active{% endif %}">
+                <i class="bi {{ icon }}"></i> {{ label }}
+            </a>
+            {% endfor %}
+        </div>
+        
+        <div class="text-muted fw-semibold small">
+            <i class="bi bi-kanban"></i> Showing {{ applications|length }} application(s)
+        </div>
+    </div>
+
+    <!-- ── Data Table ── -->
+    <div class="card-modern p-0 fade-up" style="animation-delay: 0.2s;">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" style="color: var(--text-primary);">
+                <thead style="background: rgba(0,0,0,0.02);">
+                    <tr>
+                        <th class="ps-4 py-3 text-muted text-uppercase" style="font-size:0.75rem; letter-spacing:0.5px;">Application details</th>
+                        <th class="py-3 text-muted text-uppercase" style="font-size:0.75rem; letter-spacing:0.5px;">Applicant</th>
+                        <th class="py-3 text-muted text-uppercase" style="font-size:0.75rem; letter-spacing:0.5px;">Priority / Date</th>
+                        <th class="py-3 text-muted text-uppercase" style="font-size:0.75rem; letter-spacing:0.5px;">Current Status</th>
+                        <th class="pe-4 py-3 text-end text-muted text-uppercase" style="font-size:0.75rem; letter-spacing:0.5px;">Manage Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for app in applications %}
+                    <tr style="transition: all 0.2s;">
+                        <td class="ps-4 py-3">
+                            <div class="d-flex align-items-center">
+                                <div class="service-icon shadow-sm">
+                                    <i class="bi bi-card-heading"></i>
+                                </div>
+                                <div>
+                                    <div class="fw-bold mb-1" style="font-size:0.95rem;">{{ app.service_type.replace('_',' ').title() }}</div>
+                                    <div class="tracking-code"><i class="bi bi-upc-scan me-1"></i>{{ app.tracking_id }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="py-3 fw-medium">
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-person-circle fs-5 me-2 text-muted"></i>
+                                {{ app.applicant_name }}
+                            </div>
+                        </td>
+                        <td class="py-3">
+                            <div class="mb-1">
+                                {% if app.priority|lower == 'urgent' %}
+                                    <span class="priority-badge priority-urgent"><i class="bi bi-lightning-fill"></i> Urgent</span>
+                                {% else %}
+                                    <span class="priority-badge priority-normal"><i class="bi bi-clock"></i> Normal</span>
+                                {% endif %}
+                            </div>
+                            <small class="text-muted fw-medium"><i class="bi bi-calendar-event me-1"></i>{{ app.applied_at.strftime('%d %b %Y') }}</small>
+                        </td>
+                        <td class="py-3">
+                            <div class="status-badge-custom status-{{ app.status|lower }} shadow-sm">
+                                <span class="status-dot"></span> {{ app.status.title() }}
+                            </div>
+                        </td>
+                        <td class="pe-4 py-3 text-end">
+                            <form method="POST" action="{{ url_for('modules.update_service', app_id=app.id) }}" class="d-inline-flex shadow-sm" style="border-radius: 8px;">
+                                <select name="status" class="form-select action-select shadow-none">
+                                    {% for s in ['submitted','processing','approved','rejected','delivered'] %}
+                                    <option value="{{ s }}" {% if app.status==s %}selected{% endif %}>
+                                        Mark as {{ s.title() }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                                <button type="submit" class="btn action-btn" title="Update Status">
+                                    <i class="bi bi-arrow-right-circle-fill"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center py-5">
+                            <div class="empty-state">
+                                <div class="mb-3">
+                                    <i class="bi bi-folder2-open text-primary opacity-50" style="font-size: 3.5rem;"></i>
+                                </div>
+                                <h4 class="fw-bold text-muted">No Applications Found</h4>
+                                <p class="text-muted mb-0">There are currently no service applications matching your filter criteria.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

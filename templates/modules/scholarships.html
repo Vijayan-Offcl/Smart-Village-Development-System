@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}Scholarships{% endblock %}
+{% block content %}
+<div class="dashboard-header" style="margin-top: 60px;">
+    <div class="container">
+        <h2><i class="bi bi-award me-2"></i>Scholarship Portal</h2>
+        <p>Apply for scholarships and track your applications</p>
+    </div>
+</div>
+<div class="container dashboard-section">
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="form-modern">
+                <h5 class="fw-bold mb-3"><i class="bi bi-pencil-square text-primary me-2"></i>Apply for Scholarship</h5>
+                <form method="POST">
+                    <div class="mb-3"><label class="form-label-custom">Scholarship Name *</label><input type="text"
+                            class="form-control" name="scholarship_name" required
+                            placeholder="e.g., Post-Matric Scholarship"
+                            style="border:1.5px solid var(--border-color);border-radius:var(--radius-md);padding:0.7rem 1rem;">
+                    </div>
+                    <div class="mb-3"><label class="form-label-custom">Institution</label><input type="text"
+                            class="form-control" name="institution" placeholder="School / College name"
+                            style="border:1.5px solid var(--border-color);border-radius:var(--radius-md);padding:0.7rem 1rem;">
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-6"><label class="form-label-custom">Class / Grade</label><input type="text"
+                                class="form-control" name="grade_class" placeholder="e.g., 12th"
+                                style="border:1.5px solid var(--border-color);border-radius:var(--radius-md);padding:0.7rem 1rem;">
+                        </div>
+                        <div class="col-6"><label class="form-label-custom">Marks %</label><input type="number"
+                                step="0.1" class="form-control" name="marks_percentage" placeholder="85.5"
+                                style="border:1.5px solid var(--border-color);border-radius:var(--radius-md);padding:0.7rem 1rem;">
+                        </div>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-6"><label class="form-label-custom">Annual Income (₹)</label><input
+                                type="number" class="form-control" name="annual_income" placeholder="200000"
+                                style="border:1.5px solid var(--border-color);border-radius:var(--radius-md);padding:0.7rem 1rem;">
+                        </div>
+                        <div class="col-6"><label class="form-label-custom">Category</label><select class="form-select"
+                                name="category"
+                                style="border:1.5px solid var(--border-color);border-radius:var(--radius-md);padding:0.7rem 1rem;">
+                                <option value="General">General</option>
+                                <option value="SC">SC</option>
+                                <option value="ST">ST</option>
+                                <option value="OBC">OBC</option>
+                            </select></div>
+                    </div>
+                    <button type="submit" class="btn btn-primary-custom w-100"><i class="bi bi-send me-1"></i>Submit
+                        Application</button>
+                </form>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <h5 class="fw-bold mb-3"><i class="bi bi-clock-history text-info me-2"></i>My Applications</h5>
+            {% for a in applications %}
+            <div class="card-modern mb-2 p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="mb-0 fw-bold">{{ a.scholarship_name }}</h6><small class="text-muted">{{ a.institution
+                            or '—' }} • {{ a.applied_at.strftime('%d %b %Y') }}</small>
+                    </div>
+                    <span
+                        class="badge {% if a.status == 'approved' %}bg-success{% elif a.status == 'rejected' %}bg-danger{% else %}bg-warning text-dark{% endif %}">{{
+                        a.status.title() }}</span>
+                </div>
+            </div>
+            {% endfor %}
+            {% if not applications %}<div class="empty-state"><i class="bi bi-inbox"></i>
+                <h5>No Applications Yet</h5>
+            </div>{% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

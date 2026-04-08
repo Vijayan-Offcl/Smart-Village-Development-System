@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}Education Statistics - Smart Village{% endblock %}
+{% block content %}
+<section class="dashboard-header" style="margin-top: 60px;">
+    <div class="container"><h2><i class="bi bi-mortarboard-fill me-2"></i>Education Level Statistics</h2><p>Literacy data of {{ total }} village citizens</p></div>
+</section>
+<div class="container" style="padding-bottom: 3rem;">
+    <div class="row g-3 mb-4">
+        <div class="col-md-3"><div class="pop-stat-card pop-stat-green"><div class="pop-stat-icon"><i class="bi bi-book-fill"></i></div><div class="pop-stat-info"><h3>{{ literacy_rate }}%</h3><p>Literacy Rate</p></div></div></div>
+        <div class="col-md-3"><div class="pop-stat-card pop-stat-blue"><div class="pop-stat-icon"><i class="bi bi-check-circle-fill"></i></div><div class="pop-stat-info"><h3>{{ literate }}</h3><p>Literate</p></div></div></div>
+        <div class="col-md-3"><div class="pop-stat-card pop-stat-pink"><div class="pop-stat-icon"><i class="bi bi-x-circle-fill"></i></div><div class="pop-stat-info"><h3>{{ edu_data.get('Illiterate', 0) }}</h3><p>Illiterate</p></div></div></div>
+        <div class="col-md-3"><div class="pop-stat-card pop-stat-amber"><div class="pop-stat-icon"><i class="bi bi-mortarboard-fill"></i></div><div class="pop-stat-info"><h3>{{ edu_data.get('Graduate', 0) + edu_data.get('Postgraduate', 0) }}</h3><p>Graduates+</p></div></div></div>
+    </div>
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="chart-container" style="height: 380px;">
+                <h6><i class="bi bi-bar-chart-fill"></i> Education Level Distribution</h6>
+                <canvas id="eduBarChart"></canvas>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="chart-container" style="height: 380px;">
+                <h6><i class="bi bi-pie-chart-fill"></i> Education Breakdown</h6>
+                <canvas id="eduPieChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="row g-3 mt-4">
+        {% for level, count in edu_data.items() %}
+        <div class="col-lg-2 col-md-4 col-6">
+            <div class="card-modern p-3 text-center">
+                <h4 class="fw-bold mb-1" style="color: var(--primary);">{{ count }}</h4>
+                <p class="mb-1 fw-semibold">{{ level }}</p>
+                <div class="progress mt-1" style="height:5px;"><div class="progress-bar bg-success" style="width:{{ ((count/total)*100)|round(1) if total > 0 else 0 }}%"></div></div>
+                <small class="text-muted">{{ ((count/total)*100)|round(1) if total > 0 else 0 }}%</small>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const eduData = {{ edu_data|tojson }};
+    const colors = ['#ef4444','#f59e0b','#3b82f6','#10b981','#8b5cf6'];
+    new Chart(document.getElementById('eduBarChart'), {
+        type: 'bar', data: { labels: Object.keys(eduData), datasets: [{ label: 'Count', data: Object.values(eduData), backgroundColor: colors, borderRadius: 6 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false } }, y: { grid: { color: 'rgba(0,0,0,0.04)' } } } }
+    });
+    new Chart(document.getElementById('eduPieChart'), {
+        type: 'doughnut', data: { labels: Object.keys(eduData), datasets: [{ data: Object.values(eduData), backgroundColor: colors, borderWidth: 0, hoverOffset: 10 }] },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '60%', plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, padding: 15 } } } }
+    });
+});
+</script>
+{% endblock %}

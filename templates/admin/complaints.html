@@ -1,0 +1,185 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Complaints - Admin{% endblock %}
+
+{% block content %}
+<div class="dashboard-header" style="margin-top: 60px;">
+    <div class="container">
+        <h2><i class="bi bi-chat-left-text me-2"></i>Complaint Management</h2>
+        <p>View and manage all citizen complaints</p>
+    </div>
+</div>
+
+<div class="container dashboard-section">
+    <!-- Filter Bar -->
+    <div class="filter-bar">
+        <span class="filter-label"><i class="bi bi-funnel me-1"></i>Filter:</span>
+        <a href="{{ url_for('admin_complaints', status='all', category=category_filter) }}"
+            class="filter-btn {% if status_filter == 'all' %}active{% endif %}">All</a>
+        <a href="{{ url_for('admin_complaints', status='pending', category=category_filter) }}"
+            class="filter-btn {% if status_filter == 'pending' %}active{% endif %}">Pending</a>
+        <a href="{{ url_for('admin_complaints', status='in_progress', category=category_filter) }}"
+            class="filter-btn {% if status_filter == 'in_progress' %}active{% endif %}">In Progress</a>
+        <a href="{{ url_for('admin_complaints', status='resolved', category=category_filter) }}"
+            class="filter-btn {% if status_filter == 'resolved' %}active{% endif %}">Resolved</a>
+        <a href="{{ url_for('admin_complaints', status='rejected', category=category_filter) }}"
+            class="filter-btn {% if status_filter == 'rejected' %}active{% endif %}">Rejected</a>
+
+        <div class="ms-auto">
+            <form class="d-flex" method="GET" action="{{ url_for('admin_complaints') }}">
+                <input type="hidden" name="status" value="{{ status_filter }}">
+                <input type="text" class="form-control form-control-sm" name="search" placeholder="Search complaints..."
+                    value="{{ search }}"
+                    style="border-radius: var(--radius-md); border: 1.5px solid var(--border-color); font-size: 0.85rem;">
+            </form>
+        </div>
+    </div>
+
+    <!-- Complaints Table -->
+    <div class="table-container">
+        <table class="table table-modern" id="complaintsTable">
+            <thead>
+                <tr>
+                    <th>#ID</th>
+                    <th>Citizen</th>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for complaint in complaints.items %}
+                <tr>
+                    <td><strong>{{ complaint.id }}</strong></td>
+                    <td>{{ complaint.author.name }}</td>
+                    <td>{{ complaint.title[:35] }}{% if complaint.title|length > 35 %}...{% endif %}</td>
+                    <td><span class="text-capitalize">{{ complaint.category }}</span></td>
+                    <td><span class="badge-priority badge-{{ complaint.priority }}">{{ complaint.priority }}</span></td>
+                    <td><span class="badge-status badge-{{ complaint.status }}">{{ complaint.status | replace('_', ' ')
+                            }}</span></td>
+                    <td>{{ complaint.created_at.strftime('%d %b %Y') }}</td>
+                    <td>
+                        <button class="btn btn-sm btn-primary-custom btn-sm-custom" data-bs-toggle="modal"
+                            data-bs-target="#complaintModal{{ complaint.id }}">
+                            <i class="bi bi-pencil-square"></i>
+                        </button>
+                    </td>
+                </tr>
+
+                <!-- Update Modal -->
+                <div class="modal fade" id="complaintModal{{ complaint.id }}" tabindex="-1">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">
+                                    <i class="bi bi-pencil-square me-2 text-primary"></i>
+                                    Update Complaint #{{ complaint.id }}
+                                </h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <form method="POST" action="{{ url_for('update_complaint', complaint_id=complaint.id) }}">
+                                <div class="modal-body">
+                                    <div class="mb-3">
+                                        <label class="form-label-custom">Title</label>
+                                        <p class="fw-bold">{{ complaint.title }}</p>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label-custom">Description</label>
+                                        <p style="font-size: 0.9rem; color: var(--text-secondary);">{{
+                                            complaint.description }}</p>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label-custom">Submitted By</label>
+                                        <p>{{ complaint.author.name }} ({{ complaint.author.email }})</p>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label-custom" for="status{{ complaint.id }}">Update
+                                            Status</label>
+                                        <select class="form-select" id="status{{ complaint.id }}" name="status"
+                                            style="border: 1.5px solid var(--border-color); border-radius: var(--radius-md);">
+                                            <option value="pending" {% if complaint.status=='pending' %}selected{% endif
+                                                %}>Pending</option>
+                                            <option value="in_progress" {% if complaint.status=='in_progress'
+                                                %}selected{% endif %}>In Progress</option>
+                                            <option value="resolved" {% if complaint.status=='resolved' %}selected{%
+                                                endif %}>Resolved</option>
+                                            <option value="rejected" {% if complaint.status=='rejected' %}selected{%
+                                                endif %}>Rejected</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label-custom" for="remarks{{ complaint.id }}">Admin
+                                            Remarks</label>
+                                        <textarea class="form-control" id="remarks{{ complaint.id }}" name="remarks"
+                                            rows="3"
+                                            style="border: 1.5px solid var(--border-color); border-radius: var(--radius-md);"
+                                            placeholder="Add your remarks...">{{ complaint.admin_remarks or '' }}</textarea>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary"
+                                        data-bs-dismiss="modal">Cancel</button>
+                                    <button type="submit" class="btn btn-primary-custom">
+                                        <i class="bi bi-check-lg me-1"></i>Update
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+
+                {% if not complaints.items %}
+                <tr>
+                    <td colspan="8">
+                        <div class="empty-state">
+                            <i class="bi bi-inbox"></i>
+                            <h5>No Complaints Found</h5>
+                            <p>No complaints match your current filter criteria.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if complaints.pages > 1 %}
+    <nav>
+        <ul class="pagination pagination-modern">
+            {% if complaints.has_prev %}
+            <li class="page-item">
+                <a class="page-link"
+                    href="{{ url_for('admin_complaints', page=complaints.prev_num, status=status_filter, category=category_filter, search=search) }}">
+                    <i class="bi bi-chevron-left"></i>
+                </a>
+            </li>
+            {% endif %}
+            {% for page_num in complaints.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+            {% if page_num %}
+            <li class="page-item {% if page_num == complaints.page %}active{% endif %}">
+                <a class="page-link"
+                    href="{{ url_for('admin_complaints', page=page_num, status=status_filter, category=category_filter, search=search) }}">{{
+                    page_num }}</a>
+            </li>
+            {% else %}
+            <li class="page-item disabled"><span class="page-link">...</span></li>
+            {% endif %}
+            {% endfor %}
+            {% if complaints.has_next %}
+            <li class="page-item">
+                <a class="page-link"
+                    href="{{ url_for('admin_complaints', page=complaints.next_num, status=status_filter, category=category_filter, search=search) }}">
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+{% endblock %}

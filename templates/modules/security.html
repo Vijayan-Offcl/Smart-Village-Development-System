@@ -1,0 +1,294 @@
+{% extends 'base.html' %}
+{% block title %}Village Safety System - Smart Village{% endblock %}
+{% block content %}
+<style>
+.sec-hero { background: linear-gradient(135deg, #e11d48 0%, #9f1239 100%); color: white; padding: 2.5rem 0; margin-top: 60px; }
+.sec-hero h2 { font-weight: 800; }
+.fac-card { background: white; border-radius: var(--radius-lg); box-shadow: var(--shadow-md); border: 1px solid rgba(0,0,0,0.06); height: 100%; transition: transform 0.25s, box-shadow 0.25s; overflow: hidden; }
+.fac-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+.fac-card-header { padding: 1.2rem 1.5rem; display: flex; align-items: center; gap: 1rem; }
+.fac-card-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; color: white; flex-shrink: 0; }
+.fac-card-body { padding: 0 1.5rem 1.5rem; }
+.emergency-btn { display: flex; align-items: center; justify-content: center; gap: 0.75rem; padding: 1.2rem; border-radius: 12px; font-size: 1.1rem; font-weight: 800; text-decoration: none; color: white; background: linear-gradient(135deg, #ef4444, #b91c1c); border: none; width: 100%; animation: pulse 2s infinite; cursor: pointer; }
+@keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.4); } 50% { box-shadow: 0 0 0 12px rgba(239,68,68,0); } }
+.quick-nav { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 2rem; }
+.quick-nav a { padding: 0.5rem 1rem; border-radius: 30px; background: rgba(225,29,72,0.1); border: 1.5px solid rgba(225,29,72,0.3); color: #9f1239; font-weight: 600; font-size: 0.85rem; text-decoration: none; transition: all 0.2s; }
+.quick-nav a:hover { background: #e11d48; color: white; border-color: #e11d48; }
+.contact-card { display: flex; align-items: center; gap: 1rem; padding: 1rem; border-radius: 12px; background: white; box-shadow: var(--shadow-sm); border: 1px solid rgba(0,0,0,0.06); text-decoration: none; color: var(--text-dark); transition: all 0.2s; margin-bottom: 0.75rem; }
+.contact-card:hover { transform: translateX(4px); box-shadow: var(--shadow-md); color: var(--text-dark); }
+.contact-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; color: white; flex-shrink: 0; }
+</style>
+
+<div class="sec-hero">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <h2><i class="bi bi-shield-lock-fill me-2"></i>🔒 Village Safety System</h2>
+                <p class="mb-0" style="opacity:0.88;">Emergency alerts • CCTV • Suspicious activity • Women safety • Lost &amp; Found</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{{ url_for('modules.modules_hub') }}" class="btn btn-light btn-sm"><i class="bi bi-grid me-1"></i>All Modules</a>
+                {% if current_user.is_authenticated %}
+                <a href="{{ url_for('modules.report_emergency') }}" class="btn btn-sm" style="background:white;color:#9f1239;font-weight:600;"><i class="bi bi-exclamation-octagon me-1"></i>Emergency</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container dashboard-section">
+    <!-- Stats Bar -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3 col-6">
+            <div class="stat-card"><div class="stat-icon blue"><i class="bi bi-camera-video-fill"></i></div>
+            <div class="stat-info"><h4 data-counter="{{ stats.total_cameras }}">0</h4><p>CCTV Cameras</p></div></div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="stat-card"><div class="stat-icon green"><i class="bi bi-wifi"></i></div>
+            <div class="stat-info"><h4 data-counter="{{ stats.online_cameras }}">0</h4><p>Online</p></div></div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="stat-card"><div class="stat-icon red"><i class="bi bi-exclamation-triangle-fill"></i></div>
+            <div class="stat-info"><h4 data-counter="{{ stats.active_alerts }}">0</h4><p>Active Alerts</p></div></div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="stat-card"><div class="stat-icon green"><i class="bi bi-check-circle-fill"></i></div>
+            <div class="stat-info"><h4 data-counter="{{ stats.resolved_alerts }}">0</h4><p>Resolved</p></div></div>
+        </div>
+    </div>
+
+    <!-- Quick Navigation -->
+    <div class="quick-nav">
+        <a href="#emergency"><i class="bi bi-exclamation-octagon me-1"></i>Emergency Alert</a>
+        <a href="#contacts"><i class="bi bi-telephone me-1"></i>Police Contact</a>
+        <a href="#suspicious"><i class="bi bi-eye-slash me-1"></i>Report Activity</a>
+        <a href="#cctv"><i class="bi bi-camera-video me-1"></i>CCTV Network</a>
+        <a href="#women-safety"><i class="bi bi-person-heart me-1"></i>Women Safety</a>
+        <a href="#lost-found"><i class="bi bi-search me-1"></i>Lost &amp; Found</a>
+    </div>
+
+    <div class="row g-4">
+
+        <!-- 1. Emergency Alert Button -->
+        <div class="col-lg-6" id="emergency">
+            <div class="fac-card" style="border:2px solid #fecaca;">
+                <div class="fac-card-header" style="background:linear-gradient(135deg,#fee2e2,#fef2f2);">
+                    <div class="fac-card-icon" style="background:linear-gradient(135deg,#ef4444,#b91c1c);"><i class="bi bi-exclamation-octagon-fill"></i></div>
+                    <div>
+                        <div class="badge mb-1" style="background:#fee2e2;color:#991b1b;font-size:0.75rem;">Priority Alert</div>
+                        <h6 class="mb-0 fw-bold">🚨 Emergency Alert Button</h6>
+                    </div>
+                </div>
+                <div class="fac-card-body pt-3">
+                    <p style="font-size:0.85rem;color:var(--text-muted);" class="mb-3">Send an urgent priority emergency alert directly to admin, police, and village volunteers.</p>
+                    {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('modules.report_emergency') }}" class="emergency-btn mb-3">
+                        <i class="bi bi-exclamation-triangle-fill"></i> SEND EMERGENCY ALERT
+                    </a>
+                    {% else %}
+                    <a href="{{ url_for('login') }}" class="emergency-btn mb-3">
+                        <i class="bi bi-box-arrow-in-right"></i> LOGIN TO SEND ALERT
+                    </a>
+                    {% endif %}
+                    <div class="row g-2">
+                        <div class="col-4 text-center"><a href="tel:100" class="card-modern d-block p-2 text-decoration-none text-dark"><div class="fw-bold text-danger">100</div><small class="text-muted">Police</small></a></div>
+                        <div class="col-4 text-center"><a href="tel:108" class="card-modern d-block p-2 text-decoration-none text-dark"><div class="fw-bold text-danger">108</div><small class="text-muted">Ambulance</small></a></div>
+                        <div class="col-4 text-center"><a href="tel:101" class="card-modern d-block p-2 text-decoration-none text-dark"><div class="fw-bold text-danger">101</div><small class="text-muted">Fire</small></a></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Police Station Contact -->
+        <div class="col-lg-6" id="contacts">
+            <div class="fac-card">
+                <div class="fac-card-header" style="background:linear-gradient(135deg,#dbeafe,#eff6ff);">
+                    <div class="fac-card-icon" style="background:linear-gradient(135deg,#3b82f6,#1d4ed8);"><i class="bi bi-telephone-fill"></i></div>
+                    <div>
+                        <div class="badge mb-1" style="background:#dbeafe;color:#1e40af;font-size:0.75rem;">Quick Contacts</div>
+                        <h6 class="mb-0 fw-bold">Police Station Contacts</h6>
+                    </div>
+                </div>
+                <div class="fac-card-body pt-3">
+                    <a href="tel:100" class="contact-card">
+                        <div class="contact-icon" style="background:linear-gradient(135deg,#ef4444,#b91c1c);"><i class="bi bi-shield-fill"></i></div>
+                        <div><div class="fw-bold">Police Control Room</div><div style="color:#ef4444;font-size:1.1rem;font-weight:800;">Dial 100</div><small class="text-muted">24/7 Emergency</small></div>
+                    </a>
+                    <a href="tel:+919XXXXXXXXX" class="contact-card">
+                        <div class="contact-icon" style="background:linear-gradient(135deg,#3b82f6,#1d4ed8);"><i class="bi bi-person-badge-fill"></i></div>
+                        <div><div class="fw-bold">Village Police Station</div><div class="text-primary fw-bold">94XXX-XXXXX</div><small class="text-muted">Ward 1 – Main Street</small></div>
+                    </a>
+                    <a href="tel:+919XXXXXXXXX" class="contact-card">
+                        <div class="contact-icon" style="background:linear-gradient(135deg,#8b5cf6,#6d28d9);"><i class="bi bi-headset"></i></div>
+                        <div><div class="fw-bold">Village Watch Committee</div><div class="text-purple fw-bold" style="color:#7c3aed;">87XXX-XXXXX</div><small class="text-muted">Community Safety Team</small></div>
+                    </a>
+                    <a href="tel:1091" class="contact-card">
+                        <div class="contact-icon" style="background:linear-gradient(135deg,#ec4899,#be185d);"><i class="bi bi-person-heart"></i></div>
+                        <div><div class="fw-bold">Women Helpline</div><div class="text-danger fw-bold">Dial 1091</div><small class="text-muted">National Women Safety Helpline</small></div>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Suspicious Activity Reporting -->
+        <div class="col-lg-4 col-md-6" id="suspicious">
+            <div class="fac-card">
+                <div class="fac-card-header" style="background:linear-gradient(135deg,#fef3c7,#fffbeb);">
+                    <div class="fac-card-icon" style="background:linear-gradient(135deg,#f59e0b,#d97706);"><i class="bi bi-eye-slash-fill"></i></div>
+                    <div>
+                        <div class="badge mb-1" style="background:#fef3c7;color:#92400e;font-size:0.75rem;">Confidential</div>
+                        <h6 class="mb-0 fw-bold">Suspicious Activity Reporting</h6>
+                    </div>
+                </div>
+                <div class="fac-card-body">
+                    <p style="font-size:0.85rem;color:var(--text-muted);" class="mb-3">Report crimes, suspicious persons, or unknown vehicles confidentially.</p>
+                    {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('modules.report_emergency') }}" class="btn w-100 mb-2 fw-bold" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:white;border-radius:8px;">
+                        <i class="bi bi-exclamation-circle me-1"></i>Report Activity
+                    </a>
+                    {% else %}
+                    <a href="{{ url_for('login') }}" class="btn w-100 mb-2 fw-bold" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:white;border-radius:8px;">
+                        <i class="bi bi-box-arrow-in-right me-1"></i>Login to Report
+                    </a>
+                    {% endif %}
+                    <small class="text-muted d-block"><i class="bi bi-shield-lock me-1"></i>Your identity is kept <strong>100% confidential</strong></small>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. Women Safety Feature -->
+        <div class="col-lg-4 col-md-6" id="women-safety">
+            <div class="fac-card" style="border:1.5px solid #fbcfe8;">
+                <div class="fac-card-header" style="background:linear-gradient(135deg,#fce7f3,#fdf2f8);">
+                    <div class="fac-card-icon" style="background:linear-gradient(135deg,#ec4899,#be185d);"><i class="bi bi-person-heart"></i></div>
+                    <div>
+                        <div class="badge mb-1" style="background:#fce7f3;color:#9d174d;font-size:0.75rem;">Special Feature</div>
+                        <h6 class="mb-0 fw-bold">Women Safety Feature</h6>
+                    </div>
+                </div>
+                <div class="fac-card-body">
+                    <p style="font-size:0.85rem;color:var(--text-muted);" class="mb-3">Specialized emergency rescue system designed for quick women's safety response.</p>
+                    {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('modules.report_emergency') }}" class="btn w-100 mb-2 fw-bold" style="background:linear-gradient(135deg,#ec4899,#be185d);color:white;border-radius:8px;">
+                        <i class="bi bi-person-heart me-1"></i>Request Emergency Help
+                    </a>
+                    {% else %}
+                    <a href="{{ url_for('login') }}" class="btn w-100 mb-2 fw-bold" style="background:linear-gradient(135deg,#ec4899,#be185d);color:white;border-radius:8px;">
+                        <i class="bi bi-box-arrow-in-right me-1"></i>Login for Help
+                    </a>
+                    {% endif %}
+                    <a href="tel:1091" class="btn btn-sm btn-outline-secondary w-100" style="border-radius:8px;font-weight:600;"><i class="bi bi-telephone me-1"></i>Women Helpline: 1091</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 6. Lost & Found -->
+        <div class="col-lg-4 col-md-6" id="lost-found">
+            <div class="fac-card">
+                <div class="fac-card-header" style="background:linear-gradient(135deg,#ede9fe,#f5f3ff);">
+                    <div class="fac-card-icon" style="background:linear-gradient(135deg,#8b5cf6,#6d28d9);"><i class="bi bi-search"></i></div>
+                    <div>
+                        <div class="badge mb-1" style="background:#ede9fe;color:#5b21b6;font-size:0.75rem;">Community Help</div>
+                        <h6 class="mb-0 fw-bold">Lost &amp; Found Section</h6>
+                    </div>
+                </div>
+                <div class="fac-card-body">
+                    <p style="font-size:0.85rem;color:var(--text-muted);" class="mb-3">Report lost or found items to help reunite them with their owners.</p>
+                    <div class="card-modern p-2 mb-2" style="background:#f5f3ff;">
+                        <p style="font-size:0.82rem;margin:0;font-weight:600;"><i class="bi bi-search me-1 text-purple" style="color:#7c3aed;"></i>Found: Black Mobile Phone</p>
+                        <small class="text-muted">Reported at Bus Stand – March 15</small>
+                    </div>
+                    <div class="card-modern p-2 mb-2">
+                        <p style="font-size:0.82rem;margin:0;font-weight:600;"><i class="bi bi-question-circle me-1 text-warning"></i>Lost: Brown Wallet</p>
+                        <small class="text-muted">Near Market Area – March 14</small>
+                    </div>
+                    {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('new_complaint') }}" class="btn btn-sm btn-primary-custom w-100 mt-1">
+                        <i class="bi bi-plus-circle me-1"></i>Report Lost / Found Item
+                    </a>
+                    {% else %}
+                    <a href="{{ url_for('login') }}" class="btn btn-sm btn-primary-custom w-100 mt-1">
+                        <i class="bi bi-box-arrow-in-right me-1"></i>Login to Post
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- CCTV Camera Network - Full Width -->
+        <div class="col-12" id="cctv">
+            <div class="fac-card">
+                <div class="fac-card-header" style="background:linear-gradient(135deg,#1e293b,#334155);">
+                    <div class="fac-card-icon" style="background:linear-gradient(135deg,#64748b,#475569);"><i class="bi bi-camera-video-fill"></i></div>
+                    <div>
+                        <div class="badge mb-1" style="background:rgba(255,255,255,0.15);color:white;font-size:0.75rem;">Live Monitoring</div>
+                        <h6 class="mb-0 fw-bold text-white">CCTV Camera Network Status</h6>
+                    </div>
+                </div>
+                <div class="fac-card-body pt-3">
+                    {% if cameras %}
+                    <div class="row g-3">
+                        {% for cam in cameras %}
+                        <div class="col-lg-2 col-md-3 col-4">
+                            <div class="card-modern p-2 text-center" style="background:#1a2535;">
+                                <div style="height:70px;background:#0d1626;border-radius:8px;display:flex;align-items:center;justify-content:center;margin-bottom:0.5rem;position:relative;">
+                                    <i class="bi bi-camera-video-fill" style="font-size:1.5rem;color:rgba(255,255,255,0.25);"></i>
+                                    <div style="position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:{% if cam.status == 'online' %}#10b981{% elif cam.status == 'offline' %}#ef4444{% else %}#f59e0b{% endif %};box-shadow:0 0 6px {% if cam.status == 'online' %}#10b981{% else %}#ef4444{% endif %};"></div>
+                                    {% if cam.status == 'online' %}<div style="position:absolute;bottom:5px;left:6px;font-size:0.6rem;color:rgba(255,255,255,0.5);">● LIVE</div>{% endif %}
+                                </div>
+                                <div class="fw-bold text-white" style="font-size:0.75rem;">{{ cam.camera_id }}</div>
+                                <small style="color:rgba(255,255,255,0.5);font-size:0.7rem;">{{ cam.location }}</small>
+                                <div class="mt-1"><span class="badge {% if cam.status == 'online' %}bg-success{% elif cam.status == 'offline' %}bg-danger{% else %}bg-warning text-dark{% endif %}" style="font-size:0.65rem;">{{ cam.status.title() }}</span></div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="row g-3">
+                        {% set cam_locations = [('CAM-001','Main Gate','online'),('CAM-002','Market Area','online'),('CAM-003','School Gate','online'),('CAM-004','Bus Stand','maintenance'),('CAM-005','Panchayat','online'),('CAM-006','Road Junction','offline')] %}
+                        {% for cam_id, loc, status in cam_locations %}
+                        <div class="col-lg-2 col-md-3 col-4">
+                            <div class="card-modern p-2 text-center" style="background:#1a2535;">
+                                <div style="height:70px;background:#0d1626;border-radius:8px;display:flex;align-items:center;justify-content:center;margin-bottom:0.5rem;position:relative;">
+                                    <i class="bi bi-camera-video-fill" style="font-size:1.5rem;color:rgba(255,255,255,0.25);"></i>
+                                    <div style="position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:{% if status == 'online' %}#10b981{% elif status == 'offline' %}#ef4444{% else %}#f59e0b{% endif %};"></div>
+                                    {% if status == 'online' %}<div style="position:absolute;bottom:5px;left:6px;font-size:0.6rem;color:rgba(255,255,255,0.5);">● LIVE</div>{% endif %}
+                                </div>
+                                <div class="fw-bold text-white" style="font-size:0.75rem;">{{ cam_id }}</div>
+                                <small style="color:rgba(255,255,255,0.5);font-size:0.7rem;">{{ loc }}</small>
+                                <div class="mt-1"><span class="badge {% if status == 'online' %}bg-success{% elif status == 'offline' %}bg-danger{% else %}bg-warning text-dark{% endif %}" style="font-size:0.65rem;">{{ status.title() }}</span></div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Emergency Alerts List -->
+        {% if alerts %}
+        <div class="col-12">
+            <h5 class="fw-bold mb-3"><i class="bi bi-bell-fill text-danger me-2"></i>Recent Emergency Alerts</h5>
+            {% for a in alerts %}
+            <div class="card-modern mb-2 p-3" style="border-left:4px solid {% if a.severity == 'critical' %}#ef4444{% elif a.severity == 'high' %}#f59e0b{% else %}#3b82f6{% endif %};">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="badge {% if a.severity == 'critical' %}bg-danger{% elif a.severity == 'high' %}bg-warning text-dark{% elif a.severity == 'medium' %}bg-info{% else %}bg-secondary{% endif %} me-2">{{ a.severity.upper() }}</span>
+                        <span class="badge bg-primary bg-opacity-10 text-primary me-2">{{ a.alert_type.replace('_', ' ').title() }}</span>
+                        <strong>{{ a.title }}</strong>
+                        {% if a.location %}<small class="text-muted ms-2"><i class="bi bi-geo-alt me-1"></i>{{ a.location }}</small>{% endif %}
+                    </div>
+                    <div class="text-end">
+                        <span class="badge {% if a.status == 'active' %}bg-danger{% elif a.status == 'responding' %}bg-warning text-dark{% else %}bg-success{% endif %}">{{ a.status.title() }}</span>
+                        <br><small class="text-muted">{{ a.created_at.strftime('%d %b %H:%M') }}</small>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}Age Group Analysis - Smart Village{% endblock %}
+{% block content %}
+<section class="dashboard-header" style="margin-top: 60px;">
+    <div class="container"><h2><i class="bi bi-bar-chart-line-fill me-2"></i>Age Group Analysis</h2><p>Detailed demographic age breakdown of {{ total }} citizens</p></div>
+</section>
+<div class="container" style="padding-bottom: 3rem;">
+    <div class="row g-4 mb-4">
+        {% for key, g in groups.items() %}
+        <div class="col-lg-3 col-md-6">
+            <div class="pop-age-detail-card" style="--age-color: {{ g.color }};">
+                <div class="pop-age-detail-header">
+                    <i class="bi bi-{{ g.icon }}"></i>
+                    <span class="pop-age-detail-pct">{{ g.percentage }}%</span>
+                </div>
+                <h3>{{ g.count }}</h3>
+                <p class="fw-semibold mb-2">{{ g.label }}</p>
+                <div class="d-flex gap-3">
+                    <small><i class="bi bi-gender-male text-primary me-1"></i>{{ g.male }}</small>
+                    <small><i class="bi bi-gender-female text-danger me-1"></i>{{ g.female }}</small>
+                </div>
+                <div class="progress mt-2" style="height: 6px;">
+                    <div class="progress-bar" style="width: {{ g.percentage }}%; background: {{ g.color }};"></div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="chart-container" style="height: 350px;">
+                <h6><i class="bi bi-pie-chart-fill"></i> Age Distribution</h6>
+                <canvas id="ageDistChart"></canvas>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="chart-container" style="height: 350px;">
+                <h6><i class="bi bi-bar-chart-fill"></i> Male vs Female by Age Group</h6>
+                <canvas id="genderAgeChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const groups = {{ groups|tojson }};
+    const labels = Object.values(groups).map(g => g.label);
+    const counts = Object.values(groups).map(g => g.count);
+    const colors = Object.values(groups).map(g => g.color);
+    const males = Object.values(groups).map(g => g.male);
+    const females = Object.values(groups).map(g => g.female);
+
+    new Chart(document.getElementById('ageDistChart'), {
+        type: 'doughnut',
+        data: { labels: labels, datasets: [{ data: counts, backgroundColor: colors, borderWidth: 0, hoverOffset: 12 }] },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '60%', plugins: { legend: { position: 'bottom', labels: { font: { family: "'Inter'", size: 12 }, padding: 15, usePointStyle: true } } } }
+    });
+
+    new Chart(document.getElementById('genderAgeChart'), {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [
+                { label: 'Male', data: males, backgroundColor: 'rgba(59,130,246,0.7)', borderRadius: 5 },
+                { label: 'Female', data: females, backgroundColor: 'rgba(236,72,153,0.7)', borderRadius: 5 }
+            ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top', labels: { usePointStyle: true } } }, scales: { x: { grid: { display: false } }, y: { grid: { color: 'rgba(0,0,0,0.04)' } } } }
+    });
+});
+</script>
+{% endblock %}

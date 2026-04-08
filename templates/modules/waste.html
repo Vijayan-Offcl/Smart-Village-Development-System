@@ -1,0 +1,275 @@
+{% extends 'base.html' %}
+{% block title %}Village Cleanliness System - Smart Village{% endblock %}
+{% block content %}
+<style>
+.waste-hero { background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%); color: white; padding: 2.5rem 0; margin-top: 60px; }
+.waste-hero h2 { font-weight: 800; }
+.fac-card { background: white; border-radius: var(--radius-lg); box-shadow: var(--shadow-md); border: 1px solid rgba(0,0,0,0.06); height: 100%; transition: transform 0.25s, box-shadow 0.25s; overflow: hidden; }
+.fac-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+.fac-card-header { padding: 1.2rem 1.5rem; display: flex; align-items: center; gap: 1rem; }
+.fac-card-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; color: white; flex-shrink: 0; }
+.fac-card-body { padding: 0 1.5rem 1.5rem; }
+.quick-nav { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 2rem; }
+.quick-nav a { padding: 0.5rem 1rem; border-radius: 30px; background: rgba(34,197,94,0.1); border: 1.5px solid rgba(34,197,94,0.3); color: #14532d; font-weight: 600; font-size: 0.85rem; text-decoration: none; transition: all 0.2s; }
+.quick-nav a:hover { background: #22c55e; color: white; border-color: #22c55e; }
+.dustbin-gauge { width: 100%; }
+</style>
+
+<div class="waste-hero">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <h2><i class="bi bi-recycle me-2"></i>♻️ Village Cleanliness System</h2>
+                <p class="mb-0" style="opacity:0.88;">Waste schedule • Segregation • Smart bins • Campaigns • Recycling</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{{ url_for('modules.modules_hub') }}" class="btn btn-light btn-sm"><i class="bi bi-grid me-1"></i>All Modules</a>
+                {% if current_user.is_authenticated %}
+                <a href="{{ url_for('modules.report_waste') }}" class="btn btn-sm" style="background:white;color:#16a34a;font-weight:600;"><i class="bi bi-exclamation-triangle me-1"></i>Report Issue</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container dashboard-section">
+    <!-- Stats Bar -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3 col-6">
+            <div class="stat-card"><div class="stat-icon green"><i class="bi bi-calendar-check-fill"></i></div>
+            <div class="stat-info"><h4 data-counter="{{ stats.total_schedules }}">0</h4><p>Active Schedules</p></div></div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="stat-card"><div class="stat-icon amber"><i class="bi bi-exclamation-circle-fill"></i></div>
+            <div class="stat-info"><h4 data-counter="{{ stats.total_complaints }}">0</h4><p>Total Complaints</p></div></div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="stat-card"><div class="stat-icon blue"><i class="bi bi-hourglass-split"></i></div>
+            <div class="stat-info"><h4 data-counter="{{ stats.pending }}">0</h4><p>Pending</p></div></div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="stat-card"><div class="stat-icon green"><i class="bi bi-check-circle-fill"></i></div>
+            <div class="stat-info"><h4 data-counter="{{ stats.resolved }}">0</h4><p>Resolved</p></div></div>
+        </div>
+    </div>
+
+    <!-- Quick Navigation -->
+    <div class="quick-nav">
+        <a href="#schedule"><i class="bi bi-calendar me-1"></i>Collection Schedule</a>
+        <a href="#complaint"><i class="bi bi-trash me-1"></i>Garbage Complaint</a>
+        <a href="#guide"><i class="bi bi-journal me-1"></i>Segregation Guide</a>
+        <a href="#recycling"><i class="bi bi-geo-alt me-1"></i>Recycling Centers</a>
+        <a href="#campaigns"><i class="bi bi-people me-1"></i>Campaigns</a>
+        <a href="#smart-bins"><i class="bi bi-wifi me-1"></i>Smart Bins</a>
+    </div>
+
+    <div class="row g-4">
+
+        <!-- 1. Waste Collection Schedule -->
+        <div class="col-lg-12" id="schedule">
+            <div class="fac-card">
+                <div class="fac-card-header" style="background:linear-gradient(135deg,#dcfce7,#f0fdf4);">
+                    <div class="fac-card-icon" style="background:linear-gradient(135deg,#22c55e,#16a34a);"><i class="bi bi-calendar-week-fill"></i></div>
+                    <div>
+                        <div class="badge mb-1" style="background:#dcfce7;color:#166534;font-size:0.75rem;">Weekly Schedule</div>
+                        <h6 class="mb-0 fw-bold">Waste Collection Schedule</h6>
+                    </div>
+                </div>
+                <div class="fac-card-body">
+                    <p style="font-size:0.85rem;color:var(--text-muted);" class="mb-3">Garbage pickup timings for each ward. Be ready 30 minutes before!</p>
+                    {% if schedules %}
+                    <div class="table-container">
+                        <table class="table table-modern">
+                            <thead><tr><th>Ward</th><th>Area</th><th>Day</th><th>Time</th><th>Waste Type</th><th>Collector</th><th>Vehicle</th></tr></thead>
+                            <tbody>
+                            {% for s in schedules %}
+                            <tr>
+                                <td><strong>{{ s.ward }}</strong></td>
+                                <td>{{ s.area or '—' }}</td>
+                                <td><span class="badge bg-primary bg-opacity-10 text-primary">{{ s.collection_day }}</span></td>
+                                <td><i class="bi bi-clock me-1 text-muted"></i>{{ s.collection_time or '08:00 AM' }}</td>
+                                <td><span class="badge {% if s.waste_type == 'wet' %}bg-success{% elif s.waste_type == 'dry' %}bg-info{% elif s.waste_type == 'hazardous' %}bg-danger{% else %}bg-secondary{% endif %}">{{ s.waste_type.title() }}</span></td>
+                                <td>{{ s.collector_name or '—' }}</td>
+                                <td><code style="font-size:0.8rem;">{{ s.vehicle_number or '—' }}</code></td>
+                            </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="row g-2">
+                        {% set days = [('Monday','Ward 1 - Main Market','08:00 AM','wet'),('Wednesday','Ward 2 - Housing Colony','09:00 AM','dry'),('Friday','Ward 3 - Agricultural Area','07:30 AM','mixed'),('Saturday','All Wards','08:00 AM','dry')] %}
+                        {% for day, area, time, wtype in days %}
+                        <div class="col-md-3 col-6">
+                            <div class="card-modern p-3 text-center" style="border-top:3px solid {{ '#10b981' if wtype == 'wet' else '#3b82f6' if wtype == 'dry' else '#8b5cf6' }};">
+                                <div class="fw-bold mb-1">{{ day }}</div>
+                                <small class="text-muted d-block mb-1">{{ area }}</small>
+                                <span class="badge bg-light text-dark">{{ time }}</span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Garbage Complaint -->
+        <div class="col-lg-4 col-md-6" id="complaint">
+            <div class="fac-card">
+                <div class="fac-card-header" style="background:linear-gradient(135deg,#fee2e2,#fef2f2);">
+                    <div class="fac-card-icon" style="background:linear-gradient(135deg,#ef4444,#dc2626);"><i class="bi bi-trash-fill"></i></div>
+                    <div>
+                        <div class="badge mb-1" style="background:#fee2e2;color:#991b1b;font-size:0.75rem;">Report</div>
+                        <h6 class="mb-0 fw-bold">Garbage Complaint System</h6>
+                    </div>
+                </div>
+                <div class="fac-card-body">
+                    <p style="font-size:0.85rem;color:var(--text-muted);" class="mb-3">Report uncollected garbage, overflowing dustbins, or dumping in public areas.</p>
+                    {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('modules.report_waste') }}" class="btn btn-danger w-100 mb-2" style="border-radius:8px;font-weight:600;">
+                        <i class="bi bi-send me-1"></i>Register Garbage Complaint
+                    </a>
+                    {% else %}
+                    <a href="{{ url_for('login') }}" class="btn btn-danger w-100 mb-2" style="border-radius:8px;font-weight:600;">
+                        <i class="bi bi-box-arrow-in-right me-1"></i>Login to Report Issue
+                    </a>
+                    {% endif %}
+                    <small class="text-muted"><i class="bi bi-clock me-1"></i>Avg. resolution time: <strong>24-48 hours</strong></small>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Waste Segregation Guide -->
+        <div class="col-lg-4 col-md-6" id="guide">
+            <div class="fac-card">
+                <div class="fac-card-header" style="background:linear-gradient(135deg,#dcfce7,#f0fdf4);">
+                    <div class="fac-card-icon" style="background:linear-gradient(135deg,#84cc16,#65a30d);"><i class="bi bi-journal-text"></i></div>
+                    <div>
+                        <div class="badge mb-1" style="background:#dcfce7;color:#166534;font-size:0.75rem;">How To Segregate</div>
+                        <h6 class="mb-0 fw-bold">Waste Segregation Guide</h6>
+                    </div>
+                </div>
+                <div class="fac-card-body">
+                    <div class="mb-2 p-2 rounded" style="background:#dcfce7;border-left:4px solid #22c55e;">
+                        <div style="font-size:1.5rem;">🟢</div>
+                        <strong style="font-size:0.85rem;">Green Bin – Wet / Organic</strong>
+                        <p style="font-size:0.78rem;color:#374151;margin:0;">Food scraps, vegetable peels, garden waste, cooked food</p>
+                    </div>
+                    <div class="mb-2 p-2 rounded" style="background:#dbeafe;border-left:4px solid #3b82f6;">
+                        <div style="font-size:1.5rem;">🔵</div>
+                        <strong style="font-size:0.85rem;">Blue Bin – Dry / Recyclable</strong>
+                        <p style="font-size:0.78rem;color:#374151;margin:0;">Paper, plastic, glass, metals, cardboard, clothes</p>
+                    </div>
+                    <div class="p-2 rounded" style="background:#fee2e2;border-left:4px solid #ef4444;">
+                        <div style="font-size:1.5rem;">🔴</div>
+                        <strong style="font-size:0.85rem;">Red Bin – Hazardous</strong>
+                        <p style="font-size:0.78rem;color:#374151;margin:0;">Batteries, chemicals, syringes, medical waste</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. Recycling Center Info -->
+        <div class="col-lg-4 col-md-6" id="recycling">
+            <div class="fac-card">
+                <div class="fac-card-header" style="background:linear-gradient(135deg,#cffafe,#ecfeff);">
+                    <div class="fac-card-icon" style="background:linear-gradient(135deg,#06b6d4,#0891b2);"><i class="bi bi-geo-alt-fill"></i></div>
+                    <div>
+                        <div class="badge mb-1" style="background:#cffafe;color:#164e63;font-size:0.75rem;">Nearby Centers</div>
+                        <h6 class="mb-0 fw-bold">Recycling Center Information</h6>
+                    </div>
+                </div>
+                <div class="fac-card-body">
+                    <p style="font-size:0.85rem;color:var(--text-muted);" class="mb-3">Locations for waste recycling in and around the village.</p>
+                    <div class="mb-2 card-modern p-2">
+                        <strong style="font-size:0.85rem;"><i class="bi bi-geo-alt me-1 text-primary"></i>Village Recycling Hub</strong>
+                        <p style="font-size:0.78rem;margin:0;color:#6b7280;">Main Market Area, Ward 1 | 9 AM – 5 PM (Mon–Sat)</p>
+                    </div>
+                    <div class="mb-2 card-modern p-2">
+                        <strong style="font-size:0.85rem;"><i class="bi bi-geo-alt me-1 text-info"></i>Block-Level Collection</strong>
+                        <p style="font-size:0.78rem;margin:0;color:#6b7280;">Municipality Office, 4 km from village</p>
+                    </div>
+                    <div class="card-modern p-2">
+                        <strong style="font-size:0.85rem;"><i class="bi bi-recycle me-1 text-success"></i>Compost Pit</strong>
+                        <p style="font-size:0.78rem;margin:0;color:#6b7280;">Near Agricultural Land, Ward 3</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. Cleanliness Campaigns -->
+        <div class="col-lg-6" id="campaigns">
+            <div class="fac-card">
+                <div class="fac-card-header" style="background:linear-gradient(135deg,#fef3c7,#fffbeb);">
+                    <div class="fac-card-icon" style="background:linear-gradient(135deg,#f59e0b,#d97706);"><i class="bi bi-people-fill"></i></div>
+                    <div>
+                        <div class="badge mb-1" style="background:#fef3c7;color:#92400e;font-size:0.75rem;">Upcoming Events</div>
+                        <h6 class="mb-0 fw-bold">Cleanliness Campaign Updates</h6>
+                    </div>
+                </div>
+                <div class="fac-card-body">
+                    <div class="card-modern p-3 mb-2" style="border-left:4px solid #22c55e;">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <strong style="font-size:0.9rem;">Village Swachh Drive</strong>
+                                <p style="font-size:0.82rem;margin:0;color:#6b7280;"><i class="bi bi-calendar me-1"></i>Sunday, March 22 at 8:00 AM</p>
+                                <p style="font-size:0.82rem;margin:0;color:#6b7280;"><i class="bi bi-geo-alt me-1"></i>Panchayat Bhawan Ground</p>
+                            </div>
+                            <span class="badge bg-success">Upcoming</span>
+                        </div>
+                    </div>
+                    <div class="card-modern p-3 mb-2" style="border-left:4px solid #3b82f6;">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <strong style="font-size:0.9rem;">Plantation Drive</strong>
+                                <p style="font-size:0.82rem;margin:0;color:#6b7280;"><i class="bi bi-calendar me-1"></i>March 29 | Entire Village</p>
+                            </div>
+                            <span class="badge bg-info">Planned</span>
+                        </div>
+                    </div>
+                    <div class="card-modern p-3" style="border-left:4px solid #8b5cf6;">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <strong style="font-size:0.9rem;">Awareness Rally</strong>
+                                <p style="font-size:0.82rem;margin:0;color:#6b7280;"><i class="bi bi-calendar me-1"></i>April 5 | Schools &amp; Colleges</p>
+                            </div>
+                            <span class="badge" style="background:#ede9fe;color:#5b21b6;">Planned</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 6. Smart Dustbin Status -->
+        <div class="col-lg-6" id="smart-bins">
+            <div class="fac-card">
+                <div class="fac-card-header" style="background:linear-gradient(135deg,#ede9fe,#f5f3ff);">
+                    <div class="fac-card-icon" style="background:linear-gradient(135deg,#8b5cf6,#6d28d9);"><i class="bi bi-wifi"></i></div>
+                    <div>
+                        <div class="badge mb-1" style="background:#ede9fe;color:#5b21b6;font-size:0.75rem;">IoT Monitoring</div>
+                        <h6 class="mb-0 fw-bold">Smart Dustbin Status</h6>
+                    </div>
+                </div>
+                <div class="fac-card-body">
+                    <p style="font-size:0.85rem;color:var(--text-muted);" class="mb-3">IoT-enabled smart dustbin fill levels. Alert sent auto when bins are full.</p>
+                    {% set bins = [('Market Area Bin','85','danger'),('School Zone Bin','45','warning'),('Bus Stop Bin','20','success'),('Panchayat Bin','60','warning')] %}
+                    {% for bin_name, level, color in bins %}
+                    <div class="mb-2">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span style="font-size:0.83rem;font-weight:600;"><i class="bi bi-trash2 me-1"></i>{{ bin_name }}</span>
+                            <span class="badge bg-{{ color }} {% if color == 'warning' %}text-dark{% endif %}" style="font-size:0.72rem;">{{ level }}% Full</span>
+                        </div>
+                        <div class="progress" style="height:8px;border-radius:10px;">
+                            <div class="progress-bar bg-{{ color }}" style="width:{{ level }}%"></div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    <small class="text-muted mt-2 d-block"><i class="bi bi-clock me-1"></i>Last updated: Today, 11:00 AM</small>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

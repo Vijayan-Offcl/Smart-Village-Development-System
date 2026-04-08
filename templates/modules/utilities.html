@@ -1,0 +1,607 @@
+{% extends 'base.html' %}
+{% block title %}Water & Electricity - Smart Village{% endblock %}
+
+{% block extra_css %}
+<style>
+.util-hero { position:relative; padding:80px 0 110px; background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 50%,#064e3b 100%); color:white; margin-top:56px; overflow:hidden; }
+.util-blob { position:absolute; border-radius:50%; filter:blur(90px); }
+.hero-strip { position:absolute; bottom:0; left:0; right:0; background:rgba(255,255,255,.07); backdrop-filter:blur(20px); border-top:1px solid rgba(255,255,255,.15); padding:16px 0; }
+.strip-item { text-align:center; border-right:1px solid rgba(255,255,255,.15); padding:0 20px; }
+.strip-item:last-child{ border-right:none; }
+.strip-item .sv { font-size:1.5rem; font-weight:800; line-height:1; }
+.strip-item .sl { font-size:.72rem; font-weight:600; opacity:.7; text-transform:uppercase; letter-spacing:.5px; margin-top:4px; }
+
+.sec-head { display:flex; align-items:center; gap:1rem; margin-bottom:1.5rem; }
+.sec-head h4 { font-weight:800; margin:0; white-space:nowrap; }
+.sec-head .ln { flex-grow:1; height:2px; border-radius:1px; }
+
+.feat-tile { background:var(--bs-body-bg); border:1px solid var(--bs-border-color-translucent); border-radius:18px; padding:20px 16px; display:flex; gap:14px; align-items:flex-start; transition:all .3s ease; text-decoration:none!important; color:var(--bs-body-color)!important; height:100%; cursor:pointer; }
+.feat-tile:hover { transform:translateY(-4px); box-shadow:0 12px 28px color-mix(in srgb,var(--fc) 18%,transparent); border-color:var(--fc); }
+.ft-icon { width:44px; height:44px; border-radius:12px; background:color-mix(in srgb,var(--fc) 12%,transparent); color:var(--fc); font-size:1.35rem; display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:all .3s; }
+.feat-tile:hover .ft-icon { background:var(--fc); color:white; }
+.feat-tile h6 { font-weight:800; font-size:.95rem; margin:0 0 4px; }
+.feat-tile small { font-size:.77rem; opacity:.75; line-height:1.4; display:block; font-weight:500; }
+
+.ring-card { background:var(--bs-body-bg); border:1px solid var(--bs-border-color-translucent); border-radius:20px; padding:26px; text-align:center; transition:all .4s cubic-bezier(.16,1,.3,1); box-shadow:0 8px 24px rgba(0,0,0,.04); height:100%; }
+.ring-card:hover { transform:translateY(-6px); box-shadow:0 18px 38px color-mix(in srgb,var(--tc) 18%,transparent); border-color:var(--tc); }
+.ring-wrap { width:120px; height:120px; margin:0 auto 16px; border-radius:50%; background:conic-gradient(var(--tc) var(--td),color-mix(in srgb,var(--bs-border-color-translucent) 60%,var(--bs-body-bg)) var(--td)); display:flex; align-items:center; justify-content:center; box-shadow:0 8px 22px color-mix(in srgb,var(--tc) 22%,transparent); }
+.ring-inner { width:92px; height:92px; border-radius:50%; background:var(--bs-body-bg); display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.ring-inner .pct { font-size:1.6rem; font-weight:800; }
+
+.pcard { background:var(--bs-body-bg); border:1px solid var(--bs-border-color-translucent); border-left:5px solid var(--pc); border-radius:18px; padding:22px; transition:all .3s; box-shadow:0 8px 22px rgba(0,0,0,.03); height:100%; }
+.pcard:hover { transform:translateY(-4px); box-shadow:0 14px 30px color-mix(in srgb,var(--pc) 16%,transparent); }
+
+.status-pill { padding:5px 12px; border-radius:50px; font-size:.72rem; font-weight:800; text-transform:uppercase; letter-spacing:.5px; display:inline-flex; align-items:center; gap:4px; }
+.ptable-wrap { background:var(--bs-body-bg); border:1px solid var(--bs-border-color-translucent); border-radius:20px; overflow:hidden; box-shadow:0 8px 22px rgba(0,0,0,.03); }
+.usage-bar { height:9px; border-radius:9px; background:var(--bs-border-color-translucent); overflow:hidden; margin-top:6px; }
+.usage-fill { height:100%; border-radius:9px; background:linear-gradient(90deg,#f59e0b,#ef4444); }
+
+.fade-up { opacity:0; transform:translateY(24px); animation:fuAnim .8s cubic-bezier(.16,1,.3,1) forwards; }
+.d1{animation-delay:.1s;}.d2{animation-delay:.2s;}.d3{animation-delay:.3s;}.d4{animation-delay:.4s;}
+@keyframes fuAnim { to{opacity:1;transform:translateY(0);} }
+
+/* Modal tweaks */
+.modal-content { border-radius:20px; border:1px solid var(--bs-border-color-translucent); }
+.modal-header { border-radius:20px 20px 0 0; }
+
+/* Supply schedule table */
+.supply-row td { font-size:.9rem; }
+
+/* Bill pay button */
+.pay-btn { background:linear-gradient(135deg,#10b981,#065f46); border:none; border-radius:12px; color:white; font-weight:700; padding:12px 28px; transition:all .3s; width:100%; }
+.pay-btn:hover { transform:translateY(-2px); box-shadow:0 10px 20px rgba(16,185,129,.35); color:white; }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- HERO -->
+<section class="util-hero">
+    <div class="util-blob" style="top:-10%;left:-5%;width:450px;height:450px;background:rgba(59,130,246,.35);animation:blobFloat 10s infinite ease-in-out;"></div>
+    <div class="util-blob" style="bottom:-20%;right:-5%;width:520px;height:520px;background:rgba(245,158,11,.25);animation:blobFloat 13s infinite ease-in-out reverse;"></div>
+    <style>@keyframes blobFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-35px);}}</style>
+    <div class="container position-relative z-3">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div class="fade-up">
+                <span class="badge bg-white bg-opacity-20 text-white px-3 py-2 rounded-pill fw-semibold mb-3 border border-white border-opacity-25" style="backdrop-filter:blur(10px);">
+                    <i class="bi bi-cpu-fill text-warning me-1"></i> Smart IoT Infrastructure
+                </span>
+                <h1 style="font-weight:800;font-size:2.8rem;letter-spacing:-1px;text-shadow:0 4px 20px rgba(0,0,0,.3);margin-bottom:.5rem;">Water & Electricity</h1>
+                <p style="font-size:1.1rem;font-weight:300;opacity:.9;max-width:650px;line-height:1.5;margin-bottom:0;">IoT monitoring • Quality alerts • Smart bills • Power outage tracking • Solar dashboard</p>
+            </div>
+            <div class="fade-up d1">
+                <a href="{{ url_for('modules.modules_hub') }}" class="btn btn-light rounded-pill px-4 fw-bold shadow">
+                    <i class="bi bi-grid-fill me-2"></i>All Modules
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="hero-strip">
+        <div class="container">
+            <div class="row g-0">
+                <div class="col strip-item"><div class="sv text-info">{{ tanks|length if tanks else 5 }}</div><div class="sl">IoT Tanks</div></div>
+                <div class="col strip-item"><div class="sv text-success">7.2</div><div class="sl">pH Level</div></div>
+                <div class="col strip-item"><div class="sv text-warning">{{ power_cuts|length if power_cuts else 0 }}</div><div class="sl">Power Alerts</div></div>
+                <div class="col strip-item"><div class="sv text-success">30%</div><div class="sl">Solar Output</div></div>
+                <div class="col strip-item"><div class="sv text-primary">120L</div><div class="sl">Daily Per-Capita</div></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container py-5" style="position:relative;z-index:10;">
+
+    <!-- ─── WATER FEATURES ─── -->
+    <div class="sec-head fade-up d2">
+        <h4><i class="bi bi-droplet-half text-info me-2"></i>💧 Water Management System</h4>
+        <div class="ln" style="background:linear-gradient(90deg,rgba(14,165,233,.35),transparent);"></div>
+    </div>
+    <div class="row g-3 mb-5 fade-up d2">
+        {% set wf=[
+            ('Daily Water Supply Status','Morning 6AM & Evening 5PM timings','clock-history','#0ea5e9','#supplyModal'),
+            ('Water Tank Level Monitoring','Live IoT sensor levels for all tanks','speedometer','#0284c7','#tanksSection'),
+            ('Water Usage Tracking','Household per-capita consumption report','graph-up-arrow','#3b82f6','#usageModal'),
+            ('Report Water Leakage','Pipeline damage & supply irregularities','tools','#ef4444', url_for('new_complaint') if current_user.is_authenticated else url_for('login')),
+            ('Water Quality Status','pH, turbidity, chlorine & bacteria test','shield-check','#10b981','#qualitySection'),
+            ('Rainwater Harvesting Tips','Setup guides, percolation pits & tanks','cloud-rain-fill','#06b6d4','#rainModal'),
+            ('Water Shortage Alerts','Zone-wise low supply notifications','bell-fill','#f59e0b','#alertsSection'),
+            ('Supply Schedule by Ward','Ward-wise daily water timings','calendar3','#8b5cf6','#scheduleModal'),
+            ('Borewell & Source Info','Groundwater depth & source locations','water','#0369a1','#borewellModal')
+        ]%}
+        {% for ft in wf %}
+        <div class="col-xl-4 col-md-6">
+            {% if ft[4].startswith('#') %}
+            <a href="{{ ft[4] }}" class="feat-tile" style="--fc:{{ ft[2+1] }};"
+               {% if ft[4].startswith('#') and not ft[4].startswith('#tanks') and not ft[4].startswith('#quality') and not ft[4].startswith('#alerts') %}
+               data-bs-toggle="modal" data-bs-target="{{ ft[4] }}"{% endif %}>
+            {% else %}
+            <a href="{{ ft[4] }}" class="feat-tile" style="--fc:{{ ft[2+1] }};">
+            {% endif %}
+                <div class="ft-icon"><i class="bi bi-{{ ft[2] }}"></i></div>
+                <div><h6>{{ ft[0] }}</h6><small>{{ ft[1] }}</small></div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- ─── ELECTRICITY FEATURES ─── -->
+    <div class="sec-head fade-up d3">
+        <h4><i class="bi bi-lightning-fill text-warning me-2"></i>⚡ Electricity Management</h4>
+        <div class="ln" style="background:linear-gradient(90deg,rgba(245,158,11,.35),transparent);"></div>
+    </div>
+    <div class="row g-3 mb-5 fade-up d3">
+        {% set ef=[
+            ('Electricity Usage Tracker','Ward-wise daily kWh consumption','plug-fill','#f59e0b','#usageSection'),
+            ('Power Cut Notifications','Scheduled & emergency outage alerts','exclamation-triangle-fill','#ef4444','#powerSection'),
+            ('Electricity Bill Check','View bill amount & pay online','receipt','#10b981','#billModal'),
+            ('Street Light Complaint','Report damaged or faulty street lights','lightbulb-fill','#3b82f6', url_for('new_complaint') if current_user.is_authenticated else url_for('login')),
+            ('Solar Energy Dashboard','Panel output, savings & coverage','brightness-high-fill','#eab308','#solarSection'),
+            ('Energy Saving Tips','Cut electricity bills by up to 25%','tree-fill','#22c55e','#tipsSection'),
+            ('Transformer Health Status','Load monitoring on transformers','diagram-3-fill','#a855f7','#transformerModal'),
+            ('Submit Meter Reading','Monthly reading submission online','bar-chart-steps','#06b6d4','#meterModal'),
+            ('Load Shedding Schedule','Planned outage calendar per ward','calendar-week-fill','#6366f1','#loadshedModal')
+        ]%}
+        {% for ft in ef %}
+        <div class="col-xl-4 col-md-6">
+            {% if ft[4].startswith('#') and not ft[4] in ['#usageSection','#powerSection','#solarSection','#tipsSection'] %}
+            <a href="{{ ft[4] }}" class="feat-tile" style="--fc:{{ ft[3] }};" data-bs-toggle="modal" data-bs-target="{{ ft[4] }}">
+            {% elif ft[4].startswith('#') %}
+            <a href="{{ ft[4] }}" class="feat-tile" style="--fc:{{ ft[3] }};">
+            {% else %}
+            <a href="{{ ft[4] }}" class="feat-tile" style="--fc:{{ ft[3] }};">
+            {% endif %}
+                <div class="ft-icon"><i class="bi bi-{{ ft[2] }}"></i></div>
+                <div><h6>{{ ft[0] }}</h6><small>{{ ft[1] }}</small></div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- ─── LIVE IOT TANKS ─── -->
+    <div class="sec-head fade-up d2" id="tanksSection">
+        <h4><i class="bi bi-broadcast text-primary me-2"></i>Live IoT Tank Telemetry</h4>
+        <div class="ln" style="background:linear-gradient(90deg,rgba(59,130,246,.35),transparent);"></div>
+    </div>
+    <div class="row g-4 mb-5 fade-up d3">
+        {% set demo_tanks=[('Main Overhead Tank',72.5,'#10b981','normal',50000),('School Tank',85,'#10b981','normal',10000),('Ward 3 Reservoir',28.5,'#f59e0b','low',75000),('Ward 5 Tank',15,'#ef4444','critical',20000),('Ward 2 Ground Tank',45,'#10b981','normal',30000)] %}
+        {% set tank_list = tanks if tanks else [] %}
+        {% if tank_list %}
+        {% for t in tank_list %}
+            {% if t.current_level<=30 %}{% set tc='#ef4444' %}{% set ti='exclamation-octagon-fill' %}
+            {% elif t.current_level<=60 %}{% set tc='#f59e0b' %}{% set ti='droplet-half' %}
+            {% else %}{% set tc='#10b981' %}{% set ti='droplet-fill' %}{% endif %}
+            <div class="col-xl-3 col-lg-4 col-sm-6">
+                <div class="ring-card" style="--tc:{{ tc }};">
+                    <div class="ring-wrap" style="--td:{{ t.current_level*3.6 }}deg;">
+                        <div class="ring-inner"><i class="bi bi-{{ ti }}" style="color:{{ tc }};font-size:1rem;margin-bottom:2px;"></i><span class="pct">{{ t.current_level }}%</span></div>
+                    </div>
+                    <h6 class="fw-bold mb-1">{{ t.tank_name }}</h6>
+                    <p class="mb-3" style="font-size:.78rem;opacity:.6;letter-spacing:.5px;font-weight:600;">{{ t.capacity_liters|int }} L</p>
+                    <span class="status-pill" style="color:{{ tc }};background:color-mix(in srgb,{{ tc }} 10%,transparent);border:1px solid color-mix(in srgb,{{ tc }} 20%,transparent);">{{ t.status.title() }}</span>
+                </div>
+            </div>
+        {% endfor %}
+        {% else %}
+        {% for td in demo_tanks %}
+            {% if td[1]<=30 %}{% set tc='#ef4444' %}{% elif td[1]<=60 %}{% set tc='#f59e0b' %}{% else %}{% set tc='#10b981' %}{% endif %}
+            <div class="col-xl-3 col-lg-4 col-sm-6">
+                <div class="ring-card" style="--tc:{{ tc }};">
+                    <div class="ring-wrap" style="--td:{{ td[1]*3.6 }}deg;">
+                        <div class="ring-inner"><i class="bi bi-droplet-fill" style="color:{{ tc }};font-size:1rem;margin-bottom:2px;"></i><span class="pct">{{ td[1] }}%</span></div>
+                    </div>
+                    <h6 class="fw-bold mb-1">{{ td[0] }}</h6>
+                    <p class="mb-3" style="font-size:.78rem;opacity:.6;letter-spacing:.5px;font-weight:600;">{{ td[4]|int }} L</p>
+                    <span class="status-pill" style="color:{{ tc }};background:color-mix(in srgb,{{ tc }} 10%,transparent);border:1px solid color-mix(in srgb,{{ tc }} 20%,transparent);">{{ td[3].title() }}</span>
+                </div>
+            </div>
+        {% endfor %}
+        {% endif %}
+    </div>
+
+    <!-- ─── WATER QUALITY ─── -->
+    <div class="sec-head fade-up d3" id="qualitySection">
+        <h4><i class="bi bi-shield-fill-check text-success me-2"></i>Water Quality Analysis</h4>
+        <div class="ln" style="background:linear-gradient(90deg,rgba(16,185,129,.35),transparent);"></div>
+    </div>
+    <div class="row g-4 mb-5 fade-up d3">
+        <div class="col-lg-4">
+            <div class="text-center p-4 rounded-4 border h-100" style="background:var(--bs-body-bg);">
+                <div style="font-size:3rem;margin-bottom:.8rem;">🧪</div>
+                <div class="mb-2"><span style="width:14px;height:14px;background:#10b981;border-radius:50%;display:inline-block;margin-right:8px;box-shadow:0 0 0 6px rgba(16,185,129,.15);"></span><span class="fw-bold text-success" style="font-size:1.4rem;">EXCELLENT</span></div>
+                <div class="mb-3"><canvas id="qualityRadar" height="180"></canvas></div>
+                <p class="text-muted fw-semibold mb-0" style="font-size:.83rem;">Last tested: Today, 8:00 AM — Panchayat Lab</p>
+            </div>
+        </div>
+        <div class="col-lg-8">
+            <div class="ptable-wrap">
+                <table class="table table-hover align-middle mb-0">
+                    <thead style="background:rgba(0,0,0,.025);"><tr><th class="ps-4">Parameter</th><th>Reading</th><th>Safe Range</th><th class="pe-4">Status</th></tr></thead>
+                    <tbody>
+                        {% for r in [('pH Level','7.2','6.5–8.5','#10b981','Safe'),('Turbidity','0.8 NTU','< 5 NTU','#10b981','Clear'),('Chlorine','0.31 ppm','0.2–0.5 ppm','#10b981','Optimal'),('TDS','256 mg/L','< 500 mg/L','#10b981','Safe'),('Bacteria','Absent','Absent','#10b981','None'),('Fluoride','0.6 mg/L','0.5–1.5 mg/L','#10b981','Normal')] %}
+                        <tr>
+                            <td class="ps-4 fw-semibold">{{ r[0] }}</td>
+                            <td class="fw-bold font-monospace">{{ r[1] }}</td>
+                            <td class="text-muted" style="font-size:.85rem;">{{ r[2] }}</td>
+                            <td class="pe-4"><span class="status-pill" style="color:{{ r[3] }};background:color-mix(in srgb,{{ r[3] }} 10%,transparent);border:1px solid color-mix(in srgb,{{ r[3] }} 20%,transparent);"><i class="bi bi-check-circle-fill"></i> {{ r[4] }}</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ─── POWER CUTS ─── -->
+    {% if power_cuts %}
+    <div class="sec-head fade-up d3" id="powerSection">
+        <h4><i class="bi bi-lightning-charge-fill text-warning me-2"></i>Live Power Grid Alerts</h4>
+        <div class="ln" style="background:linear-gradient(90deg,rgba(245,158,11,.35),transparent);"></div>
+    </div>
+    <div class="row g-4 mb-5 fade-up d4">
+        {% for pc in power_cuts %}
+        {% set pcc='#ef4444' if pc.notice_type=='emergency' else '#f59e0b' %}
+        <div class="col-lg-6">
+            <div class="pcard" style="--pc:{{ pcc }};">
+                <span class="status-pill mb-3" style="color:{{ pcc }};background:color-mix(in srgb,{{ pcc }} 10%,transparent);border:1px solid color-mix(in srgb,{{ pcc }} 20%,transparent);">
+                    <i class="bi bi-{{ 'exclamation-triangle-fill' if pc.notice_type=='emergency' else 'wrench-fill' }}"></i> {{ pc.notice_type.title() }}
+                </span>
+                <h5 class="fw-bold mb-3">{{ pc.title }}</h5>
+                <p class="fw-semibold mb-1" style="font-size:.9rem;opacity:.8;"><i class="bi bi-geo-alt-fill me-2" style="color:{{ pcc }};"></i>{{ pc.affected_areas }}</p>
+                <p class="fw-bold font-monospace mb-3"><i class="bi bi-clock-fill me-2" style="color:{{ pcc }};"></i>{{ pc.start_time.strftime('%d %b %H:%M') }} — {{ pc.end_time.strftime('%H:%M') }}</p>
+                {% if pc.reason %}<div class="p-3 rounded-3" style="background:rgba(0,0,0,.025);border:1px dashed var(--bs-border-color-translucent);font-size:.85rem;"><span class="fw-bold text-muted">Reason:</span> <span class="fw-semibold ms-1">{{ pc.reason }}</span></div>{% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- ─── BILLING & USAGE ─── -->
+    <div class="sec-head fade-up d3" id="usageSection">
+        <h4><i class="bi bi-receipt text-success me-2"></i>Billing & Consumption</h4>
+        <div class="ln" style="background:linear-gradient(90deg,rgba(16,185,129,.35),transparent);"></div>
+    </div>
+    <div class="row g-4 mb-5 fade-up d4">
+        <div class="col-lg-4">
+            <div class="p-4 rounded-4 border h-100" style="background:var(--bs-body-bg);">
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <div style="width:50px;height:50px;border-radius:14px;background:rgba(16,185,129,.1);color:#10b981;font-size:1.5rem;display:flex;align-items:center;justify-content:center;"><i class="bi bi-receipt-cutoff"></i></div>
+                    <div><h6 class="fw-bold mb-0">Current Bill</h6><small class="text-muted fw-semibold">March 2026</small></div>
+                </div>
+                <div class="row g-3 mb-4">
+                    <div class="col-6"><div class="text-center p-3 rounded-3" style="background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.15);"><div style="font-size:1.7rem;font-weight:800;color:#10b981;">₹480</div><small class="text-muted fw-bold">Amount Due</small></div></div>
+                    <div class="col-6"><div class="text-center p-3 rounded-3" style="background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.15);"><div style="font-size:1.7rem;font-weight:800;color:#ef4444;">Apr 15</div><small class="text-muted fw-bold">Due Date</small></div></div>
+                </div>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-success flex-fill fw-bold rounded-3" data-bs-toggle="modal" data-bs-target="#billModal"><i class="bi bi-credit-card-fill me-2"></i>Pay Now</button>
+                    <button class="btn btn-outline-secondary fw-bold rounded-3 px-3"><i class="bi bi-download"></i></button>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-8">
+            <div class="p-4 rounded-4 border h-100" style="background:var(--bs-body-bg);">
+                <h6 class="fw-bold mb-4"><i class="bi bi-activity text-warning me-2"></i>Ward-wise Monthly Usage (kWh)</h6>
+                {% for wd in [('Ward 1 – Main Road',320,80),('Ward 2 – Temple Street',190,48),('Ward 3 – Market Area',410,100),('Ward 4 – School Lane',265,66),('Ward 5 – Farm Area',155,39)] %}
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1 fw-semibold" style="font-size:.87rem;"><span>{{ wd[0] }}</span><span class="text-warning fw-bold">{{ wd[1] }} kWh</span></div>
+                    <div class="usage-bar"><div class="usage-fill" style="width:{{ wd[2] }}%;"></div></div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- ─── SOLAR DASHBOARD ─── -->
+    <div class="sec-head fade-up d4" id="solarSection">
+        <h4><i class="bi bi-brightness-high-fill text-warning me-2"></i>Solar Energy Dashboard</h4>
+        <div class="ln" style="background:linear-gradient(90deg,rgba(234,179,8,.35),transparent);"></div>
+    </div>
+    <div class="row g-4 mb-5 fade-up d4">
+        <div class="col-lg-3 col-md-6">
+            <div class="p-4 rounded-4 text-center h-100" style="background:linear-gradient(135deg,#fef3c7,#fde68a);border:1px solid #f59e0b33;">
+                <div style="font-size:3rem;margin-bottom:1rem;">☀️</div>
+                <div class="row g-2">
+                    {% for sv in [('124 kWh','Generated','#d97706'),('₹860','Savings','#15803d'),('30%','Coverage','#1d4ed8'),('48','Panels','#7c3aed')] %}
+                    <div class="col-6"><div style="font-size:1.3rem;font-weight:800;color:{{ sv[2] }};">{{ sv[0] }}</div><small style="color:{{ sv[2] }};font-weight:700;">{{ sv[1] }}</small></div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="ptable-wrap h-100">
+                <table class="table table-hover align-middle mb-0">
+                    <thead style="background:rgba(0,0,0,.025);"><tr><th class="ps-4">Location</th><th>kWh</th><th>Eff.</th><th class="pe-4">Status</th></tr></thead>
+                    <tbody>
+                        {% for row in [('Panchayat Roof','38','92%','#10b981','Online'),('School Building','24','88%','#10b981','Online'),('Pump Station','32','90%','#10b981','Online'),('Community Hall','18','78%','#f59e0b','Reduced'),('Street Lights','12','65%','#f59e0b','Partial')] %}
+                        <tr>
+                            <td class="ps-4 fw-semibold">{{ row[0] }}</td>
+                            <td class="fw-bold text-warning">{{ row[1] }}</td>
+                            <td>{{ row[2] }}</td>
+                            <td class="pe-4"><span class="status-pill" style="color:{{ row[3] }};background:color-mix(in srgb,{{ row[3] }} 10%,transparent);border:1px solid color-mix(in srgb,{{ row[3] }} 20%,transparent);">{{ row[4] }}</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="p-4 rounded-4 border h-100" style="background:var(--bs-body-bg);">
+                <h6 class="fw-bold mb-3"><i class="bi bi-bar-chart-fill text-warning me-2"></i>Output vs Target (kWh)</h6>
+                <canvas id="solarChart" height="160"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- ─── SHORTAGE ALERTS ─── -->
+    <div class="sec-head fade-up d4" id="alertsSection">
+        <h4><i class="bi bi-bell-fill text-danger me-2"></i>Zone-Wise Water Shortage Status</h4>
+        <div class="ln" style="background:linear-gradient(90deg,rgba(239,68,68,.3),transparent);"></div>
+    </div>
+    <div class="row g-3 mb-5 fade-up d4">
+        {% for z in [('Main Village','#10b981','check-circle-fill','Normal','No shortage this week. Supply on schedule.'),('Ward 3 – Outer Zone','#f59e0b','exclamation-circle-fill','Caution','Reduced supply on 25 Mar. Alternative arranged.'),('Ward 5 – Farm Area','#ef4444','x-octagon-fill','Critical','Tanker deployed. Contact: 94XXX-XXXXX'),('Ward 2 – Temple St.','#10b981','check-circle-fill','Normal','All taps functional. Maint: 02 Apr.'),('School Zone','#10b981','check-circle-fill','Normal','Tank at 85% — 3 days buffer.'),('Ward 4 – School Lane','#f59e0b','exclamation-circle-fill','Caution','Summer advisory: Use water conservatively.')] %}
+        <div class="col-lg-4 col-md-6">
+            <div class="pcard" style="--pc:{{ z[1] }};">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="status-pill" style="color:{{ z[1] }};background:color-mix(in srgb,{{ z[1] }} 10%,transparent);border:1px solid color-mix(in srgb,{{ z[1] }} 20%,transparent);"><i class="bi bi-{{ z[2] }}"></i> {{ z[3] }}</span>
+                    <strong>{{ z[0] }}</strong>
+                </div>
+                <small class="text-muted fw-semibold" style="font-size:.86rem;">{{ z[4] }}</small>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- ─── ENERGY TIPS ─── -->
+    <div class="sec-head fade-up d4" id="tipsSection">
+        <h4><i class="bi bi-lightbulb-fill text-success me-2"></i>Smart Energy Saving Tips</h4>
+        <div class="ln" style="background:linear-gradient(90deg,rgba(34,197,94,.3),transparent);"></div>
+    </div>
+    <div class="row g-3 mb-3 fade-up d4">
+        {% for t in [('Use LED Bulbs','Save up to 80% energy vs incandescent.','lightbulb-fill','#eab308'),('5-Star Appliances','BEE rated devices save 30–40% power.','stars','#6366f1'),('Solar Water Heater','Eliminate morning load with rooftop geyser.','sun-fill','#f59e0b'),('Unplug Standby Devices','Saves 5–10% monthly energy.','power','#ef4444'),('Use Natural Daylight','Open curtains — reduce fixture load.','brightness-alt-high-fill','#06b6d4'),('Avoid 6–10 PM Peak','Run heavy appliances off-peak hours.','clock-fill','#8b5cf6')] %}
+        <div class="col-xl-4 col-md-6">
+            <div class="feat-tile" style="--fc:{{ t[3] }};cursor:default;">
+                <div class="ft-icon"><i class="bi bi-{{ t[2] }}"></i></div>
+                <div><h6>{{ t[0] }}</h6><small>{{ t[1] }}</small></div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+
+<!-- ═══ MODALS ═══ -->
+
+<!-- Supply Schedule Modal -->
+<div class="modal fade" id="scheduleModal" tabindex="-1">
+    <div class="modal-dialog modal-lg"><div class="modal-content">
+        <div class="modal-header text-white" style="background:linear-gradient(135deg,#0ea5e9,#0284c7);border-radius:20px 20px 0 0;">
+            <h5 class="modal-title fw-bold"><i class="bi bi-droplet-fill me-2"></i>Ward-wise Daily Supply Schedule</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+            <table class="table table-hover align-middle">
+                <thead><tr><th>Ward</th><th>Morning Supply</th><th>Evening Supply</th><th>Duration</th><th>Status</th></tr></thead>
+                <tbody class="supply-row">
+                    {% for r in [('Ward 1','06:00 AM','05:00 PM','45 min','#10b981','On Time'),('Ward 2','06:15 AM','05:15 PM','45 min','#10b981','On Time'),('Ward 3','06:30 AM','05:30 PM','60 min','#f59e0b','Delayed 10 min'),('Ward 4','06:00 AM','05:00 PM','45 min','#10b981','On Time'),('Ward 5','07:00 AM','06:00 PM','30 min','#ef4444','Reduced')] %}
+                    <tr><td class="fw-bold">{{ r[0] }}</td><td>{{ r[1] }}</td><td>{{ r[2] }}</td><td>{{ r[3] }}</td><td><span class="status-pill" style="color:{{ r[4] }};background:color-mix(in srgb,{{ r[4] }} 10%,transparent);border:1px solid color-mix(in srgb,{{ r[4] }} 20%,transparent);">{{ r[5] }}</span></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <div class="alert alert-info mb-0"><i class="bi bi-info-circle-fill me-2"></i>Supply timings may vary by ±15 minutes due to pump maintenance.</div>
+        </div>
+    </div></div>
+</div>
+
+<!-- Usage Modal -->
+<div class="modal fade" id="usageModal" tabindex="-1">
+    <div class="modal-dialog"><div class="modal-content">
+        <div class="modal-header text-white" style="background:linear-gradient(135deg,#3b82f6,#1d4ed8);border-radius:20px 20px 0 0;">
+            <h5 class="modal-title fw-bold"><i class="bi bi-graph-up-arrow me-2"></i>Household Water Usage Report</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+            <div class="row g-3 mb-3">
+                <div class="col-6"><div class="text-center p-3 rounded-3 border"><div style="font-size:1.6rem;font-weight:800;color:#3b82f6;">120 L</div><small class="text-muted fw-bold">Daily Per-Capita</small></div></div>
+                <div class="col-6"><div class="text-center p-3 rounded-3 border"><div style="font-size:1.6rem;font-weight:800;color:#10b981;">3,600 L</div><small class="text-muted fw-bold">Monthly Total</small></div></div>
+            </div>
+            <canvas id="usageBarChart" height="160"></canvas>
+            <div class="alert alert-success mt-3 mb-0"><i class="bi bi-check-circle-fill me-2"></i>Recommended: <strong>135 L/person/day</strong> — You are within safe limits!</div>
+        </div>
+    </div></div>
+</div>
+
+<!-- Bill Payment Modal -->
+<div class="modal fade" id="billModal" tabindex="-1">
+    <div class="modal-dialog"><div class="modal-content">
+        <div class="modal-header text-white" style="background:linear-gradient(135deg,#10b981,#065f46);border-radius:20px 20px 0 0;">
+            <h5 class="modal-title fw-bold"><i class="bi bi-credit-card-fill me-2"></i>Pay Electricity Bill</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+            <div class="p-3 rounded-3 border mb-4 text-center" style="background:rgba(16,185,129,.05);">
+                <small class="text-muted fw-bold d-block">Total Amount Due</small>
+                <div style="font-size:2.5rem;font-weight:900;color:#10b981;">₹480.00</div>
+                <small class="text-danger fw-bold">Due: April 15, 2026</small>
+            </div>
+            <div class="mb-3"><label class="form-label fw-bold">Consumer Number</label><input type="text" class="form-control rounded-3" value="SV-2024-0142" readonly></div>
+            <div class="mb-3"><label class="form-label fw-bold">Payment Method</label>
+                <select class="form-select rounded-3">
+                    <option>UPI / PhonePe / GPay</option><option>Net Banking</option><option>Debit / Credit Card</option><option>Bank Transfer</option>
+                </select>
+            </div>
+            <div class="mb-4"><label class="form-label fw-bold">UPI ID / Account Detail</label><input type="text" class="form-control rounded-3" placeholder="yourname@upi or account number"></div>
+            <button class="pay-btn" onclick="alert('Payment of ₹480 initiated! You will receive SMS confirmation shortly.');this.closest('.modal').querySelector('[data-bs-dismiss]').click()">
+                <i class="bi bi-check-circle-fill me-2"></i>Confirm & Pay ₹480
+            </button>
+        </div>
+    </div></div>
+</div>
+
+<!-- Meter Reading Modal -->
+<div class="modal fade" id="meterModal" tabindex="-1">
+    <div class="modal-dialog"><div class="modal-content">
+        <div class="modal-header text-white" style="background:linear-gradient(135deg,#06b6d4,#0284c7);border-radius:20px 20px 0 0;">
+            <h5 class="modal-title fw-bold"><i class="bi bi-bar-chart-steps me-2"></i>Submit Meter Reading</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+            <div class="mb-3"><label class="form-label fw-bold">Consumer Number</label><input class="form-control rounded-3" placeholder="e.g., SV-2024-0142" required></div>
+            <div class="mb-3"><label class="form-label fw-bold">Current Meter Reading (kWh)</label><input type="number" class="form-control rounded-3" placeholder="e.g., 4825" required></div>
+            <div class="mb-3"><label class="form-label fw-bold">Reading Date</label><input type="date" class="form-control rounded-3" value="2026-03-21"></div>
+            <div class="mb-4"><label class="form-label fw-bold">Upload Meter Photo (optional)</label><input type="file" class="form-control rounded-3" accept="image/*"></div>
+            <button class="btn btn-primary w-100 fw-bold rounded-3 py-2" onclick="alert('Meter reading submitted successfully! Bill will be generated within 2 days.');this.closest('.modal').querySelector('[data-bs-dismiss]').click()">
+                <i class="bi bi-send-fill me-2"></i>Submit Reading
+            </button>
+        </div>
+    </div></div>
+</div>
+
+<!-- Load Shedding Modal -->
+<div class="modal fade" id="loadshedModal" tabindex="-1">
+    <div class="modal-dialog modal-lg"><div class="modal-content">
+        <div class="modal-header text-white" style="background:linear-gradient(135deg,#6366f1,#4338ca);border-radius:20px 20px 0 0;">
+            <h5 class="modal-title fw-bold"><i class="bi bi-calendar-week-fill me-2"></i>Load Shedding Schedule — March 2026</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+            <table class="table table-hover align-middle">
+                <thead><tr><th>Ward</th><th>Mon–Wed</th><th>Thu–Sat</th><th>Sunday</th><th>Duration</th></tr></thead>
+                <tbody>
+                    {% for r in [('Ward 1','10:00–11:00','14:00–15:00','No Cut','1 hr'),('Ward 2','11:00–12:00','10:00–11:00','No Cut','1 hr'),('Ward 3','14:00–16:00','11:00–13:00','09:00–10:00','2 hrs'),('Ward 4','08:00–09:00','08:00–09:00','No Cut','1 hr'),('Ward 5','16:00–18:00','16:00–18:00','15:00–16:00','2 hrs')] %}
+                    <tr><td class="fw-bold">{{ r[0] }}</td><td>{{ r[1] }}</td><td>{{ r[2] }}</td><td>{{ r[3] }}</td><td><span class="badge bg-warning text-dark fw-bold">{{ r[4] }}</span></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <div class="alert alert-warning mb-0"><i class="bi bi-lightning-fill me-2"></i>Emergency supply cuts are separate and notified via SMS 2 hours in advance.</div>
+        </div>
+    </div></div>
+</div>
+
+<!-- Transformer Modal -->
+<div class="modal fade" id="transformerModal" tabindex="-1">
+    <div class="modal-dialog modal-lg"><div class="modal-content">
+        <div class="modal-header text-white" style="background:linear-gradient(135deg,#a855f7,#7c3aed);border-radius:20px 20px 0 0;">
+            <h5 class="modal-title fw-bold"><i class="bi bi-diagram-3-fill me-2"></i>Transformer Health Status</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+            <table class="table table-hover align-middle">
+                <thead><tr><th>Transformer</th><th>Capacity (KVA)</th><th>Current Load</th><th>Load %</th><th>Health</th></tr></thead>
+                <tbody>
+                    {% for r in [('T1 – Ward 1 Main','100 KVA','68 KVA','68%','#10b981','Good'),('T2 – Market Area','200 KVA','182 KVA','91%','#ef4444','Overloaded'),('T3 – School Zone','63 KVA','38 KVA','60%','#10b981','Good'),('T4 – Farm Feeder','100 KVA','55 KVA','55%','#10b981','Good'),('T5 – Ward 5','63 KVA','58 KVA','92%','#ef4444','Overloaded')] %}
+                    <tr><td class="fw-bold">{{ r[0] }}</td><td>{{ r[1] }}</td><td>{{ r[2] }}</td><td class="fw-bold">{{ r[3] }}</td><td><span class="status-pill" style="color:{{ r[4] }};background:color-mix(in srgb,{{ r[4] }} 10%,transparent);border:1px solid color-mix(in srgb,{{ r[4] }} 20%,transparent);">{{ r[5] }}</span></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <div class="alert alert-danger mb-0"><i class="bi bi-exclamation-triangle-fill me-2"></i>T2 & T5 are overloaded. Maintenance team has been notified.</div>
+        </div>
+    </div></div>
+</div>
+
+<!-- Supply Status Modal -->
+<div class="modal fade" id="supplyModal" tabindex="-1">
+    <div class="modal-dialog"><div class="modal-content">
+        <div class="modal-header text-white" style="background:linear-gradient(135deg,#0ea5e9,#0369a1);border-radius:20px 20px 0 0;">
+            <h5 class="modal-title fw-bold"><i class="bi bi-clock-history me-2"></i>Today's Water Supply Status</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+            <div class="row g-3 mb-4">
+                <div class="col-6"><div class="text-center p-3 rounded-3 border" style="border-color:#10b981!important;"><div style="font-size:1.5rem;font-weight:800;color:#0ea5e9;">06:00 AM</div><small class="fw-bold text-muted">Morning Supply</small></div></div>
+                <div class="col-6"><div class="text-center p-3 rounded-3 border" style="border-color:#3b82f6!important;"><div style="font-size:1.5rem;font-weight:800;color:#3b82f6;">05:00 PM</div><small class="fw-bold text-muted">Evening Supply</small></div></div>
+            </div>
+            <div class="p-3 rounded-3 mb-3" style="background:rgba(16,185,129,.07);border:1px solid rgba(16,185,129,.2);">
+                <span style="width:12px;height:12px;background:#10b981;border-radius:50%;display:inline-block;margin-right:8px;"></span>
+                <strong>Today's Status: </strong><span class="text-success fw-bold">ON TIME</span>
+            </div>
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item d-flex justify-content-between"><span class="fw-semibold">Duration per session</span><span class="fw-bold">45 minutes</span></li>
+                <li class="list-group-item d-flex justify-content-between"><span class="fw-semibold">Main pump pressure</span><span class="fw-bold text-success">Normal (2.5 bar)</span></li>
+                <li class="list-group-item d-flex justify-content-between"><span class="fw-semibold">Next maintenance</span><span class="fw-bold">April 5, 2026</span></li>
+            </ul>
+        </div>
+    </div></div>
+</div>
+
+<!-- Rainwater Modal -->
+<div class="modal fade" id="rainModal" tabindex="-1">
+    <div class="modal-dialog"><div class="modal-content">
+        <div class="modal-header text-white" style="background:linear-gradient(135deg,#06b6d4,#0e7490);border-radius:20px 20px 0 0;">
+            <h5 class="modal-title fw-bold"><i class="bi bi-cloud-rain-fill me-2"></i>Rainwater Harvesting Guide</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+            {% for tip in [('Rooftop Catchment System','Install gutters + storage tanks (1000–5000L). Cost: ₹3,000–₹8,000. Saves up to 60% water in monsoon.','cloud-download-fill','#06b6d4'),('Percolation Pit','Dig 1–2m pits near fields. Recharges groundwater. Reduces borewell dependence.','geo-alt-fill','#10b981'),('Drip Irrigation','Reduces water usage by 40–60% in agriculture. Compatible with harvested rainwater.','moisture','#3b82f6'),('Check Dams','Small earthen bunds near farmland. Captures runoff, recharges wells naturally.','water','#8b5cf6')] %}
+            <div class="d-flex gap-3 mb-3 p-3 rounded-3" style="background:rgba(0,0,0,.02);border:1px solid var(--bs-border-color-translucent);">
+                <div style="width:40px;height:40px;border-radius:12px;background:color-mix(in srgb,{{ tip[3] }} 12%,transparent);color:{{ tip[3] }};font-size:1.3rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="bi bi-{{ tip[2] }}"></i></div>
+                <div><strong class="d-block mb-1">{{ tip[0] }}</strong><small class="text-muted">{{ tip[1] }}</small></div>
+            </div>
+            {% endfor %}
+        </div>
+    </div></div>
+</div>
+
+<!-- Borewell Modal -->
+<div class="modal fade" id="borewellModal" tabindex="-1">
+    <div class="modal-dialog"><div class="modal-content">
+        <div class="modal-header text-white" style="background:linear-gradient(135deg,#0369a1,#1e3a8a);border-radius:20px 20px 0 0;">
+            <h5 class="modal-title fw-bold"><i class="bi bi-water me-2"></i>Borewell & Water Source Info</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+            <table class="table table-hover align-middle">
+                <thead><tr><th>Source</th><th>Location</th><th>Depth</th><th>Status</th></tr></thead>
+                <tbody>
+                    {% for r in [('Borewell #1','Ward 1 Junction','180 ft','#10b981','Active'),('Borewell #2','Market Area','220 ft','#10b981','Active'),('Open Well','Farm Area','25 ft','#f59e0b','Seasonal'),('Canal Source','North Boundary','Surface','#10b981','Active'),('Rainwater Tank','Panchayat Roof','—','#3b82f6','Filling')] %}
+                    <tr><td class="fw-bold">{{ r[0] }}</td><td>{{ r[1] }}</td><td>{{ r[2] }}</td><td><span class="status-pill" style="color:{{ r[3] }};background:color-mix(in srgb,{{ r[3] }} 10%,transparent);border:1px solid color-mix(in srgb,{{ r[3] }} 20%,transparent);">{{ r[4] }}</span></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <div class="alert alert-info mb-0"><i class="bi bi-geo-alt-fill me-2"></i>Groundwater level: <strong>28 ft below surface</strong> (stable). Recharge ongoing.</div>
+        </div>
+    </div></div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Solar output chart
+const solarCtx = document.getElementById('solarChart').getContext('2d');
+new Chart(solarCtx, {
+    type: 'bar',
+    data: {
+        labels: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+        datasets: [
+            {label:'Output',data:[118,124,110,132,128,120,115],backgroundColor:'rgba(234,179,8,.7)',borderRadius:6},
+            {label:'Target',data:[130,130,130,130,130,130,130],type:'line',borderColor:'#ef4444',borderDash:[5,5],pointRadius:0,fill:false}
+        ]
+    },
+    options: { responsive:true, plugins:{legend:{position:'bottom',labels:{font:{size:11}}}}, scales:{y:{beginAtZero:true,ticks:{font:{size:11}}},x:{ticks:{font:{size:11}}}} }
+});
+
+// Usage modal chart
+document.getElementById('usageModal').addEventListener('shown.bs.modal', function() {
+    const ctx = document.getElementById('usageBarChart').getContext('2d');
+    if (!ctx.chart) {
+        ctx.chart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Jan','Feb','Mar','Apr','May','Jun'],
+                datasets: [{label:'Usage (L/day)',data:[110,115,120,135,125,118],backgroundColor:'rgba(59,130,246,.7)',borderRadius:6}]
+            },
+            options: { responsive:true, plugins:{legend:{display:false}}, scales:{y:{beginAtZero:false,min:90}} }
+        });
+    }
+});
+
+// Quality radar chart
+const radarCtx = document.getElementById('qualityRadar').getContext('2d');
+new Chart(radarCtx, {
+    type: 'radar',
+    data: {
+        labels: ['pH','Turbidity','Chlorine','TDS','Bacteria Free','Fluoride'],
+        datasets: [{label:'Score',data:[95,98,92,90,100,88],backgroundColor:'rgba(16,185,129,.2)',borderColor:'#10b981',pointBackgroundColor:'#10b981',borderWidth:2}]
+    },
+    options: { responsive:true, plugins:{legend:{display:false}}, scales:{r:{min:70,max:100,ticks:{display:false},grid:{color:'rgba(0,0,0,.08)'}}} }
+});
+</script>
+{% endblock %}

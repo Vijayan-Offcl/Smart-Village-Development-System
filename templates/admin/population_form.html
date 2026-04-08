@@ -1,0 +1,419 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ 'Edit' if record else 'Add' }} Population Record - Admin{% endblock %}
+
+{% block content %}
+<div class="dashboard-header" style="margin-top: 60px;">
+    <div class="container">
+        <h2>
+            <i class="bi bi-{{ 'pencil-square' if record else 'plus-circle' }} me-2"></i>
+            {{ 'Edit' if record else 'Add' }} Population Record
+        </h2>
+        <p>{{ 'Update existing ward population data' if record else 'Record ward-level demographic data from census or
+            survey' }}</p>
+    </div>
+</div>
+
+<div class="container dashboard-section">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="form-modern">
+                <form method="POST" class="needs-validation" novalidate>
+                    <!-- Ward & Area -->
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label-custom" for="ward">Ward Name *</label>
+                            <select class="form-select" id="ward" name="ward" required
+                                style="border: 1.5px solid var(--border-color); border-radius: var(--radius-md); padding: 0.7rem 1rem;">
+                                <option value="">Select Ward...</option>
+                                <option value="Ward 1" {% if record and record.ward=='Ward 1' %}selected{% endif %}>Ward
+                                    1</option>
+                                <option value="Ward 2" {% if record and record.ward=='Ward 2' %}selected{% endif %}>Ward
+                                    2</option>
+                                <option value="Ward 3" {% if record and record.ward=='Ward 3' %}selected{% endif %}>Ward
+                                    3</option>
+                                <option value="Ward 4" {% if record and record.ward=='Ward 4' %}selected{% endif %}>Ward
+                                    4</option>
+                                <option value="Ward 5" {% if record and record.ward=='Ward 5' %}selected{% endif %}>Ward
+                                    5</option>
+                                <option value="Ward 6" {% if record and record.ward=='Ward 6' %}selected{% endif %}>Ward
+                                    6</option>
+                                <option value="Ward 7" {% if record and record.ward=='Ward 7' %}selected{% endif %}>Ward
+                                    7</option>
+                                <option value="Ward 8" {% if record and record.ward=='Ward 8' %}selected{% endif %}>Ward
+                                    8</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label-custom" for="area_name">Area Name</label>
+                            <input type="text" class="form-control" id="area_name" name="area_name"
+                                value="{{ record.area_name if record else '' }}"
+                                placeholder="e.g., Main Road, Temple Street"
+                                style="border: 1.5px solid var(--border-color); border-radius: var(--radius-md); padding: 0.7rem 1rem;">
+                        </div>
+                    </div>
+
+                    <!-- Gender Counts -->
+                    <h6 class="mt-4 mb-3" style="font-weight:700; color: var(--text-primary);">
+                        <i class="bi bi-gender-ambiguous me-1"></i> Gender Distribution
+                    </h6>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label-custom" for="male_count">
+                                <i class="bi bi-gender-male text-primary me-1"></i>Male Count *
+                            </label>
+                            <input type="number" class="form-control" id="male_count" name="male_count" min="0" required
+                                value="{{ record.male_count if record else '' }}" placeholder="e.g., 320"
+                                style="border: 1.5px solid var(--border-color); border-radius: var(--radius-md); padding: 0.7rem 1rem;">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label-custom" for="female_count">
+                                <i class="bi bi-gender-female text-danger me-1"></i>Female Count *
+                            </label>
+                            <input type="number" class="form-control" id="female_count" name="female_count" min="0"
+                                required value="{{ record.female_count if record else '' }}" placeholder="e.g., 295"
+                                style="border: 1.5px solid var(--border-color); border-radius: var(--radius-md); padding: 0.7rem 1rem;">
+                        </div>
+                    </div>
+
+                    <!-- Age Groups -->
+                    <h6 class="mt-4 mb-3" style="font-weight:700; color: var(--text-primary);">
+                        <i class="bi bi-diagram-3 me-1"></i> Age Group Breakdown
+                        <small class="text-muted fw-normal">(must equal Male + Female total)</small>
+                    </h6>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-3 col-6">
+                            <label class="form-label-custom" for="children_0_14">Children (0–14) *</label>
+                            <input type="number" class="form-control age-input" id="children_0_14" name="children_0_14"
+                                min="0" required value="{{ record.children_0_14 if record else '' }}" placeholder="0"
+                                style="border: 1.5px solid var(--border-color); border-radius: var(--radius-md); padding: 0.7rem 1rem;">
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <label class="form-label-custom" for="youth_15_29">Youth (15–29) *</label>
+                            <input type="number" class="form-control age-input" id="youth_15_29" name="youth_15_29"
+                                min="0" required value="{{ record.youth_15_29 if record else '' }}" placeholder="0"
+                                style="border: 1.5px solid var(--border-color); border-radius: var(--radius-md); padding: 0.7rem 1rem;">
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <label class="form-label-custom" for="adults_30_59">Adults (30–59) *</label>
+                            <input type="number" class="form-control age-input" id="adults_30_59" name="adults_30_59"
+                                min="0" required value="{{ record.adults_30_59 if record else '' }}" placeholder="0"
+                                style="border: 1.5px solid var(--border-color); border-radius: var(--radius-md); padding: 0.7rem 1rem;">
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <label class="form-label-custom" for="seniors_60_plus">Seniors (60+) *</label>
+                            <input type="number" class="form-control age-input" id="seniors_60_plus"
+                                name="seniors_60_plus" min="0" required
+                                value="{{ record.seniors_60_plus if record else '' }}" placeholder="0"
+                                style="border: 1.5px solid var(--border-color); border-radius: var(--radius-md); padding: 0.7rem 1rem;">
+                        </div>
+                    </div>
+
+                    <!-- Live Validation Display -->
+                    <div id="totalCheck" class="alert alert-info py-2 px-3"
+                        style="border-radius: var(--radius-md); font-size:0.85rem;">
+                        <i class="bi bi-calculator me-1"></i>
+                        <span id="checkMsg">Enter values above to validate totals</span>
+                    </div>
+
+                    <!-- Household & Literacy -->
+                    <h6 class="mt-4 mb-3" style="font-weight:700; color: var(--text-primary);">
+                        <i class="bi bi-house me-1"></i> Household & Literacy
+                    </h6>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label-custom" for="households">Number of Households *</label>
+                            <input type="number" class="form-control" id="households" name="households" min="0" required
+                                value="{{ record.households if record else '' }}" placeholder="e.g., 120"
+                                style="border: 1.5px solid var(--border-color); border-radius: var(--radius-md); padding: 0.7rem 1rem;">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label-custom" for="literacy_rate">Literacy Rate (%)</label>
+                            <input type="number" step="0.1" class="form-control" id="literacy_rate" name="literacy_rate"
+                                min="0" max="100" value="{{ record.literacy_rate if record else '' }}"
+                                placeholder="e.g., 72.5"
+                                style="border: 1.5px solid var(--border-color); border-radius: var(--radius-md); padding: 0.7rem 1rem;">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label-custom" for="survey_year">Survey Year *</label>
+                            <input type="number" class="form-control" id="survey_year" name="survey_year" required
+                                min="2020" max="2030" value="{{ record.survey_year if record else 2026 }}"
+                                style="border: 1.5px solid var(--border-color); border-radius: var(--radius-md); padding: 0.7rem 1rem;">
+                        </div>
+                    </div>
+
+                    <!-- ═══ ADVANCED DEMOGRAPHIC FIELDS (Accordion) ═══ -->
+                    <div class="accordion mt-4" id="advancedFieldsAccordion">
+                        <!-- Area & Growth -->
+                        <div class="accordion-item" style="border: 1.5px solid var(--border-color); border-radius: var(--radius-md); margin-bottom: 0.5rem;">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseArea"
+                                    style="font-weight:700; font-size:0.9rem; border-radius: var(--radius-md);">
+                                    <i class="bi bi-geo-alt me-2 text-primary"></i> Area, Density & Growth Rate
+                                </button>
+                            </h2>
+                            <div id="collapseArea" class="accordion-collapse collapse" data-bs-parent="#advancedFieldsAccordion">
+                                <div class="accordion-body">
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label-custom" for="area_sq_km">Area (sq km)</label>
+                                            <input type="number" step="0.01" class="form-control" id="area_sq_km" name="area_sq_km"
+                                                min="0" value="{{ record.area_sq_km if record else '' }}" placeholder="e.g., 2.5"
+                                                style="border: 1.5px solid var(--border-color); border-radius: var(--radius-md); padding: 0.7rem 1rem;">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label-custom" for="growth_rate">Annual Growth Rate (%)</label>
+                                            <input type="number" step="0.01" class="form-control" id="growth_rate" name="growth_rate"
+                                                min="-10" max="20" value="{{ record.growth_rate if record else '' }}" placeholder="e.g., 1.5"
+                                                style="border: 1.5px solid var(--border-color); border-radius: var(--radius-md); padding: 0.7rem 1rem;">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Vital Statistics -->
+                        <div class="accordion-item" style="border: 1.5px solid var(--border-color); border-radius: var(--radius-md); margin-bottom: 0.5rem;">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseVital"
+                                    style="font-weight:700; font-size:0.9rem; border-radius: var(--radius-md);">
+                                    <i class="bi bi-heart-pulse me-2 text-danger"></i> Vital Statistics (Birth / Death / IMR)
+                                </button>
+                            </h2>
+                            <div id="collapseVital" class="accordion-collapse collapse" data-bs-parent="#advancedFieldsAccordion">
+                                <div class="accordion-body">
+                                    <div class="row g-3">
+                                        <div class="col-md-4">
+                                            <label class="form-label-custom" for="birth_rate">Birth Rate (per 1000)</label>
+                                            <input type="number" step="0.1" class="form-control" id="birth_rate" name="birth_rate"
+                                                min="0" value="{{ record.birth_rate if record else '' }}" placeholder="e.g., 18.5"
+                                                style="border: 1.5px solid var(--border-color); border-radius: var(--radius-md); padding: 0.7rem 1rem;">
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label-custom" for="death_rate">Death Rate (per 1000)</label>
+                                            <input type="number" step="0.1" class="form-control" id="death_rate" name="death_rate"
+                                                min="0" value="{{ record.death_rate if record else '' }}" placeholder="e.g., 6.2"
+                                                style="border: 1.5px solid var(--border-color); border-radius: var(--radius-md); padding: 0.7rem 1rem;">
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label-custom" for="infant_mortality_rate">Infant Mortality Rate</label>
+                                            <input type="number" step="0.1" class="form-control" id="infant_mortality_rate" name="infant_mortality_rate"
+                                                min="0" value="{{ record.infant_mortality_rate if record else '' }}" placeholder="per 1000 births"
+                                                style="border: 1.5px solid var(--border-color); border-radius: var(--radius-md); padding: 0.7rem 1rem;">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Migration -->
+                        <div class="accordion-item" style="border: 1.5px solid var(--border-color); border-radius: var(--radius-md); margin-bottom: 0.5rem;">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseMigration"
+                                    style="font-weight:700; font-size:0.9rem; border-radius: var(--radius-md);">
+                                    <i class="bi bi-arrow-left-right me-2 text-info"></i> Migration Data
+                                </button>
+                            </h2>
+                            <div id="collapseMigration" class="accordion-collapse collapse" data-bs-parent="#advancedFieldsAccordion">
+                                <div class="accordion-body">
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label-custom" for="migration_in">In-Migration (people moved in)</label>
+                                            <input type="number" class="form-control" id="migration_in" name="migration_in"
+                                                min="0" value="{{ record.migration_in if record else '' }}" placeholder="0"
+                                                style="border: 1.5px solid var(--border-color); border-radius: var(--radius-md); padding: 0.7rem 1rem;">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label-custom" for="migration_out">Out-Migration (people moved out)</label>
+                                            <input type="number" class="form-control" id="migration_out" name="migration_out"
+                                                min="0" value="{{ record.migration_out if record else '' }}" placeholder="0"
+                                                style="border: 1.5px solid var(--border-color); border-radius: var(--radius-md); padding: 0.7rem 1rem;">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Employment -->
+                        <div class="accordion-item" style="border: 1.5px solid var(--border-color); border-radius: var(--radius-md); margin-bottom: 0.5rem;">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseEmployment"
+                                    style="font-weight:700; font-size:0.9rem; border-radius: var(--radius-md);">
+                                    <i class="bi bi-briefcase me-2 text-success"></i> Employment & Income
+                                </button>
+                            </h2>
+                            <div id="collapseEmployment" class="accordion-collapse collapse" data-bs-parent="#advancedFieldsAccordion">
+                                <div class="accordion-body">
+                                    <div class="row g-3">
+                                        <div class="col-md-4">
+                                            <label class="form-label-custom" for="employed_count">Employed Persons</label>
+                                            <input type="number" class="form-control" id="employed_count" name="employed_count"
+                                                min="0" value="{{ record.employed_count if record else '' }}" placeholder="0"
+                                                style="border: 1.5px solid var(--border-color); border-radius: var(--radius-md); padding: 0.7rem 1rem;">
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label-custom" for="unemployed_count">Unemployed Persons</label>
+                                            <input type="number" class="form-control" id="unemployed_count" name="unemployed_count"
+                                                min="0" value="{{ record.unemployed_count if record else '' }}" placeholder="0"
+                                                style="border: 1.5px solid var(--border-color); border-radius: var(--radius-md); padding: 0.7rem 1rem;">
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label-custom" for="avg_annual_income">Avg Annual Income (₹)</label>
+                                            <input type="number" step="100" class="form-control" id="avg_annual_income" name="avg_annual_income"
+                                                min="0" value="{{ record.avg_annual_income if record else '' }}" placeholder="e.g., 85000"
+                                                style="border: 1.5px solid var(--border-color); border-radius: var(--radius-md); padding: 0.7rem 1rem;">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- BPL / APL -->
+                        <div class="accordion-item" style="border: 1.5px solid var(--border-color); border-radius: var(--radius-md); margin-bottom: 0.5rem;">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseBPL"
+                                    style="font-weight:700; font-size:0.9rem; border-radius: var(--radius-md);">
+                                    <i class="bi bi-house-heart me-2 text-warning"></i> BPL / APL Census
+                                </button>
+                            </h2>
+                            <div id="collapseBPL" class="accordion-collapse collapse" data-bs-parent="#advancedFieldsAccordion">
+                                <div class="accordion-body">
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label-custom" for="bpl_households">BPL Households</label>
+                                            <input type="number" class="form-control" id="bpl_households" name="bpl_households"
+                                                min="0" value="{{ record.bpl_households if record else '' }}" placeholder="0"
+                                                style="border: 1.5px solid var(--border-color); border-radius: var(--radius-md); padding: 0.7rem 1rem;">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label-custom" for="apl_households">APL Households</label>
+                                            <input type="number" class="form-control" id="apl_households" name="apl_households"
+                                                min="0" value="{{ record.apl_households if record else '' }}" placeholder="0"
+                                                style="border: 1.5px solid var(--border-color); border-radius: var(--radius-md); padding: 0.7rem 1rem;">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Caste Distribution -->
+                        <div class="accordion-item" style="border: 1.5px solid var(--border-color); border-radius: var(--radius-md); margin-bottom: 0.5rem;">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseCaste"
+                                    style="font-weight:700; font-size:0.9rem; border-radius: var(--radius-md);">
+                                    <i class="bi bi-people me-2 text-purple"></i> Social Category Distribution
+                                </button>
+                            </h2>
+                            <div id="collapseCaste" class="accordion-collapse collapse" data-bs-parent="#advancedFieldsAccordion">
+                                <div class="accordion-body">
+                                    <div class="row g-3">
+                                        <div class="col-md-3 col-6">
+                                            <label class="form-label-custom" for="sc_population">SC Population</label>
+                                            <input type="number" class="form-control" id="sc_population" name="sc_population"
+                                                min="0" value="{{ record.sc_population if record else '' }}" placeholder="0"
+                                                style="border: 1.5px solid var(--border-color); border-radius: var(--radius-md); padding: 0.7rem 1rem;">
+                                        </div>
+                                        <div class="col-md-3 col-6">
+                                            <label class="form-label-custom" for="st_population">ST Population</label>
+                                            <input type="number" class="form-control" id="st_population" name="st_population"
+                                                min="0" value="{{ record.st_population if record else '' }}" placeholder="0"
+                                                style="border: 1.5px solid var(--border-color); border-radius: var(--radius-md); padding: 0.7rem 1rem;">
+                                        </div>
+                                        <div class="col-md-3 col-6">
+                                            <label class="form-label-custom" for="obc_population">OBC Population</label>
+                                            <input type="number" class="form-control" id="obc_population" name="obc_population"
+                                                min="0" value="{{ record.obc_population if record else '' }}" placeholder="0"
+                                                style="border: 1.5px solid var(--border-color); border-radius: var(--radius-md); padding: 0.7rem 1rem;">
+                                        </div>
+                                        <div class="col-md-3 col-6">
+                                            <label class="form-label-custom" for="general_population">General Population</label>
+                                            <input type="number" class="form-control" id="general_population" name="general_population"
+                                                min="0" value="{{ record.general_population if record else '' }}" placeholder="0"
+                                                style="border: 1.5px solid var(--border-color); border-radius: var(--radius-md); padding: 0.7rem 1rem;">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Disability & Voters -->
+                        <div class="accordion-item" style="border: 1.5px solid var(--border-color); border-radius: var(--radius-md); margin-bottom: 0.5rem;">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseDisability"
+                                    style="font-weight:700; font-size:0.9rem; border-radius: var(--radius-md);">
+                                    <i class="bi bi-universal-access me-2 text-primary"></i> Disability Census & Voters
+                                </button>
+                            </h2>
+                            <div id="collapseDisability" class="accordion-collapse collapse" data-bs-parent="#advancedFieldsAccordion">
+                                <div class="accordion-body">
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label-custom" for="disabled_count">Persons with Disability</label>
+                                            <input type="number" class="form-control" id="disabled_count" name="disabled_count"
+                                                min="0" value="{{ record.disabled_count if record else '' }}" placeholder="0"
+                                                style="border: 1.5px solid var(--border-color); border-radius: var(--radius-md); padding: 0.7rem 1rem;">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label-custom" for="voters_count">Registered Voters</label>
+                                            <input type="number" class="form-control" id="voters_count" name="voters_count"
+                                                min="0" value="{{ record.voters_count if record else '' }}" placeholder="0"
+                                                style="border: 1.5px solid var(--border-color); border-radius: var(--radius-md); padding: 0.7rem 1rem;">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Submit -->
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary-custom">
+                            <i class="bi bi-check-lg me-1"></i>{{ 'Update' if record else 'Add' }} Record
+                        </button>
+                        <a href="{{ url_for('admin_population') }}" class="btn btn-secondary"
+                            style="border-radius: var(--radius-md);">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Live validation: age group totals must match gender totals
+    document.addEventListener('DOMContentLoaded', function () {
+        const maleEl = document.getElementById('male_count');
+        const femaleEl = document.getElementById('female_count');
+        const ageInputs = document.querySelectorAll('.age-input');
+        const checkMsg = document.getElementById('checkMsg');
+        const checkBox = document.getElementById('totalCheck');
+
+        function validate() {
+            const male = parseInt(maleEl.value) || 0;
+            const female = parseInt(femaleEl.value) || 0;
+            const genderTotal = male + female;
+
+            let ageTotal = 0;
+            ageInputs.forEach(function (el) { ageTotal += parseInt(el.value) || 0; });
+
+            if (genderTotal === 0 && ageTotal === 0) {
+                checkMsg.textContent = 'Enter values above to validate totals';
+                checkBox.className = 'alert alert-info py-2 px-3';
+            } else if (ageTotal === genderTotal) {
+                checkMsg.textContent = '✓ Totals match! Gender total = Age group total = ' + genderTotal;
+                checkBox.className = 'alert alert-success py-2 px-3';
+            } else {
+                checkMsg.textContent = '✗ Gender total (' + genderTotal + ') ≠ Age group total (' + ageTotal + '). Difference: ' + Math.abs(genderTotal - ageTotal);
+                checkBox.className = 'alert alert-danger py-2 px-3';
+            }
+        }
+
+        maleEl.addEventListener('input', validate);
+        femaleEl.addEventListener('input', validate);
+        ageInputs.forEach(function (el) { el.addEventListener('input', validate); });
+        validate();
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}Job Listings{% endblock %}
+{% block content %}
+<div class="dashboard-header" style="margin-top: 60px;">
+    <div class="container">
+        <h2><i class="bi bi-briefcase me-2"></i>Job Vacancies</h2>
+        <p>Local and nearby job opportunities</p>
+    </div>
+</div>
+<div class="container dashboard-section">
+    <div class="filter-bar mb-3">
+        <span class="filter-label"><i class="bi bi-funnel me-1"></i>Type:</span>
+        {% for t in ['all','full_time','part_time','contract','daily_wage'] %}
+        <a href="{{ url_for('modules.job_listings', type=t) }}"
+            class="filter-btn {% if job_type == t %}active{% endif %}">{{ t.replace('_',' ').title() }}</a>
+        {% endfor %}
+    </div>
+    <div class="row g-3">
+        {% for j in jobs %}
+        <div class="col-lg-6">
+            <div class="card-modern p-4">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <span class="badge bg-primary bg-opacity-10 text-primary mb-2">{{ j.job_type.replace('_','
+                            ').title() }}</span>
+                        <h5 class="fw-bold">{{ j.title }}</h5>
+                        <p class="mb-1" style="font-size:0.9rem;"><i class="bi bi-building me-1 text-muted"></i>{{
+                            j.company }}</p>
+                        <p class="mb-1" style="font-size:0.9rem;"><i class="bi bi-geo-alt me-1 text-muted"></i>{{
+                            j.location }}</p>
+                        {% if j.salary_range %}<p class="mb-1" style="font-size:0.9rem;"><i
+                                class="bi bi-currency-rupee me-1 text-muted"></i>{{ j.salary_range }}</p>{% endif %}
+                        {% if j.description %}<p class="mt-2" style="font-size:0.85rem;color:var(--text-secondary);">{{
+                            j.description }}</p>{% endif %}
+                        {% if j.requirements %}<p style="font-size:0.85rem;color:var(--text-secondary);">
+                            <strong>Requirements:</strong> {{ j.requirements }}</p>{% endif %}
+                    </div>
+                    <div class="text-center ms-3">
+                        <div style="font-size:1.5rem;font-weight:800;color:var(--primary);">{{ j.vacancies }}</div>
+                        <small class="text-muted">opening{{ 's' if j.vacancies > 1 else '' }}</small>
+                    </div>
+                </div>
+                <hr style="border-color:var(--border-color);">
+                <div class="d-flex justify-content-between align-items-center">
+                    {% if j.contact_info %}<small class="text-muted"><i class="bi bi-telephone me-1"></i>{{
+                        j.contact_info }}</small>{% endif %}
+                    {% if j.last_date %}<small class="text-danger"><i class="bi bi-clock me-1"></i>Apply by {{
+                        j.last_date.strftime('%d %b %Y') }}</small>{% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        {% if not jobs %}<div class="col-12">
+            <div class="empty-state"><i class="bi bi-briefcase"></i>
+                <h5>No Vacancies</h5>
+            </div>
+        </div>{% endif %}
+    </div>
+</div>
+{% endblock %}

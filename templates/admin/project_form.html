@@ -1,0 +1,178 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if project %}Edit Project{% else %}Add New Project{% endif %} - Admin{% endblock %}
+
+{% block content %}
+<div class="dashboard-header" style="margin-top: 60px;">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h2><i class="bi bi-{% if project %}pencil-square{% else %}plus-circle{% endif %} me-2"></i>
+                    {% if project %}Edit Project{% else %}New Development Project{% endif %}
+                </h2>
+                <p>{% if project %}Update project details and progress{% else %}Add a new village development project{% endif %}</p>
+            </div>
+            <a href="{{ url_for('admin_ext.admin_projects') }}" class="btn btn-outline-custom btn-sm">
+                <i class="bi bi-arrow-left me-1"></i>Back to Projects
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="container dashboard-section">
+    <div class="card-modern p-4">
+        <form method="POST" id="projectForm">
+            <div class="row g-3">
+                <!-- Basic Info -->
+                <div class="col-12">
+                    <h6 class="fw-bold text-primary mb-3"><i class="bi bi-info-circle me-1"></i>Basic Information</h6>
+                </div>
+
+                <div class="col-md-8">
+                    <label class="form-label fw-semibold">Project Title <span class="text-danger">*</span></label>
+                    <input type="text" name="title" class="form-control" required
+                           value="{{ project.title if project else '' }}"
+                           placeholder="e.g., Road Construction in Ward 3">
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Category <span class="text-danger">*</span></label>
+                    <select name="category" class="form-select" required>
+                        {% set cats = [('road', '🛣️ Road Construction'), ('water_pipeline', '🚰 Water Pipeline'), ('school', '🏫 School Development'), ('hospital', '🏥 Hospital Facility'), ('bridge', '🌉 Bridge'), ('drainage', '🔧 Drainage'), ('electrification', '⚡ Electrification'), ('park', '🌳 Park')] %}
+                        {% for val, label in cats %}
+                        <option value="{{ val }}" {% if project and project.category == val %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label fw-semibold">Description</label>
+                    <textarea name="description" class="form-control" rows="3" placeholder="Detailed description of the project...">{{ project.description if project else '' }}</textarea>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Location</label>
+                    <input type="text" name="location" class="form-control"
+                           value="{{ project.location if project else '' }}" placeholder="Project location">
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Ward</label>
+                    <input type="text" name="ward" class="form-control"
+                           value="{{ project.ward if project else '' }}" placeholder="e.g., Ward 1">
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Contractor</label>
+                    <input type="text" name="contractor" class="form-control"
+                           value="{{ project.contractor if project else '' }}" placeholder="Contractor name">
+                </div>
+
+                <!-- Budget & Timeline -->
+                <div class="col-12 mt-4">
+                    <h6 class="fw-bold text-primary mb-3"><i class="bi bi-wallet2 me-1"></i>Budget & Timeline</h6>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Budget Allocated (₹ Lakhs)</label>
+                    <input type="number" name="budget_allocated" class="form-control" step="0.01" min="0"
+                           value="{{ project.budget_allocated if project else '0' }}">
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Budget Spent (₹ Lakhs)</label>
+                    <input type="number" name="budget_spent" class="form-control" step="0.01" min="0"
+                           value="{{ project.budget_spent if project else '0' }}">
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Start Date</label>
+                    <input type="date" name="start_date" class="form-control"
+                           value="{{ project.start_date.strftime('%Y-%m-%d') if project and project.start_date else '' }}">
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Expected End Date</label>
+                    <input type="date" name="expected_end_date" class="form-control"
+                           value="{{ project.expected_end_date.strftime('%Y-%m-%d') if project and project.expected_end_date else '' }}">
+                </div>
+
+                {% if project %}
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Actual End Date</label>
+                    <input type="date" name="actual_end_date" class="form-control"
+                           value="{{ project.actual_end_date.strftime('%Y-%m-%d') if project and project.actual_end_date else '' }}">
+                </div>
+                {% endif %}
+
+                <!-- Status & Progress -->
+                <div class="col-12 mt-4">
+                    <h6 class="fw-bold text-primary mb-3"><i class="bi bi-graph-up me-1"></i>Status & Progress</h6>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Status</label>
+                    <select name="status" class="form-select">
+                        {% set statuses = ['planned', 'in_progress', 'completed', 'on_hold', 'cancelled'] %}
+                        {% for s in statuses %}
+                        <option value="{{ s }}" {% if project and project.status == s %}selected{% endif %}>{{ s | replace('_', ' ') | title }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Priority</label>
+                    <select name="priority" class="form-select">
+                        {% set priorities = ['low', 'medium', 'high', 'urgent'] %}
+                        {% for p in priorities %}
+                        <option value="{{ p }}" {% if project and project.priority == p %}selected{% endif %}>{{ p | title }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Progress (%)</label>
+                    <input type="range" name="progress_percent" class="form-range mt-2"
+                           min="0" max="100" step="5" id="progressSlider"
+                           value="{{ project.progress_percent if project else 0 }}">
+                    <div class="text-center fw-bold text-primary" id="progressValue">{{ project.progress_percent if project else 0 }}%</div>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Funding Source</label>
+                    <select name="funding_source" class="form-select">
+                        {% set sources = [('', 'Select...'), ('govt_central', 'Central Govt'), ('govt_state', 'State Govt'), ('panchayat', 'Panchayat Fund'), ('ngo', 'NGO'), ('csr', 'CSR Fund')] %}
+                        {% for val, label in sources %}
+                        <option value="{{ val }}" {% if project and project.funding_source == val %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label fw-semibold">Remarks</label>
+                    <textarea name="remarks" class="form-control" rows="2" placeholder="Additional notes...">{{ project.remarks if project else '' }}</textarea>
+                </div>
+
+                <div class="col-12 mt-3">
+                    <button type="submit" class="btn btn-primary-custom">
+                        <i class="bi bi-{% if project %}check-lg{% else %}plus-circle{% endif %} me-1"></i>
+                        {% if project %}Update Project{% else %}Create Project{% endif %}
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const slider = document.getElementById('progressSlider');
+    const display = document.getElementById('progressValue');
+    if(slider) {
+        slider.addEventListener('input', function() {
+            display.textContent = this.value + '%';
+        });
+    }
+</script>
+{% endblock %}

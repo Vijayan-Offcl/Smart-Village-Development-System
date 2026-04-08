@@ -1,0 +1,202 @@
+{% extends 'base.html' %}
+
+{% block title %}
+{% if form_type == 'alert' %}Send Emergency Alert{% elif form_type == 'incident' %}Log Disaster Incident{% else %}Add Relief Resource{% endif %} - Admin
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-header" style="margin-top: 60px;">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                {% if form_type == 'alert' %}
+                <h2><i class="bi bi-broadcast text-danger me-2"></i>Send Emergency Alert</h2>
+                <p>Broadcast an emergency alert to all village residents.</p>
+                {% elif form_type == 'incident' %}
+                <h2><i class="bi bi-cloud-lightning text-warning me-2"></i>Log Disaster Incident</h2>
+                <p>Record a disaster or emergency incident.</p>
+                {% else %}
+                <h2><i class="bi bi-box-seam text-success me-2"></i>Add Relief Resource</h2>
+                <p>Add emergency relief resources to inventory.</p>
+                {% endif %}
+            </div>
+            <a href="{{ url_for('admin_ext.admin_emergency') }}" class="btn btn-outline-custom btn-sm">
+                <i class="bi bi-arrow-left me-1"></i>Back
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="container dashboard-section">
+    <div class="card-modern p-4" style="max-width: 800px; margin: 0 auto;">
+        {% if form_type == 'alert' %}
+        <!-- EMERGENCY ALERT FORM -->
+        <form method="POST">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Alert Type <span class="text-danger">*</span></label>
+                    <select name="alert_type" class="form-select" required>
+                        <option value="fire">🔥 Fire</option>
+                        <option value="flood">🌊 Flood</option>
+                        <option value="accident">🚗 Accident</option>
+                        <option value="medical" selected>🏥 Medical Emergency</option>
+                        <option value="crime">🚨 Crime</option>
+                        <option value="natural_disaster">🌪️ Natural Disaster</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Severity <span class="text-danger">*</span></label>
+                    <select name="severity" class="form-select" required>
+                        <option value="low">🟢 Low</option>
+                        <option value="medium" selected>🟡 Medium</option>
+                        <option value="high">🟠 High</option>
+                        <option value="critical">🔴 Critical</option>
+                    </select>
+                </div>
+                <div class="col-12">
+                    <label class="form-label fw-semibold">Alert Title <span class="text-danger">*</span></label>
+                    <input type="text" name="title" class="form-control" required placeholder="Brief alert title...">
+                </div>
+                <div class="col-12">
+                    <label class="form-label fw-semibold">Description</label>
+                    <textarea name="description" class="form-control" rows="3" placeholder="Detailed description..."></textarea>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Location</label>
+                    <input type="text" name="location" class="form-control" placeholder="Affected area...">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Response Team</label>
+                    <input type="text" name="response_team" class="form-control" placeholder="e.g., Fire Dept, Police">
+                </div>
+                <div class="col-12 mt-3">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-broadcast me-1"></i>Send Emergency Alert
+                    </button>
+                </div>
+            </div>
+        </form>
+
+        {% elif form_type == 'incident' %}
+        <!-- DISASTER INCIDENT FORM -->
+        <form method="POST">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Incident Type <span class="text-danger">*</span></label>
+                    <select name="incident_type" class="form-select" required>
+                        <option value="flood">🌊 Flood</option>
+                        <option value="fire">🔥 Fire</option>
+                        <option value="earthquake">🌍 Earthquake</option>
+                        <option value="cyclone">🌪️ Cyclone</option>
+                        <option value="drought">☀️ Drought</option>
+                        <option value="epidemic">🦠 Epidemic</option>
+                        <option value="landslide">⛰️ Landslide</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Status</label>
+                    <select name="status" class="form-select">
+                        <option value="ongoing">Ongoing</option>
+                        <option value="contained">Contained</option>
+                        <option value="resolved">Resolved</option>
+                        <option value="monitoring">Monitoring</option>
+                    </select>
+                </div>
+                <div class="col-12">
+                    <label class="form-label fw-semibold">Title <span class="text-danger">*</span></label>
+                    <input type="text" name="title" class="form-control" required placeholder="Incident title...">
+                </div>
+                <div class="col-12">
+                    <label class="form-label fw-semibold">Description</label>
+                    <textarea name="description" class="form-control" rows="3" placeholder="Details of the incident..."></textarea>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Location</label>
+                    <input type="text" name="location" class="form-control" placeholder="Affected area">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Affected Population</label>
+                    <input type="number" name="affected_population" class="form-control" min="0" value="0">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Casualties</label>
+                    <input type="number" name="casualties" class="form-control" min="0" value="0">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Injuries</label>
+                    <input type="number" name="injuries" class="form-control" min="0" value="0">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Damage Estimate (₹ Lakhs)</label>
+                    <input type="number" name="property_damage_estimate" class="form-control" step="0.01" min="0" value="0">
+                </div>
+                <div class="col-12">
+                    <label class="form-label fw-semibold">Response Teams</label>
+                    <input type="text" name="response_teams" class="form-control" placeholder="e.g., NDRF, Fire Dept, Local Police">
+                </div>
+                <div class="col-12 mt-3">
+                    <button type="submit" class="btn btn-warning">
+                        <i class="bi bi-cloud-lightning me-1"></i>Log Incident
+                    </button>
+                </div>
+            </div>
+        </form>
+
+        {% else %}
+        <!-- RELIEF RESOURCE FORM -->
+        <form method="POST">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Resource Name <span class="text-danger">*</span></label>
+                    <input type="text" name="resource_name" class="form-control" required placeholder="e.g., Rice Bags">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Category</label>
+                    <select name="category" class="form-select">
+                        <option value="food">🍚 Food</option>
+                        <option value="water">💧 Water</option>
+                        <option value="medicine">💊 Medicine</option>
+                        <option value="shelter">🏕️ Shelter</option>
+                        <option value="equipment">🔧 Equipment</option>
+                        <option value="clothing">👕 Clothing</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Quantity</label>
+                    <input type="number" name="quantity" class="form-control" min="0" value="0">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Unit</label>
+                    <input type="text" name="unit" class="form-control" value="units" placeholder="e.g., packets, liters">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Status</label>
+                    <select name="status" class="form-select">
+                        <option value="available">Available</option>
+                        <option value="deployed">Deployed</option>
+                        <option value="depleted">Depleted</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Storage Location</label>
+                    <input type="text" name="location" class="form-control" placeholder="e.g., Panchayat Godown">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Expiry Date</label>
+                    <input type="date" name="expiry_date" class="form-control">
+                </div>
+                <div class="col-12">
+                    <label class="form-label fw-semibold">Remarks</label>
+                    <textarea name="remarks" class="form-control" rows="2" placeholder="Additional notes..."></textarea>
+                </div>
+                <div class="col-12 mt-3">
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-box-seam me-1"></i>Add Resource
+                    </button>
+                </div>
+            </div>
+        </form>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

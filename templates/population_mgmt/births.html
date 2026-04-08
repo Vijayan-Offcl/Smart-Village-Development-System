@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Birth Records - Smart Village{% endblock %}
+{% block content %}
+<section class="dashboard-header" style="margin-top: 60px;">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div><h2><i class="bi bi-file-earmark-plus-fill me-2"></i>Birth Records</h2><p>Register births and generate certificates</p></div>
+            <a href="{{ url_for('pop_mgmt.register_birth') }}" class="btn btn-light fw-semibold"><i class="bi bi-plus-lg me-1"></i>Register Birth</a>
+        </div>
+    </div>
+</section>
+<div class="container" style="padding-bottom: 3rem;">
+    <div class="table-container">
+        <table class="table table-modern">
+            <thead><tr><th>Certificate No</th><th>Child Name</th><th>Gender</th><th>Date of Birth</th><th>Father</th><th>Mother</th><th>Ward</th><th>Registered</th></tr></thead>
+            <tbody>
+                {% for b in births.items %}
+                <tr>
+                    <td><code class="text-success fw-semibold">{{ b.certificate_no }}</code></td>
+                    <td><strong>{{ b.child_name }}</strong></td>
+                    <td><span class="badge bg-{{ 'primary' if b.gender == 'Male' else 'danger' }}-subtle text-{{ 'primary' if b.gender == 'Male' else 'danger' }}">{{ b.gender }}</span></td>
+                    <td>{{ b.date_of_birth.strftime('%d %b %Y') }}</td>
+                    <td>{{ b.father_name or '–' }}</td>
+                    <td>{{ b.mother_name or '–' }}</td>
+                    <td>{{ b.ward or '–' }}</td>
+                    <td><small>{{ b.registered_at.strftime('%d %b %Y') }}</small></td>
+                </tr>
+                {% endfor %}
+                {% if not births.items %}<tr><td colspan="8"><div class="empty-state"><i class="bi bi-inbox"></i><h5>No Birth Records</h5></div></td></tr>{% endif %}
+            </tbody>
+        </table>
+    </div>
+    {% if births.pages > 1 %}<nav class="pagination-modern">{% for p in births.iter_pages() %}{% if p %}<a href="{{ url_for('pop_mgmt.birth_list', page=p) }}" class="page-link {{ 'active' if p == births.page }}">{{ p }}</a>{% else %}<span class="page-link disabled">…</span>{% endif %}{% endfor %}</nav>{% endif %}
+</div>
+{% endblock %}

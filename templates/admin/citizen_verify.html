@@ -1,0 +1,194 @@
+{% extends 'base.html' %}
+
+{% block title %}Citizen Verification - Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard-header" style="margin-top: 60px;">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center flex-wrap">
+            <div>
+                <h2><i class="bi bi-person-check-fill me-2"></i>Citizen Identity Verification</h2>
+                <p>Verify citizen identities, manage accounts, and maintain data integrity.</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{{ url_for('admin_ext.export_report', report_type='users') }}" class="btn btn-outline-custom btn-sm">
+                    <i class="bi bi-download me-1"></i>Export CSV
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container dashboard-section">
+    <!-- Stats -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon blue">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+                <div class="stat-info">
+                    <h4 data-counter="{{ verify_stats.total }}">0</h4>
+                    <p>Total Citizens</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon green">
+                    <i class="bi bi-patch-check-fill"></i>
+                </div>
+                <div class="stat-info">
+                    <h4 data-counter="{{ verify_stats.verified }}">0</h4>
+                    <p>Verified</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon amber">
+                    <i class="bi bi-patch-question-fill"></i>
+                </div>
+                <div class="stat-info">
+                    <h4 data-counter="{{ verify_stats.unverified }}">0</h4>
+                    <p>Unverified</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Verification Progress -->
+    <div class="card-modern p-3 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h6 class="mb-0 fw-bold"><i class="bi bi-shield-check me-1 text-success"></i>Verification Progress</h6>
+            {% set pct = (verify_stats.verified / verify_stats.total * 100) if verify_stats.total > 0 else 0 %}
+            <span class="fw-bold text-success">{{ "%.1f"|format(pct) }}%</span>
+        </div>
+        <div class="progress" style="height: 10px;">
+            <div class="progress-bar bg-success" style="width: {{ pct }}%; transition: width 1s ease;"></div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="card-modern p-3 mb-4">
+        <form method="GET" class="row g-2 align-items-end">
+            <div class="col-md-5">
+                <label class="form-label fw-semibold">Search</label>
+                <input type="text" name="search" class="form-control" placeholder="Search by name or email..."
+                       value="{{ search }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">Status</label>
+                <select name="verified" class="form-select">
+                    <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All Citizens</option>
+                    <option value="verified" {% if status_filter == 'verified' %}selected{% endif %}>✅ Verified Only</option>
+                    <option value="unverified" {% if status_filter == 'unverified' %}selected{% endif %}>⏳ Unverified Only</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary-custom w-100">
+                    <i class="bi bi-search me-1"></i>Filter
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Citizens Table -->
+    <div class="table-container">
+        <table class="table table-modern">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Citizen</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Registered</th>
+                    <th>Verified</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for citizen in citizens.items %}
+                <tr>
+                    <td>{{ citizen.id }}</td>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="rounded-circle d-flex align-items-center justify-content-center"
+                                 style="width: 36px; height: 36px; background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff; font-weight: 700; font-size: 0.85rem;">
+                                {{ citizen.name[0] | upper }}
+                            </div>
+                            <div>
+                                <strong>{{ citizen.name }}</strong>
+                                <br><small class="text-muted">{{ citizen.address or 'No address' }}</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td><small>{{ citizen.email }}</small></td>
+                    <td>{{ citizen.phone or '-' }}</td>
+                    <td><small>{{ citizen.created_at.strftime('%d %b %Y') }}</small></td>
+                    <td>
+                        {% if citizen.is_verified %}
+                        <span class="badge bg-success"><i class="bi bi-patch-check me-1"></i>Verified</span>
+                        {% else %}
+                        <span class="badge bg-warning text-dark"><i class="bi bi-clock me-1"></i>Pending</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if citizen.is_active %}
+                        <span class="badge bg-success">Active</span>
+                        {% else %}
+                        <span class="badge bg-danger">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="d-flex gap-1">
+                            <form method="POST" action="{{ url_for('admin_ext.verify_citizen', user_id=citizen.id) }}" style="display:inline;">
+                                <button type="submit" class="btn btn-sm {% if citizen.is_verified %}btn-outline-warning{% else %}btn-outline-success{% endif %}"
+                                        title="{% if citizen.is_verified %}Revoke Verification{% else %}Verify Citizen{% endif %}">
+                                    <i class="bi bi-{% if citizen.is_verified %}x-circle{% else %}patch-check{% endif %}"></i>
+                                </button>
+                            </form>
+                            <form method="POST" action="{{ url_for('admin_ext.toggle_citizen_active', user_id=citizen.id) }}" style="display:inline;">
+                                <button type="submit" class="btn btn-sm {% if citizen.is_active %}btn-outline-danger{% else %}btn-outline-info{% endif %}"
+                                        title="{% if citizen.is_active %}Deactivate{% else %}Activate{% endif %}">
+                                    <i class="bi bi-{% if citizen.is_active %}person-x{% else %}person-check{% endif %}"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" class="text-center text-muted py-4">
+                        <i class="bi bi-person-x" style="font-size: 2rem;"></i>
+                        <p class="mt-2">No citizens found.</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if citizens.pages > 1 %}
+    <nav class="mt-3">
+        <ul class="pagination justify-content-center">
+            {% if citizens.has_prev %}
+            <li class="page-item"><a class="page-link" href="?page={{ citizens.prev_num }}&search={{ search }}&verified={{ status_filter }}">Prev</a></li>
+            {% endif %}
+            {% for p in citizens.iter_pages() %}
+            {% if p %}
+            <li class="page-item {% if p == citizens.page %}active{% endif %}">
+                <a class="page-link" href="?page={{ p }}&search={{ search }}&verified={{ status_filter }}">{{ p }}</a>
+            </li>
+            {% endif %}
+            {% endfor %}
+            {% if citizens.has_next %}
+            <li class="page-item"><a class="page-link" href="?page={{ citizens.next_num }}&search={{ search }}&verified={{ status_filter }}">Next</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+{% endblock %}

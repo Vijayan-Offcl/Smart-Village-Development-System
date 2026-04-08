@@ -1,0 +1,548 @@
+{% extends 'base.html' %}
+
+{% block title %}Smart Village Map - Admin Dashboard{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+    /* ── Map Container ── */
+    #villageMap {
+        width: 100%;
+        height: 600px;
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow-xl);
+        z-index: 1;
+        border: 1px solid rgba(13, 159, 110, 0.2);
+    }
+    
+    /* ── Floating Controls on Map ── */
+    .leaflet-control-zoom {
+        border: none !important;
+        box-shadow: var(--shadow-md) !important;
+    }
+    .leaflet-control-zoom-in, .leaflet-control-zoom-out {
+        background-color: var(--bg-card) !important;
+        color: var(--text-primary) !important;
+    }
+    .leaflet-control-zoom-in:hover, .leaflet-control-zoom-out:hover {
+        background-color: var(--primary-light) !important;
+        color: #fff !important;
+    }
+
+    /* ── Pulse Markers ── */
+    .pulse-icon {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .pulse-core {
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        border: 2px solid white;
+        background-color: var(--marker-color);
+        box-shadow: 0 0 10px rgba(0,0,0,0.3);
+        z-index: 2;
+        position: absolute;
+    }
+    .pulse-ring {
+        position: absolute;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background-color: var(--marker-color);
+        opacity: 0.5;
+        animation: pulseAnimation 2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+        z-index: 1;
+    }
+    @keyframes pulseAnimation {
+        0% { transform: scale(0.3); opacity: 0.8; }
+        100% { transform: scale(1.5); opacity: 0; }
+    }
+
+    /* ── Sidebar Panels ── */
+    .map-sidebar-panel {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-xl);
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        box-shadow: var(--shadow-sm);
+        transition: all var(--transition-base);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    [data-theme="dark"] .map-sidebar-panel {
+        background: rgba(26, 44, 48, 0.75);
+        backdrop-filter: blur(10px);
+    }
+
+    .map-sidebar-panel:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-lg);
+        border-color: var(--primary-light);
+    }
+
+    /* Legend Items */
+    .map-legend-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.8rem;
+    }
+    .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        font-weight: 500;
+        transition: all 0.2s ease;
+        padding: 6px;
+        border-radius: 8px;
+    }
+    .legend-item:hover {
+        background: rgba(13, 159, 110, 0.05);
+        color: var(--primary);
+    }
+    .legend-dot-wrapper {
+        width: 24px;
+        height: 24px;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 0.7rem;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    /* ── Density Bars ── */
+    .density-bar-container {
+        margin-bottom: 1rem;
+    }
+    .density-bar {
+        height: 8px;
+        border-radius: 4px;
+        background: rgba(142, 159, 166, 0.2);
+        overflow: hidden;
+        margin-top: 6px;
+        margin-bottom: 4px;
+    }
+    .density-bar .fill {
+        height: 100%;
+        border-radius: 4px;
+        background: var(--primary-gradient);
+        transition: width 1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    /* Popup Styling */
+    .leaflet-popup-content-wrapper {
+        border-radius: 12px;
+        box-shadow: var(--shadow-lg);
+        background: var(--bg-card);
+        color: var(--text-primary);
+    }
+    [data-theme="dark"] .leaflet-popup-content-wrapper,
+    [data-theme="dark"] .leaflet-popup-tip {
+        background: var(--bg-card);
+        color: var(--text-primary);
+    }
+    .leaflet-popup-content {
+        margin: 14px 18px;
+        line-height: 1.5;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-header" style="margin-top: 60px;">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8 fade-up">
+                <h2><i class="bi bi-geo-alt-fill text-white me-2"></i>Smart Village Interactive Map</h2>
+                <p>Explore GIS-integrated housing, village infrastructure, and rich population density analytics mapped in real time.</p>
+            </div>
+            <div class="col-lg-4 text-lg-end mt-3 mt-lg-0 fade-up" style="animation-delay: 0.1s;">
+                <button class="btn btn-outline-light rounded-pill px-4 py-2 me-2 shadow-sm" style="font-weight:600; background: rgba(255,255,255,0.15); backdrop-filter:blur(5px);" data-bs-toggle="modal" data-bs-target="#addLocationModal">
+                    <i class="bi bi-plus-circle me-1"></i> Add Location
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container dashboard-section mt-4">
+    <div class="row g-4">
+        <!-- Main Map Area -->
+        <div class="col-lg-8 fade-up" style="animation-delay: 0.2s;">
+            <div id="villageMap"></div>
+        </div>
+
+        <!-- Right Sidebars -->
+        <div class="col-lg-4">
+            
+            <!-- Map Legend -->
+            <div class="map-sidebar-panel fade-up" style="animation-delay: 0.3s;">
+                <h6 class="fw-bold mb-3 d-flex align-items-center"><i class="bi bi-layers text-primary me-2"></i>Map Infrastructure Legend</h6>
+                <div class="map-legend-grid">
+                    <div class="legend-item">
+                        <div class="legend-dot-wrapper" style="background: #3b82f6;"><i class="bi bi-house-door-fill"></i></div> 
+                        <span>Houses</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-dot-wrapper" style="background: #10b981;"><i class="bi bi-building"></i></div> 
+                        <span>Schools</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-dot-wrapper" style="background: #ef4444;"><i class="bi bi-heart-pulse-fill"></i></div> 
+                        <span>Hospitals</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-dot-wrapper" style="background: #f59e0b;"><i class="bi bi-bell-fill"></i></div> 
+                        <span>Temples</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-dot-wrapper" style="background: #06b6d4;"><i class="bi bi-droplet-fill"></i></div> 
+                        <span>Water Wells</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-dot-wrapper" style="background: #8b5cf6;"><i class="bi bi-bank"></i></div> 
+                        <span>Panchayat</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-dot-wrapper" style="background: #ec4899;"><i class="bi bi-shop"></i></div> 
+                        <span>Markets</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-dot-wrapper" style="background: #6366f1;"><i class="bi bi-signpost-2-fill"></i></div> 
+                        <span>Bus Stops</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-dot-wrapper" style="background: #22c55e;"><i class="bi bi-tree-fill"></i></div> 
+                        <span>Parks</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Population Density by Ward -->
+            <div class="map-sidebar-panel fade-up" style="animation-delay: 0.4s;">
+                <h6 class="fw-bold mb-3 d-flex align-items-center"><i class="bi bi-bar-chart-fill text-primary me-2"></i>Population Density</h6>
+                {% for ward, data in ward_density.items() %}
+                <div class="density-bar-container">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="fw-bold small" style="color:var(--text-primary);">{{ ward }}</span>
+                        <span class="badge" style="background: rgba(13, 159, 110, 0.1); color: var(--primary);">{{ data.population }} people</span>
+                    </div>
+                    <div class="density-bar">
+                        {% set max_density = 5000 %}
+                        {% set pct = [data.density / max_density * 100, 100] | min %}
+                        <div class="fill" style="width: 0%;" data-width="{{ pct }}%"></div>
+                    </div>
+                    <div class="d-flex justify-content-between text-muted" style="font-size: 0.75rem;">
+                        <span><i class="bi bi-person-lines-fill me-1"></i>{{ data.density }} / km²</span>
+                        <span><i class="bi bi-houses-fill me-1"></i>{{ data.households }} households</span>
+                    </div>
+                </div>
+                {% else %}
+                <div class="text-center p-3 text-muted" style="background: rgba(0,0,0,0.02); border-radius: 8px;">
+                    <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+                    <small>No population data available yet.</small>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Location Category Stats -->
+            <div class="map-sidebar-panel fade-up" style="animation-delay: 0.5s;">
+                <h6 class="fw-bold mb-3 d-flex align-items-center"><i class="bi bi-pie-chart-fill text-primary me-2"></i>Stats Overview</h6>
+                <div class="d-flex justify-content-between align-items-center px-3 py-2 mb-2 rounded" style="background: var(--primary-gradient); color: white;">
+                    <span class="fw-semibold">Total Mapped</span>
+                    <span class="badge bg-white text-dark fw-bold rounded-pill" style="font-size: 0.9rem;">{{ locations | length }}</span>
+                </div>
+                <div style="max-height: 180px; overflow-y: auto; padding-right: 5px;">
+                    {% for cat in categories %}
+                    <div class="d-flex justify-content-between align-items-center py-2 border-bottom" style="border-color: var(--border-color) !important;">
+                        <span class="small fw-medium text-capitalize text-muted"><i class="bi bi-check2-circle me-1 text-primary"></i>{{ cat.replace('_', ' ') }}</span>
+                        <span class="badge bg-light text-dark border">{{ locations | selectattr('category', 'equalto', cat) | list | length }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Mapped Locations Table -->
+    <div class="mt-5 fade-up" style="animation-delay: 0.6s;">
+        <div class="section-header border-bottom pb-3 mb-4">
+            <h4 class="fw-bold"><i class="bi bi-pin-map-fill text-primary me-2"></i>All Mapped Locations Directory</h4>
+        </div>
+        <div class="card-modern p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0" style="color: var(--text-primary);">
+                    <thead style="background: rgba(0,0,0,0.02);">
+                        <tr>
+                            <th class="ps-4">ID</th>
+                            <th>Location Name</th>
+                            <th>Category</th>
+                            <th>Ward</th>
+                            <th>Coordinates</th>
+                            <th class="text-end pe-4">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for loc in locations %}
+                        <tr>
+                            <td class="ps-4 align-middle fw-medium">#{{ loc.id }}</td>
+                            <td class="align-middle fw-bold">{{ loc.name }}</td>
+                            <td class="align-middle">
+                                <span class="badge border text-capitalize px-3 py-2" style="background: var(--bg-body); color: var(--text-secondary);">
+                                    {{ loc.category.replace('_', ' ') }}
+                                </span>
+                            </td>
+                            <td class="align-middle text-muted">{{ loc.ward or 'N/A' }}</td>
+                            <td class="align-middle"><small class="font-monospace text-muted">{{ loc.latitude }}, {{ loc.longitude }}</small></td>
+                            <td class="text-end pe-4 align-middle">
+                                <form method="POST" action="{{ url_for('admin_ext.delete_map_location', loc_id=loc.id) }}" onsubmit="return confirm('Remove this location permanently?');" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger shadow-sm rounded-circle" style="width:32px; height:32px; padding:0; display:inline-flex; align-items:center; justify-content:center;">
+                                        <i class="bi bi-trash-fill"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center py-5">
+                                <div class="text-muted">
+                                    <i class="bi bi-map fs-1 d-block mb-3 text-primary opacity-50"></i>
+                                    <h5>No Locations Discovered</h5>
+                                    <p class="mb-0">Start building the GIS map by adding locations manually.</p>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ✨ Add Location Modal ✨ -->
+<div class="modal fade" id="addLocationModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content" style="border-radius: var(--radius-xl); border: none; box-shadow: var(--shadow-xl);">
+            <div class="modal-header bg-light border-0" style="border-radius: var(--radius-xl) var(--radius-xl) 0 0; padding:1.5rem;">
+                <h5 class="modal-title fw-bold"><i class="bi bi-geo-alt-fill text-primary me-2"></i>Register New Location</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="POST" action="{{ url_for('admin_ext.add_map_location') }}">
+                <div class="modal-body p-4">
+                    <div class="row g-4">
+                        <div class="col-md-7">
+                            <label class="form-label fw-bold text-muted small text-uppercase">Establishment Name <span class="text-danger">*</span></label>
+                            <input type="text" name="name" class="form-control form-control-lg border-light shadow-sm" required placeholder="e.g., Primary Health Center">
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label fw-bold text-muted small text-uppercase">Category <span class="text-danger">*</span></label>
+                            <select name="category" class="form-select form-select-lg border-light shadow-sm" required>
+                                <option value="" disabled selected>Select category...</option>
+                                <option value="house">🏠 House/Residence</option>
+                                <option value="school">🏫 School/Education</option>
+                                <option value="hospital">🏥 Hospital/Clinic</option>
+                                <option value="temple">🛕 Temple/Place of Worship</option>
+                                <option value="well">💧 Water Well/Tank</option>
+                                <option value="road">🛤️ Road/Path</option>
+                                <option value="shop">🏪 Shop/Market</option>
+                                <option value="panchayat">🏛️ Gram Panchayat</option>
+                                <option value="bus_stop">🚏 Bus Stop</option>
+                                <option value="park">🌳 Public Park</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold text-muted small text-uppercase">Ward Area</label>
+                            <input type="text" name="ward" class="form-control border-light shadow-sm" placeholder="e.g., Ward 3">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold text-muted small text-uppercase">Latitude <span class="text-danger">*</span></label>
+                            <div class="input-group shadow-sm">
+                                <span class="input-group-text bg-white border-light"><i class="bi bi-compass"></i></span>
+                                <input type="number" name="latitude" id="latInput" class="form-control border-light" step="0.000001" required placeholder="11.0168">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold text-muted small text-uppercase">Longitude <span class="text-danger">*</span></label>
+                            <div class="input-group shadow-sm">
+                                <span class="input-group-text bg-white border-light"><i class="bi bi-compass"></i></span>
+                                <input type="number" name="longitude" id="lngInput" class="form-control border-light" step="0.000001" required placeholder="76.9558">
+                            </div>
+                        </div>
+                        <div class="col-12 text-center my-0">
+                            <small class="text-muted"><i class="bi bi-info-circle me-1"></i><i>Tip: You can click anywhere on the map to easily capture coordinates!</i></small>
+                        </div>
+                        
+                        <div class="col-12">
+                            <label class="form-label fw-bold text-muted small text-uppercase">Brief Description</label>
+                            <textarea name="description" class="form-control border-light shadow-sm" rows="2" placeholder="Details about this location..."></textarea>
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label fw-bold text-muted small text-uppercase">Full Address</label>
+                            <input type="text" name="address" class="form-control border-light shadow-sm" placeholder="Street layout or specific address details">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold text-muted small text-uppercase">Est. Population</label>
+                            <div class="input-group shadow-sm">
+                                <span class="input-group-text bg-white border-light"><i class="bi bi-people"></i></span>
+                                <input type="number" name="population_count" class="form-control border-light" min="0" value="0">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light border-0" style="border-radius: 0 0 var(--radius-xl) var(--radius-xl); padding:1rem 1.5rem;">
+                    <button type="button" class="btn btn-light border px-4" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary-custom px-4 rounded-pill shadow">
+                        <i class="bi bi-plus-lg me-1"></i> Register Location
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Reveal density bars smoothly
+    setTimeout(() => {
+        document.querySelectorAll('.density-bar .fill').forEach(el => {
+            el.style.width = el.getAttribute('data-width');
+        });
+    }, 500);
+
+    // Initial View (Tamil Nadu placeholder)
+    const defaultLat = 11.0168;
+    const defaultLng = 76.9558;
+
+    const map = L.map('villageMap', {
+        zoomControl: false // Replace default to move it beautifully
+    }).setView([defaultLat, defaultLng], 14);
+
+    L.control.zoom({ position: 'topright' }).addTo(map);
+
+    // Modern CartoDB Positron Map Tile
+    // It's clean, light, and beautifully showcases colorful markers
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+        subdomains: 'abcd',
+        maxZoom: 20
+    }).addTo(map);
+
+    // Premium UI Theme Definition
+    const catConfig = {
+        'house': { color: '#3b82f6', icon: 'bi-house-door-fill' },
+        'school': { color: '#10b981', icon: 'bi-building' },
+        'hospital': { color: '#ef4444', icon: 'bi-heart-pulse-fill' },
+        'temple': { color: '#f59e0b', icon: 'bi-bell-fill' },
+        'well': { color: '#06b6d4', icon: 'bi-droplet-fill' },
+        'panchayat': { color: '#8b5cf6', icon: 'bi-bank' },
+        'shop': { color: '#ec4899', icon: 'bi-shop' },
+        'bus_stop': { color: '#6366f1', icon: 'bi-signpost-2-fill' },
+        'park': { color: '#22c55e', icon: 'bi-tree-fill' },
+        'road': { color: '#78716c', icon: 'bi-signpost-fill' }
+    };
+
+    const catEmoji = {
+        'house': '🏠', 'school': '🏫', 'hospital': '🏥', 'temple': '🛕',
+        'well': '💧', 'panchayat': '🏛️', 'shop': '🏪', 'bus_stop': '🚏', 'park': '🌳', 'road': '🛤️'
+    };
+
+    const locations = {{ locations | tojson if locations else '[]' }};
+    const markers = [];
+
+    // Animated Custom Markers
+    const createPulseIcon = (color) => {
+        return L.divIcon({
+            className: 'custom-pulse-marker',
+            html: `
+                <div class="pulse-icon" style="--marker-color: ${color};">
+                    <div class="pulse-ring"></div>
+                    <div class="pulse-core"></div>
+                </div>
+            `,
+            iconSize: [40, 40],
+            iconAnchor: [20, 20],
+            popupAnchor: [0, -10]
+        });
+    };
+
+    locations.forEach(function(loc) {
+        const config = catConfig[loc.category] || { color: '#6b7280', icon: 'bi-geo-alt-fill' };
+        const emoji = catEmoji[loc.category] || '📍';
+        
+        const marker = L.marker([loc.latitude, loc.longitude], {
+            icon: createPulseIcon(config.color)
+        }).addTo(map);
+
+        // Build elegant popup
+        let content = `
+            <div style="min-width: 180px;">
+                <h6 style="margin: 0 0 5px 0; font-weight: 700; color: var(--text-primary); font-size: 14px;">
+                    ${emoji} ${loc.name}
+                </h6>
+                <span style="display:inline-block; padding:3px 8px; border-radius: 4px; background: ${config.color}20; color: ${config.color}; font-size: 11px; font-weight: 700; text-transform: capitalize; margin-bottom:8px;">
+                    ${loc.category.replace('_', ' ')}
+                </span>
+        `;
+        
+        if (loc.ward || loc.description || loc.population_count > 0) {
+            content += `<div style="font-size:12px; color:var(--text-secondary); border-top: 1px solid rgba(0,0,0,0.05); padding-top: 5px; margin-top: 3px;">`;
+            if (loc.ward) content += `<div style="margin-bottom: 2px;"><strong>Ward:</strong> ${loc.ward}</div>`;
+            if (loc.description) content += `<div style="margin-bottom: 2px;">${loc.description}</div>`;
+            if (loc.population_count > 0) content += `<div><strong><i class="bi bi-people-fill me-1"></i>Pop:</strong> ${loc.population_count}</div>`;
+            content += `</div>`;
+        }
+        
+        content += `</div>`;
+
+        marker.bindPopup(content, { autoClose: false, closeOnClick: true });
+        markers.push(marker);
+    });
+
+    if (markers.length > 0) {
+        const group = new L.featureGroup(markers);
+        map.fitBounds(group.getBounds().pad(0.15));
+    }
+
+    // Connect map click to coordinate inputs
+    map.on('click', function(e) {
+        const lat = e.latlng.lat.toFixed(6);
+        const lng = e.latlng.lng.toFixed(6);
+        
+        // Auto-fill form if modal gets opened
+        const latInput = document.getElementById('latInput');
+        const lngInput = document.getElementById('lngInput');
+        if (latInput && lngInput) {
+            latInput.value = lat;
+            lngInput.value = lng;
+        }
+
+        L.popup()
+            .setLatLng(e.latlng)
+            .setContent(`
+                <div class="text-center p-1">
+                    <strong class="text-primary d-block mb-1"><i class="bi bi-crosshair me-1"></i>Selected Point</strong>
+                    <div class="font-monospace small text-muted mb-2">${lat}, ${lng}</div>
+                    <button class="btn btn-sm btn-primary-custom w-100 py-1" onclick="var myModal = new bootstrap.Modal(document.getElementById('addLocationModal')); myModal.show();">
+                        Use Coordinates
+                    </button>
+                </div>
+            `)
+            .openOn(map);
+    });
+});
+</script>
+{% endblock %}

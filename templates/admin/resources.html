@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+
+{% block title %}Resource Monitoring - Admin{% endblock %}
+
+{% block content %}
+<div class="dashboard-header" style="margin-top: 60px;">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center flex-wrap">
+            <div>
+                <h2><i class="bi bi-speedometer me-2"></i>Resource Monitoring</h2>
+                <p>Track water, electricity, and waste management data</p>
+            </div>
+            <a href="{{ url_for('add_resource') }}" class="btn btn-outline-custom">
+                <i class="bi bi-plus-circle me-1"></i>Add Record
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="container dashboard-section">
+    <!-- Filter Bar -->
+    <div class="filter-bar">
+        <span class="filter-label"><i class="bi bi-funnel me-1"></i>Type:</span>
+        <a href="{{ url_for('admin_resources', type='all') }}"
+            class="filter-btn {% if resource_type == 'all' %}active{% endif %}">All</a>
+        <a href="{{ url_for('admin_resources', type='water') }}"
+            class="filter-btn {% if resource_type == 'water' %}active{% endif %}">
+            <i class="bi bi-droplet me-1"></i>Water
+        </a>
+        <a href="{{ url_for('admin_resources', type='electricity') }}"
+            class="filter-btn {% if resource_type == 'electricity' %}active{% endif %}">
+            <i class="bi bi-lightning me-1"></i>Electricity
+        </a>
+        <a href="{{ url_for('admin_resources', type='waste') }}"
+            class="filter-btn {% if resource_type == 'waste' %}active{% endif %}">
+            <i class="bi bi-recycle me-1"></i>Waste
+        </a>
+    </div>
+
+    <!-- Resource Charts -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-4">
+            <div class="chart-container" style="height: 280px;">
+                <h6><i class="bi bi-droplet-fill"></i> Water Usage (KL)</h6>
+                <canvas id="waterChart"></canvas>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="chart-container" style="height: 280px;">
+                <h6><i class="bi bi-lightning-fill"></i> Electricity (MWh)</h6>
+                <canvas id="electricityChart"></canvas>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="chart-container" style="height: 280px;">
+                <h6><i class="bi bi-recycle"></i> Waste Collection (Tonnes)</h6>
+                <canvas id="wasteChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Data Table -->
+    <div class="table-container">
+        <table class="table table-modern">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Type</th>
+                    <th>Area</th>
+                    <th>Usage</th>
+                    <th>Unit</th>
+                    <th>Month</th>
+                    <th>Year</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for resource in resources %}
+                <tr>
+                    <td>{{ resource.id }}</td>
+                    <td>
+                        {% if resource.resource_type == 'water' %}
+                        <i class="bi bi-droplet-fill text-info me-1"></i>
+                        {% elif resource.resource_type == 'electricity' %}
+                        <i class="bi bi-lightning-fill text-warning me-1"></i>
+                        {% else %}
+                        <i class="bi bi-recycle text-success me-1"></i>
+                        {% endif %}
+                        <span class="text-capitalize">{{ resource.resource_type }}</span>
+                    </td>
+                    <td>{{ resource.area }}</td>
+                    <td><strong>{{ resource.usage_value }}</strong></td>
+                    <td>{{ resource.unit }}</td>
+                    <td>{{ resource.month }}</td>
+                    <td>{{ resource.year }}</td>
+                </tr>
+                {% endfor %}
+                {% if not resources %}
+                <tr>
+                    <td colspan="7">
+                        <div class="empty-state"><i class="bi bi-inbox"></i>
+                            <h5>No Records</h5>
+                        </div>
+                    </td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Fetch resource data from API
+        function loadChart(canvasId, resourceType, color, label) {
+            fetch('/api/resources/' + resourceType)
+                .then(function (r) { return r.json(); })
+                .then(function (data) {
+                    const ctx = document.getElementById(canvasId);
+                    if (!ctx) return;
+                    const gradient = ctx.getContext('2d').createLinearGradient(0, 0, 0, 230);
+                    gradient.addColorStop(0, color.replace('1)', '0.3)'));
+                    gradient.addColorStop(1, color.replace('1)', '0.01)'));
+
+                    new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: data.labels ? data.labels.map(function (l) { return l.substring(0, 3); }) : [],
+                            datasets: [{
+                                label: label,
+                                data: data.values || [],
+                                borderColor: color,
+                                backgroundColor: gradient,
+                                fill: true,
+                                tension: 0.4,
+                                borderWidth: 2.5,
+                                pointRadius: 3,
+                                pointHoverRadius: 6,
+                                pointBackgroundColor: color
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: { legend: { display: false } },
+                            scales: {
+                                x: { grid: { display: false }, ticks: { font: { size: 10 } } },
+                                y: { grid: { color: 'rgba(0,0,0,0.04)' }, ticks: { font: { size: 10 } } }
+                            }
+                        }
+                    });
+                });
+        }
+
+        loadChart('waterChart', 'water', 'rgba(6, 148, 162, 1)', 'Water (KL)');
+        loadChart('electricityChart', 'electricity', 'rgba(245, 158, 11, 1)', 'Electricity (MWh)');
+        loadChart('wasteChart', 'waste', 'rgba(13, 159, 110, 1)', 'Waste (Tonnes)');
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}Panchayat Meetings{% endblock %}
+{% block content %}
+<div class="dashboard-header" style="margin-top: 60px;">
+    <div class="container">
+        <h2><i class="bi bi-calendar-event me-2"></i>Panchayat Meeting Updates</h2>
+        <p>View scheduled and completed panchayat meetings, agendas, and decisions</p>
+    </div>
+</div>
+<div class="container dashboard-section">
+    {% for m in meetings %}
+    <div class="card-modern mb-3 p-4">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+            <div>
+                <h5 style="font-weight:700;">{{ m.title }}</h5>
+                <div class="d-flex gap-3 flex-wrap" style="font-size:0.85rem; color:var(--text-muted);">
+                    <span><i class="bi bi-calendar3 me-1"></i>{{ m.meeting_date.strftime('%d %b %Y') }}</span>
+                    {% if m.meeting_time %}<span><i class="bi bi-clock me-1"></i>{{ m.meeting_time }}</span>{% endif %}
+                    <span><i class="bi bi-geo-alt me-1"></i>{{ m.venue }}</span>
+                    {% if m.attendees_count > 0 %}<span><i class="bi bi-people me-1"></i>{{ m.attendees_count }}
+                        Attendees</span>{% endif %}
+                </div>
+            </div>
+            <span
+                class="badge {% if m.status == 'completed' %}bg-success{% elif m.status == 'scheduled' %}bg-primary{% else %}bg-secondary{% endif %}">{{
+                m.status.title() }}</span>
+        </div>
+        <hr style="border-color:var(--border-color); margin:1rem 0;">
+        <div class="row g-3">
+            <div class="col-md-6">
+                <h6 style="font-weight:700;"><i class="bi bi-list-check me-1 text-primary"></i>Agenda</h6>
+                <p style="font-size:0.9rem; white-space:pre-line;">{{ m.agenda }}</p>
+            </div>
+            {% if m.decisions %}
+            <div class="col-md-6">
+                <h6 style="font-weight:700;"><i class="bi bi-check-circle me-1 text-success"></i>Decisions</h6>
+                <p style="font-size:0.9rem; white-space:pre-line;">{{ m.decisions }}</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+    {% if not meetings %}
+    <div class="empty-state"><i class="bi bi-calendar-x"></i>
+        <h5>No Meetings Scheduled</h5>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

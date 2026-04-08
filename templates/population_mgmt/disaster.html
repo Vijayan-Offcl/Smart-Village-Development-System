@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% block title %}Disaster & Emergency Data - Smart Village{% endblock %}
+{% block content %}
+<section class="dashboard-header" style="margin-top: 60px; background: linear-gradient(135deg, #dc2626, #b91c1c) !important;">
+    <div class="container"><h2><i class="bi bi-exclamation-triangle-fill me-2"></i>Disaster & Emergency Population Data</h2><p>Critical population data for emergency planning and rescue operations</p></div>
+</section>
+<div class="container" style="padding-bottom: 3rem;">
+    <!-- Critical Stats -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3"><div class="pop-stat-card" style="border-left: 4px solid #dc2626;"><div class="pop-stat-icon" style="background: rgba(220,38,38,0.1); color: #dc2626;"><i class="bi bi-people-fill"></i></div><div class="pop-stat-info"><h3>{{ data.total }}</h3><p>Total Population</p></div></div></div>
+        <div class="col-md-3"><div class="pop-stat-card" style="border-left: 4px solid #f59e0b;"><div class="pop-stat-icon" style="background: rgba(245,158,11,0.1); color: #f59e0b;"><i class="bi bi-emoji-smile-fill"></i></div><div class="pop-stat-info"><h3>{{ data.children }}</h3><p>Children (≤14)</p></div></div></div>
+        <div class="col-md-3"><div class="pop-stat-card" style="border-left: 4px solid #8b5cf6;"><div class="pop-stat-icon" style="background: rgba(139,92,246,0.1); color: #8b5cf6;"><i class="bi bi-person-walking"></i></div><div class="pop-stat-info"><h3>{{ data.elderly }}</h3><p>Elderly (60+)</p></div></div></div>
+        <div class="col-md-3"><div class="pop-stat-card" style="border-left: 4px solid #ec4899;"><div class="pop-stat-icon" style="background: rgba(236,72,153,0.1); color: #ec4899;"><i class="bi bi-heart-pulse-fill"></i></div><div class="pop-stat-info"><h3>{{ data.pregnant }}</h3><p>Pregnant Women</p></div></div></div>
+    </div>
+    <div class="row g-3 mb-4">
+        <div class="col-md-3"><div class="card-modern p-3 text-center"><h4 class="fw-bold text-danger">{{ data.disabled }}</h4><small>Disabled Persons</small></div></div>
+        <div class="col-md-3"><div class="card-modern p-3 text-center"><h4 class="fw-bold text-warning">{{ data.infants }}</h4><small>Infants (≤5)</small></div></div>
+        <div class="col-md-3"><div class="card-modern p-3 text-center"><h4 class="fw-bold text-primary">{{ data.families }}</h4><small>Total Families</small></div></div>
+        <div class="col-md-3"><div class="card-modern p-3 text-center"><h4 class="fw-bold text-info">{{ data.bpl_families }}</h4><small>BPL Families</small></div></div>
+    </div>
+
+    <!-- Ward Breakdown -->
+    <div class="card-modern p-3 mb-4">
+        <h6 class="fw-bold mb-3"><i class="bi bi-geo-alt-fill text-danger me-2"></i>Ward-wise Emergency Breakdown</h6>
+        <div class="table-responsive">
+            <table class="table table-sm table-modern mb-0">
+                <thead><tr><th>Ward</th><th>Total</th><th>Children</th><th>Elderly</th><th>Disabled</th><th>Priority</th></tr></thead>
+                <tbody>
+                    {% for ward, wd in ward_data.items() %}
+                    <tr>
+                        <td><strong>{{ ward }}</strong></td>
+                        <td>{{ wd.total }}</td>
+                        <td>{{ wd.children }}</td>
+                        <td>{{ wd.elderly }}</td>
+                        <td>{{ wd.disabled }}</td>
+                        <td>
+                            {% set vuln = wd.children + wd.elderly + wd.disabled %}
+                            <span class="badge bg-{{ 'danger' if vuln > 20 else ('warning' if vuln > 10 else 'success') }}-subtle text-{{ 'danger' if vuln > 20 else ('warning' if vuln > 10 else 'success') }}">
+                                {{ 'HIGH' if vuln > 20 else ('MEDIUM' if vuln > 10 else 'LOW') }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Create Snapshot -->
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card-modern p-3">
+                <h6 class="fw-bold mb-3"><i class="bi bi-camera-fill text-primary me-2"></i>Create Emergency Snapshot</h6>
+                <form method="POST" action="{{ url_for('pop_mgmt.create_disaster_snapshot') }}">
+                    <div class="row g-3">
+                        <div class="col-8"><input type="text" name="snapshot_name" class="form-control" placeholder="Snapshot name" required></div>
+                        <div class="col-4"><select name="emergency_type" class="form-select"><option value="flood">Flood</option><option value="cyclone">Cyclone</option><option value="earthquake">Earthquake</option><option value="fire">Fire</option><option value="other">Other</option></select></div>
+                        <div class="col-12"><textarea name="remarks" class="form-control" rows="2" placeholder="Remarks..."></textarea></div>
+                        <div class="col-12"><button type="submit" class="btn btn-danger w-100"><i class="bi bi-camera me-1"></i>Create Snapshot</button></div>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card-modern p-3">
+                <h6 class="fw-bold mb-3"><i class="bi bi-clock-history text-info me-2"></i>Previous Snapshots</h6>
+                {% if snapshots %}
+                {% for s in snapshots %}
+                <div class="pop-event-item">
+                    <div class="pop-event-icon" style="background: rgba(220,38,38,0.1); color: #dc2626;"><i class="bi bi-camera"></i></div>
+                    <div>
+                        <strong>{{ s.snapshot_name }}</strong>
+                        <span class="badge bg-danger-subtle text-danger ms-1">{{ s.emergency_type or 'General' }}</span>
+                        <br><small class="text-muted">{{ s.snapshot_date.strftime('%d %b %Y %H:%M') }} • Pop: {{ s.total_population }}</small>
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}<p class="text-muted text-center py-3 mb-0">No snapshots yet.</p>{% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

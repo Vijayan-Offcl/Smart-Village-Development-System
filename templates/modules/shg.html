@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}Self-Help Groups{% endblock %}
+{% block content %}
+<div class="dashboard-header" style="margin-top: 60px;">
+    <div class="container">
+        <h2><i class="bi bi-people me-2"></i>Self-Help Groups (SHGs)</h2>
+        <p>Community-based savings and livelihood groups</p>
+    </div>
+</div>
+<div class="container dashboard-section">
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon green"><i class="bi bi-people-fill"></i></div>
+                <div class="stat-info">
+                    <h4 data-counter="{{ shgs|length }}">0</h4>
+                    <p>Active Groups</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon blue"><i class="bi bi-person-fill"></i></div>
+                <div class="stat-info">
+                    <h4 data-counter="{{ total_members }}">0</h4>
+                    <p>Total Members</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon amber"><i class="bi bi-piggy-bank-fill"></i></div>
+                <div class="stat-info">
+                    <h4>₹{{ total_savings|int }}</h4>
+                    <p>Total Savings</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row g-3">
+        {% for s in shgs %}
+        <div class="col-lg-4 col-md-6">
+            <div class="card-modern p-4">
+                <span class="badge bg-success bg-opacity-10 text-success mb-2">{{ s.group_type.title() }}</span>
+                <h5 class="fw-bold">{{ s.name }}</h5>
+                <div style="font-size:0.85rem;color:var(--text-muted);">
+                    {% if s.leader_name %}<p class="mb-1"><i class="bi bi-person-circle me-1"></i>Leader: {{
+                        s.leader_name }}</p>{% endif %}
+                    <p class="mb-1"><i class="bi bi-people me-1"></i>{{ s.members_count }} Members</p>
+                    <p class="mb-1"><i class="bi bi-piggy-bank me-1"></i>Monthly: ₹{{ s.monthly_saving|int }} | Total:
+                        ₹{{ s.total_savings|int }}</p>
+                    {% if s.loan_amount > 0 %}<p class="mb-1"><i class="bi bi-cash-stack me-1"></i>Loan: ₹{{
+                        s.loan_amount|int }}</p>{% endif %}
+                    {% if s.activity %}<p class="mb-0"><i class="bi bi-briefcase me-1"></i>{{ s.activity }}</p>{% endif
+                    %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

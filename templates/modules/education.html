@@ -1,0 +1,264 @@
+{% extends 'base.html' %}
+{% block title %}Village Education Portal - Smart Village{% endblock %}
+{% block content %}
+<style>
+.edu-hero { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white; padding: 2.5rem 0; margin-top: 60px; }
+.edu-hero h2 { font-weight: 800; margin-bottom: 0.3rem; }
+.feature-action-card { background: white; border-radius: var(--radius-lg); box-shadow: var(--shadow-md); border: 1px solid rgba(0,0,0,0.06); overflow: hidden; transition: transform 0.25s, box-shadow 0.25s; height: 100%; }
+.feature-action-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+.fac-header { padding: 1.2rem 1.5rem; display: flex; align-items: center; gap: 1rem; }
+.fac-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; color: white; flex-shrink: 0; }
+.fac-body { padding: 0 1.5rem 1.5rem; }
+.btn-action { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.45rem 1rem; border-radius: 8px; font-size: 0.85rem; font-weight: 600; text-decoration: none; transition: all 0.2s; }
+.btn-action-primary { background: linear-gradient(135deg,#f59e0b,#d97706); color: white; border: none; }
+.btn-action-primary:hover { opacity: 0.9; color: white; }
+.btn-action-outline { background: transparent; color: #d97706; border: 1.5px solid #d97706; }
+.btn-action-outline:hover { background: #d97706; color: white; }
+.info-badge { display: inline-block; font-size: 0.75rem; padding: 0.2rem 0.6rem; border-radius: 20px; font-weight: 600; margin-bottom: 0.5rem; }
+.quick-nav { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 2rem; }
+.quick-nav a { padding: 0.5rem 1rem; border-radius: 30px; background: rgba(245,158,11,0.1); border: 1.5px solid rgba(245,158,11,0.3); color: #92400e; font-weight: 600; font-size: 0.85rem; text-decoration: none; transition: all 0.2s; }
+.quick-nav a:hover { background: #f59e0b; color: white; border-color: #f59e0b; }
+</style>
+
+<div class="edu-hero">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <h2><i class="bi bi-mortarboard-fill me-2"></i>📚 Village Education Portal</h2>
+                <p class="mb-0" style="opacity:0.88;">Online learning • School info • Scholarships • Skill development</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{{ url_for('modules.modules_hub') }}" class="btn btn-light btn-sm"><i class="bi bi-grid me-1"></i>All Modules</a>
+                {% if current_user.is_authenticated %}
+                <a href="{{ url_for('new_complaint') }}" class="btn btn-warning btn-sm" style="background:#fff;color:#d97706;border:none;"><i class="bi bi-chat me-1"></i>Submit Issue</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container dashboard-section">
+    <!-- Quick Navigation -->
+    <div class="quick-nav">
+        <a href="#online-learning"><i class="bi bi-laptop me-1"></i>Online Learning</a>
+        <a href="#school-info"><i class="bi bi-building me-1"></i>Schools</a>
+        <a href="#scholarships"><i class="bi bi-award me-1"></i>Scholarships</a>
+        <a href="#attendance"><i class="bi bi-clipboard-check me-1"></i>Attendance</a>
+        <a href="#results"><i class="bi bi-file-text me-1"></i>Results</a>
+        <a href="#skill-courses"><i class="bi bi-tools me-1"></i>Skill Courses</a>
+        <a href="#library"><i class="bi bi-book-half me-1"></i>Library</a>
+        <a href="#complaints"><i class="bi bi-exclamation-circle me-1"></i>Complaints</a>
+    </div>
+
+    <div class="row g-4">
+
+        <!-- 1. Online Learning Access -->
+        <div class="col-lg-4 col-md-6" id="online-learning">
+            <div class="feature-action-card">
+                <div class="fac-header" style="background:linear-gradient(135deg,#dbeafe,#eff6ff);">
+                    <div class="fac-icon" style="background:linear-gradient(135deg,#3b82f6,#1d4ed8);"><i class="bi bi-laptop"></i></div>
+                    <div>
+                        <div class="info-badge" style="background:#dbeafe;color:#1d4ed8;">Digital Learning</div>
+                        <h6 class="mb-0 fw-bold">Online Learning Access</h6>
+                    </div>
+                </div>
+                <div class="fac-body">
+                    <p style="font-size:0.88rem;color:var(--text-muted);" class="mb-3">Students can access digital lessons and videos from government and NGO education portals.</p>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <a href="{{ url_for('modules.study_materials') }}" class="btn-action btn-action-primary"><i class="bi bi-play-circle"></i> Study Materials</a>
+                        <a href="https://diksha.gov.in" target="_blank" class="btn-action btn-action-outline"><i class="bi bi-box-arrow-up-right"></i> DIKSHA Portal</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. School Information -->
+        <div class="col-lg-4 col-md-6" id="school-info">
+            <div class="feature-action-card">
+                <div class="fac-header" style="background:linear-gradient(135deg,#d1fae5,#ecfdf5);">
+                    <div class="fac-icon" style="background:linear-gradient(135deg,#10b981,#047857);"><i class="bi bi-building"></i></div>
+                    <div>
+                        <div class="info-badge" style="background:#d1fae5;color:#065f46;">Schools Nearby</div>
+                        <h6 class="mb-0 fw-bold">School Information</h6>
+                    </div>
+                </div>
+                <div class="fac-body">
+                    <p style="font-size:0.88rem;color:var(--text-muted);" class="mb-3">Details of nearby schools, teachers, courses, and admission timelines.</p>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6"><div class="card-modern p-2 text-center"><div class="fw-bold" style="color:#10b981;font-size:1.2rem;">3</div><small class="text-muted">Primary Schools</small></div></div>
+                        <div class="col-6"><div class="card-modern p-2 text-center"><div class="fw-bold" style="color:#3b82f6;font-size:1.2rem;">2</div><small class="text-muted">High Schools</small></div></div>
+                    </div>
+                    <div style="font-size:0.85rem;">
+                        <p class="mb-1"><i class="bi bi-geo-alt me-1 text-success"></i><strong>Village Govt. School</strong> – Ward 2</p>
+                        <p class="mb-1"><i class="bi bi-person-fill me-1 text-primary"></i>Principal: Mr. Rajan Kumar</p>
+                        <p class="mb-0"><i class="bi bi-telephone me-1 text-info"></i>Contact: 94XXX-XXXXX</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Scholarship Notifications -->
+        <div class="col-lg-4 col-md-6" id="scholarships">
+            <div class="feature-action-card">
+                <div class="fac-header" style="background:linear-gradient(135deg,#fef3c7,#fffbeb);">
+                    <div class="fac-icon" style="background:linear-gradient(135deg,#f59e0b,#d97706);"><i class="bi bi-award-fill"></i></div>
+                    <div>
+                        <div class="info-badge" style="background:#fef3c7;color:#92400e;">Govt Scholarships</div>
+                        <h6 class="mb-0 fw-bold">Scholarship Notifications</h6>
+                    </div>
+                </div>
+                <div class="fac-body">
+                    <p style="font-size:0.88rem;color:var(--text-muted);" class="mb-2">Government scholarship alerts, application deadlines, and status tracking.</p>
+                    <div class="alert alert-warning py-2 mb-3" style="font-size:0.82rem;border-radius:8px;"><i class="bi bi-bell-fill me-1"></i>NSP Scholarship open till <strong>March 31</strong></div>
+                    <a href="{{ url_for('modules.scholarships') }}" class="btn-action btn-action-primary w-100 justify-content-center"><i class="bi bi-arrow-right-circle"></i> Apply / Track Now</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. Student Attendance Tracking -->
+        <div class="col-lg-4 col-md-6" id="attendance">
+            <div class="feature-action-card">
+                <div class="fac-header" style="background:linear-gradient(135deg,#fce7f3,#fdf2f8);">
+                    <div class="fac-icon" style="background:linear-gradient(135deg,#ec4899,#be185d);"><i class="bi bi-clipboard-check"></i></div>
+                    <div>
+                        <div class="info-badge" style="background:#fce7f3;color:#9d174d;">For Parents</div>
+                        <h6 class="mb-0 fw-bold">Student Attendance Tracking</h6>
+                    </div>
+                </div>
+                <div class="fac-body">
+                    <p style="font-size:0.88rem;color:var(--text-muted);" class="mb-3">Parents can view their child's daily attendance record and absence notifications.</p>
+                    <!-- Demo attendance widget -->
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1"><small class="fw-bold">This Month's Attendance</small><small class="text-muted">82%</small></div>
+                        <div class="progress" style="height:8px;"><div class="progress-bar" style="width:82%;background:linear-gradient(90deg,#10b981,#059669);"></div></div>
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-6"><div class="card-modern p-2 text-center"><div class="fw-bold text-success">18</div><small class="text-muted">Present</small></div></div>
+                        <div class="col-6"><div class="card-modern p-2 text-center"><div class="fw-bold text-danger">4</div><small class="text-muted">Absent</small></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. Exam Results Portal -->
+        <div class="col-lg-4 col-md-6" id="results">
+            <div class="feature-action-card">
+                <div class="fac-header" style="background:linear-gradient(135deg,#ede9fe,#f5f3ff);">
+                    <div class="fac-icon" style="background:linear-gradient(135deg,#8b5cf6,#6d28d9);"><i class="bi bi-file-earmark-bar-graph"></i></div>
+                    <div>
+                        <div class="info-badge" style="background:#ede9fe;color:#5b21b6;">Results Portal</div>
+                        <h6 class="mb-0 fw-bold">Exam Results Portal</h6>
+                    </div>
+                </div>
+                <div class="fac-body">
+                    <p style="font-size:0.88rem;color:var(--text-muted);" class="mb-3">Students can check their exam marks, grades, and report cards online.</p>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <a href="https://tnresults.nic.in" target="_blank" class="btn-action btn-action-primary"><i class="bi bi-box-arrow-up-right"></i> TN Results</a>
+                        <a href="https://cbseresults.nic.in" target="_blank" class="btn-action btn-action-outline"><i class="bi bi-box-arrow-up-right"></i> CBSE Results</a>
+                    </div>
+                    <small class="text-muted d-block mt-2"><i class="bi bi-info-circle me-1"></i>Results are published after board announcements.</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- 6. Skill Development Courses -->
+        <div class="col-lg-4 col-md-6" id="skill-courses">
+            <div class="feature-action-card">
+                <div class="fac-header" style="background:linear-gradient(135deg,#dcfce7,#f0fdf4);">
+                    <div class="fac-icon" style="background:linear-gradient(135deg,#22c55e,#16a34a);"><i class="bi bi-tools"></i></div>
+                    <div>
+                        <div class="info-badge" style="background:#dcfce7;color:#166534;">Skill India</div>
+                        <h6 class="mb-0 fw-bold">Skill Development Courses</h6>
+                    </div>
+                </div>
+                <div class="fac-body">
+                    <p style="font-size:0.88rem;color:var(--text-muted);" class="mb-2">Agriculture, computer training, tailoring, electrician, and more.</p>
+                    {% if courses %}
+                    {% for c in courses[:3] %}
+                    <div class="d-flex justify-content-between align-items-center mb-1 p-2 card-modern">
+                        <span style="font-size:0.82rem;font-weight:600;">{{ c.title }}</span>
+                        <span class="badge bg-success">{{ 'FREE' if c.is_free else '₹'+c.fee|string }}</span>
+                    </div>
+                    {% endfor %}
+                    {% else %}
+                    <div class="card-modern p-2 text-center mb-2"><small class="text-muted">Courses available soon. Check back!</small></div>
+                    {% endif %}
+                    <a href="{{ url_for('modules.skill_courses') }}" class="btn-action btn-action-primary mt-2"><i class="bi bi-arrow-right"></i> Browse All Courses</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 7. Village Library System -->
+        <div class="col-lg-4 col-md-6" id="library">
+            <div class="feature-action-card">
+                <div class="fac-header" style="background:linear-gradient(135deg,#fef9c3,#fefce8);">
+                    <div class="fac-icon" style="background:linear-gradient(135deg,#eab308,#ca8a04);"><i class="bi bi-book-half"></i></div>
+                    <div>
+                        <div class="info-badge" style="background:#fef9c3;color:#713f12;">Village Library</div>
+                        <h6 class="mb-0 fw-bold">Village Library System</h6>
+                    </div>
+                </div>
+                <div class="fac-body">
+                    <p style="font-size:0.88rem;color:var(--text-muted);" class="mb-3">View available books in the village library. Browse by subject.</p>
+                    <div class="row g-2 mb-3">
+                        <div class="col-4 text-center"><div class="fw-bold text-warning" style="font-size:1.1rem;">342</div><small class="text-muted">Total Books</small></div>
+                        <div class="col-4 text-center"><div class="fw-bold text-success" style="font-size:1.1rem;">287</div><small class="text-muted">Available</small></div>
+                        <div class="col-4 text-center"><div class="fw-bold text-danger" style="font-size:1.1rem;">55</div><small class="text-muted">Issued</small></div>
+                    </div>
+                    <p style="font-size:0.82rem;"><i class="bi bi-clock me-1 text-muted"></i>Library Hours: <strong>9AM – 5PM</strong> (Mon–Sat)</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 8. Education Complaint -->
+        <div class="col-lg-4 col-md-6" id="complaints">
+            <div class="feature-action-card">
+                <div class="fac-header" style="background:linear-gradient(135deg,#fee2e2,#fef2f2);">
+                    <div class="fac-icon" style="background:linear-gradient(135deg,#ef4444,#dc2626);"><i class="bi bi-exclamation-circle"></i></div>
+                    <div>
+                        <div class="info-badge" style="background:#fee2e2;color:#991b1b;">Report Issue</div>
+                        <h6 class="mb-0 fw-bold">Education Complaint / Request</h6>
+                    </div>
+                </div>
+                <div class="fac-body">
+                    <p style="font-size:0.88rem;color:var(--text-muted);" class="mb-3">Report teacher shortage, school infrastructure issues, or request new courses.</p>
+                    {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('new_complaint') }}" class="btn-action btn-action-primary w-100 justify-content-center"><i class="bi bi-send-fill"></i> Submit Complaint</a>
+                    {% else %}
+                    <a href="{{ url_for('login') }}" class="btn-action btn-action-primary w-100 justify-content-center"><i class="bi bi-box-arrow-in-right"></i> Login to Report</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Study Materials Section -->
+    {% if materials %}
+    <div class="mt-5">
+        <h5 class="fw-bold mb-3"><i class="bi bi-book text-primary me-2"></i>Latest Study Materials</h5>
+        <div class="row g-3">
+            {% for m in materials %}
+            <div class="col-lg-3 col-md-4 col-6">
+                <div class="card-modern p-3">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <div style="width:36px;height:36px;border-radius:8px;background:{% if m.material_type=='video' %}linear-gradient(135deg,#fee2e2,#fecaca){% elif m.material_type=='pdf' %}linear-gradient(135deg,#dbeafe,#bfdbfe){% else %}linear-gradient(135deg,#d1fae5,#a7f3d0){% endif %};display:flex;align-items:center;justify-content:center;">
+                            <i class="bi bi-{% if m.material_type=='video' %}play-circle-fill text-danger{% elif m.material_type=='pdf' %}file-pdf-fill text-primary{% else %}journal-text text-success{% endif %}"></i>
+                        </div>
+                        <div style="flex:1;min-width:0;">
+                            <div class="fw-bold" style="font-size:0.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ m.title }}</div>
+                            <small class="text-muted">{{ m.subject }} • Grade {{ m.grade }}</small>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span class="badge bg-primary bg-opacity-10 text-primary">{{ m.material_type.upper() }}</span>
+                        <small class="text-muted"><i class="bi bi-eye me-1"></i>{{ m.views_count }}</small>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

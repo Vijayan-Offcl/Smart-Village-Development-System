@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Resource Record - Admin{% endblock %}
+
+{% block content %}
+<div class="dashboard-header" style="margin-top: 60px;">
+    <div class="container">
+        <h2><i class="bi bi-plus-circle me-2"></i>Add Resource Record</h2>
+        <p>Record new resource usage data</p>
+    </div>
+</div>
+
+<div class="container dashboard-section">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="form-modern">
+                <form method="POST" class="needs-validation" novalidate>
+                    <div class="mb-3">
+                        <label class="form-label-custom" for="resource_type">Resource Type *</label>
+                        <select class="form-select" id="resource_type" name="resource_type" required
+                            style="border: 1.5px solid var(--border-color); border-radius: var(--radius-md); padding: 0.7rem 1rem;">
+                            <option value="">Select type...</option>
+                            <option value="water">💧 Water</option>
+                            <option value="electricity">⚡ Electricity</option>
+                            <option value="waste">♻️ Waste</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label-custom" for="area">Area / Sector</label>
+                        <input type="text" class="form-control" id="area" name="area" value="Village Total"
+                            placeholder="e.g., Village Total, Ward 1"
+                            style="border: 1.5px solid var(--border-color); border-radius: var(--radius-md); padding: 0.7rem 1rem;">
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label-custom" for="usage_value">Usage Value *</label>
+                            <input type="number" step="0.01" class="form-control" id="usage_value" name="usage_value"
+                                required placeholder="e.g., 450"
+                                style="border: 1.5px solid var(--border-color); border-radius: var(--radius-md); padding: 0.7rem 1rem;">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label-custom" for="unit">Unit *</label>
+                            <select class="form-select" id="unit" name="unit" required
+                                style="border: 1.5px solid var(--border-color); border-radius: var(--radius-md); padding: 0.7rem 1rem;">
+                                <option value="KL">KL (Kiloliters)</option>
+                                <option value="MWh">MWh (Megawatt hours)</option>
+                                <option value="Tonnes">Tonnes</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label-custom" for="month">Month *</label>
+                            <select class="form-select" id="month" name="month" required
+                                style="border: 1.5px solid var(--border-color); border-radius: var(--radius-md); padding: 0.7rem 1rem;">
+                                <option value="January">January</option>
+                                <option value="February">February</option>
+                                <option value="March">March</option>
+                                <option value="April">April</option>
+                                <option value="May">May</option>
+                                <option value="June">June</option>
+                                <option value="July">July</option>
+                                <option value="August">August</option>
+                                <option value="September">September</option>
+                                <option value="October">October</option>
+                                <option value="November">November</option>
+                                <option value="December">December</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label-custom" for="year">Year *</label>
+                            <input type="number" class="form-control" id="year" name="year" required value="2025"
+                                min="2020" max="2030"
+                                style="border: 1.5px solid var(--border-color); border-radius: var(--radius-md); padding: 0.7rem 1rem;">
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary-custom"><i class="bi bi-check-lg me-1"></i>Add
+                            Record</button>
+                        <a href="{{ url_for('admin_resources') }}" class="btn btn-secondary"
+                            style="border-radius: var(--radius-md);">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

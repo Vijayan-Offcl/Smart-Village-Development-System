@@ -1,0 +1,261 @@
+{% extends 'base.html' %}
+{% block title %}Employment & Business - Smart Village{% endblock %}
+
+{% block extra_css %}
+<style>
+/* Premium Employment & Business CSS */
+.emp-hero {
+    position: relative;
+    padding: 85px 0 65px;
+    background: linear-gradient(135deg, #1e1b4b 0%, #4338ca 50%, #2e1065 100%);
+    color: white;
+    margin-top: 56px;
+    border-radius: 0 0 40px 40px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+    overflow: hidden;
+}
+.emp-blob-1 { position: absolute; top: -10%; left: -5%; width: 450px; height: 450px; background: rgba(139, 92, 246, 0.4); filter: blur(90px); border-radius: 50%; animation: floatBlob 12s infinite ease-in-out; }
+.emp-blob-2 { position: absolute; bottom: -20%; right: -5%; width: 500px; height: 500px; background: rgba(236, 72, 153, 0.3); filter: blur(100px); border-radius: 50%; animation: floatBlob 15s infinite ease-in-out reverse; }
+
+@keyframes floatBlob {
+    0%, 100% { transform: translateY(0) scale(1) rotate(0deg); }
+    50% { transform: translateY(-40px) scale(1.05) rotate(10deg); }
+}
+
+/* Shortcuts */
+.emp-action-card {
+    background: var(--bs-body-bg);
+    border: 1px solid var(--bs-border-color-translucent);
+    border-radius: 20px;
+    padding: 30px 20px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center;
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+    text-decoration: none !important;
+    color: var(--bs-body-color) !important;
+    position: relative;
+    overflow: hidden;
+    height: 100%;
+}
+.emp-action-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 40px color-mix(in srgb, var(--act-color) 25%, transparent);
+    border-color: var(--act-color);
+}
+.emp-action-icon {
+    width: 70px; height: 70px; border-radius: 20px;
+    background: color-mix(in srgb, var(--act-color) 12%, transparent);
+    color: var(--act-color); font-size: 2.2rem;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 20px;
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.emp-action-card:hover .emp-action-icon {
+    transform: scale(1.1);
+    background: var(--act-color); color: white;
+    box-shadow: 0 10px 20px color-mix(in srgb, var(--act-color) 40%, transparent);
+}
+.emp-action-card h6 { font-weight: 800; font-size: 1.1rem; margin: 0; }
+.emp-action-card small { font-size: 0.8rem; font-weight: 600; opacity: 0.65; margin-top: 5px; }
+
+/* Job Card */
+.job-card {
+    background: var(--bs-body-bg);
+    border: 1px solid var(--bs-border-color-translucent);
+    border-radius: 20px;
+    padding: 25px;
+    transition: all 0.3s ease;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+    height: 100%;
+    display: flex; flex-direction: column;
+}
+.job-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px rgba(99, 102, 241, 0.15);
+    border-color: #6366f1;
+}
+.job-type-badge {
+    padding: 6px 14px; border-radius: 50px; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px;
+    background: rgba(99, 102, 241, 0.1); color: #4338ca; border: 1px solid rgba(99, 102, 241, 0.2);
+    display: inline-block; margin-bottom: 15px; align-self: flex-start;
+}
+.job-card h5 { font-weight: 800; margin-bottom: 10px; font-size: 1.25rem; }
+.job-detail { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 8px; font-weight: 500; display: flex; align-items: center; gap: 8px; }
+.job-detail i { color: #8b5cf6; font-size: 1.1rem; }
+.salary-tag { font-weight: 700; color: #10b981; font-size: 1.05rem; margin-top: auto; padding-top: 15px; }
+
+/* Market Card */
+.market-card {
+    background: var(--bs-body-bg);
+    border: 1px solid var(--bs-border-color-translucent);
+    border-radius: 20px;
+    padding: 20px; text-align: center;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+    height: 100%; position: relative; overflow: hidden;
+}
+.market-card:hover { transform: translateY(-8px); box-shadow: 0 20px 40px rgba(245, 158, 11, 0.15); border-color: #f59e0b; }
+.market-icon {
+    width: 70px; height: 70px; margin: 0 auto 15px; border-radius: 18px;
+    background: linear-gradient(135deg, #fef3c7, #fde68a); color: #d97706;
+    display: flex; align-items: center; justify-content: center; font-size: 2rem;
+    box-shadow: 0 8px 15px rgba(217, 119, 6, 0.15);
+}
+.market-card h6 { font-weight: 800; font-size: 1.1rem; margin-bottom: 5px; }
+.market-category { background: rgba(0,0,0,0.04); padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); display: inline-block; margin-bottom: 15px; }
+.market-price { font-size: 1.3rem; font-weight: 800; color: #d97706; margin-bottom: 5px; }
+.market-seller { font-size: 0.85rem; font-weight: 600; opacity: 0.7; }
+
+.fade-up { opacity: 0; transform: translateY(30px); animation: fadeUpAnim 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.delay-1 { animation-delay: 0.1s; } .delay-2 { animation-delay: 0.2s; } .delay-3 { animation-delay: 0.3s; }
+@keyframes fadeUpAnim { to { opacity: 1; transform: translateY(0); } }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Premium Hero Section -->
+<section class="emp-hero">
+    <div class="emp-blob-1"></div>
+    <div class="emp-blob-2"></div>
+    <div class="container position-relative z-3">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div class="fade-up">
+                <span class="badge bg-white bg-opacity-25 text-white px-3 py-2 rounded-pill fw-semibold mb-3 border border-white border-opacity-25 shadow-sm" style="backdrop-filter: blur(10px);">
+                    <i class="bi bi-briefcase-fill text-warning me-1"></i> Economic Development
+                </span>
+                <h1 style="font-weight: 800; font-size: 3rem; letter-spacing: -1px; text-shadow: 0 4px 20px rgba(0,0,0,0.3); margin-bottom: 0.5rem;">
+                    Employment & Business
+                </h1>
+                <p style="font-size: 1.15rem; font-weight: 300; opacity: 0.9; max-width: 650px; line-height: 1.5; margin-bottom: 0;">
+                    Job vacancies • Self-Help Groups • Village marketplace • Business promotion
+                </p>
+            </div>
+            <div class="fade-up delay-1">
+                <a href="{{ url_for('modules.modules_hub') }}" class="btn btn-light rounded-pill px-4 fw-bold shadow">
+                    <i class="bi bi-grid-fill me-2"></i>All Modules
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container py-5" style="margin-top: -40px; position: relative; z-index: 10;">
+    
+    <!-- ═══ ACTION SHORTCUTS ═══ -->
+    <div class="row g-4 mb-5 fade-up delay-2">
+        <div class="col-xl-3 col-md-6">
+            <a href="{{ url_for('modules.job_listings') }}" class="emp-action-card" style="--act-color: #6366f1;">
+                <div class="emp-action-icon"><i class="bi bi-search"></i></div>
+                <h6>Browse Jobs</h6>
+                <small>Find latest local opportunities</small>
+            </a>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <a href="{{ url_for('modules.shg_management') }}" class="emp-action-card" style="--act-color: #10b981;">
+                <div class="emp-action-icon"><i class="bi bi-people-fill"></i></div>
+                <h6>Self-Help Groups</h6>
+                <small>Connect with village networks</small>
+            </a>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <a href="{{ url_for('modules.marketplace') }}" class="emp-action-card" style="--act-color: #f59e0b;">
+                <div class="emp-action-icon"><i class="bi bi-shop"></i></div>
+                <h6>Marketplace</h6>
+                <small>Buy and sell local goods</small>
+            </a>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="emp-action-card" style="--act-color: #ec4899; cursor: not-allowed; opacity: 0.85;">
+                <div class="emp-action-icon"><i class="bi bi-megaphone-fill"></i></div>
+                <h6>Business Promotion</h6>
+                <span class="badge bg-danger mt-2 rounded-pill px-3 shadow-sm">Coming Soon</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ LATEST JOB OPENINGS ═══ -->
+    <div class="d-flex align-items-center mb-4 fade-up delay-3">
+        <h4 style="font-weight: 800; margin:0;"><i class="bi bi-briefcase-fill text-primary me-2 shadow-sm"></i>Latest Job Openings</h4>
+        <div style="flex-grow: 1; height: 2px; background: linear-gradient(90deg, rgba(99,102,241,0.3) 0%, transparent 100%); margin-left: 1.5rem;"></div>
+    </div>
+    
+    <div class="row g-4 mb-5 fade-up delay-3">
+        {% for j in jobs[:6] %}
+        <div class="col-xl-4 col-md-6">
+            <div class="job-card">
+                <span class="job-type-badge">{{ j.job_type.replace('_',' ').title() }}</span>
+                <h5>{{ j.title }}</h5>
+                
+                <div class="job-detail"><i class="bi bi-building"></i> <span>{{ j.company }}</span></div>
+                <div class="job-detail"><i class="bi bi-geo-alt-fill"></i> <span>{{ j.location }}</span></div>
+                
+                <div class="d-flex align-items-center justify-content-between mt-3">
+                    <div class="salary-tag">
+                        {% if j.salary_range %}<i class="bi bi-currency-rupee me-1"></i>{{ j.salary_range }}{% else %}Pay Negotiable{% endif %}
+                    </div>
+                </div>
+                
+                <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+                    <span class="badge bg-dark bg-opacity-10 text-dark fw-bold px-3 py-2 rounded-pill">
+                        <i class="bi bi-person-plus-fill me-1"></i> {{ j.vacancies }} Opening{{ 's' if j.vacancies > 1 else '' }}
+                    </span>
+                    {% if j.last_date %}
+                    <span class="text-danger fw-bold" style="font-size: 0.85rem;">
+                        <i class="bi bi-alarm-fill me-1"></i> Apply by {{ j.last_date.strftime('%d %b') }}
+                    </span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        
+        {% if not jobs %}
+        <div class="col-12 text-center py-5">
+            <i class="bi bi-journal-x text-muted opacity-25" style="font-size: 3rem;"></i>
+            <h5 class="mt-3 fw-bold text-muted">No Job Openings Currently Available</h5>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- ═══ VILLAGE MARKETPLACE ═══ -->
+    {% if products %}
+    <div class="d-flex align-items-center mb-4 fade-up delay-3">
+        <h4 style="font-weight: 800; margin:0;"><i class="bi bi-basket3-fill text-warning me-2 shadow-sm"></i>Village Marketplace</h4>
+        <div style="flex-grow: 1; height: 2px; background: linear-gradient(90deg, rgba(245,158,11,0.3) 0%, transparent 100%); margin-left: 1.5rem;"></div>
+    </div>
+    
+    <div class="row g-4 mb-5 fade-up delay-3">
+        {% for p in products %}
+        <div class="col-xl-3 col-lg-4 col-6">
+            <div class="market-card">
+                <div class="market-icon">
+                    {% if p.category|lower == 'agriculture' %}
+                        <i class="bi bi-flower1"></i>
+                    {% elif p.category|lower == 'handicraft' %}
+                        <i class="bi bi-palette-fill"></i>
+                    {% elif p.category|lower == 'textile' %}
+                        <i class="bi bi-scissors"></i>
+                    {% elif p.category|lower == 'food' %}
+                        <i class="bi bi-egg-fried"></i>
+                    {% else %}
+                        <i class="bi bi-cart-fill"></i>
+                    {% endif %}
+                </div>
+                <h6>{{ p.name }}</h6>
+                <div class="market-category">{{ p.category }}</div>
+                
+                <div class="market-price">
+                    ₹{{ p.price }}<span style="font-size:0.8rem; font-weight:600; color:var(--text-muted);"> / {{ p.unit }}</span>
+                </div>
+                <div class="market-seller mt-2">
+                    <i class="bi bi-person-badge-fill me-1 opacity-50"></i>{{ p.seller_name }}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

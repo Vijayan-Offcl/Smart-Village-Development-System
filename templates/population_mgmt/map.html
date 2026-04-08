@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}GIS Map - Population{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+{% endblock %}
+{% block content %}
+<section class="dashboard-header" style="margin-top: 60px;">
+    <div class="container"><h2><i class="bi bi-map-fill me-2"></i>GIS Map Based Population System</h2><p>Visualize family locations and population density on an interactive map</p></div>
+</section>
+<div class="container-fluid" style="padding-bottom: 3rem;">
+    <div class="row g-3">
+        <div class="col-lg-9">
+            <div class="card-modern" style="overflow: hidden; border-radius: var(--radius-xl);">
+                <div id="populationMap" style="height: 550px; width: 100%;"></div>
+            </div>
+        </div>
+        <div class="col-lg-3">
+            <div class="card-modern p-3 mb-3">
+                <h6 class="fw-bold mb-3"><i class="bi bi-layers-fill text-primary me-2"></i>Ward Density</h6>
+                {% for ward, count in ward_density.items() %}
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="fw-semibold">{{ ward }}</span>
+                    <span class="badge bg-primary-subtle text-primary">{{ count }}</span>
+                </div>
+                <div class="progress mb-3" style="height: 5px;">
+                    {% set max_count = ward_density.values()|max if ward_density.values()|list|length > 0 else 1 %}
+                    <div class="progress-bar bg-primary" style="width: {{ (count / max_count * 100)|round }}%;"></div>
+                </div>
+                {% endfor %}
+                {% if not ward_density %}<p class="text-muted mb-0">No ward data</p>{% endif %}
+            </div>
+            <div class="card-modern p-3">
+                <h6 class="fw-bold mb-3"><i class="bi bi-info-circle me-2 text-info"></i>Map Legend</h6>
+                <div class="d-flex align-items-center gap-2 mb-2"><span style="width:12px;height:12px;border-radius:50%;background:#10b981;display:inline-block;"></span> <small>APL Family</small></div>
+                <div class="d-flex align-items-center gap-2 mb-2"><span style="width:12px;height:12px;border-radius:50%;background:#ef4444;display:inline-block;"></span> <small>BPL Family</small></div>
+                <div class="d-flex align-items-center gap-2"><span style="width:12px;height:12px;border-radius:50%;background:#3b82f6;display:inline-block;"></span> <small>Large Family (5+)</small></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const mapData = {{ map_data|safe }};
+    const map = L.map('populationMap').setView([11.1271, 78.6569], 13);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19, attribution: '© OpenStreetMap'
+    }).addTo(map);
+
+    if (mapData.length > 0) {
+        const bounds = [];
+        mapData.forEach(function(d) {
+            const color = d.status === 'BPL' ? '#ef4444' : (d.members >= 5 ? '#3b82f6' : '#10b981');
+            const marker = L.circleMarker([d.lat, d.lng], {
+                radius: Math.max(6, d.members * 2),
+                fillColor: color, color: color,
+                weight: 2, opacity: 0.8, fillOpacity: 0.5
+            }).addTo(map);
+            marker.bindPopup(`<strong>${d.family}</strong><br>Head: ${d.head}<br>Members: ${d.members}<br>Ward: ${d.ward}<br>Status: ${d.status}`);
+            bounds.push([d.lat, d.lng]);
+        });
+        if (bounds.length > 0) map.fitBounds(bounds, { padding: [30, 30] });
+    }
+});
+</script>
+{% endblock %}

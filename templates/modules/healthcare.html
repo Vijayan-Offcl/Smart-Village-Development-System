@@ -1,0 +1,269 @@
+{% extends 'base.html' %}
+{% block title %}Smart Healthcare{% endblock %}
+
+{% block extra_css %}
+<style>
+/* Premium Healthcare Aesthetics */
+.health-hero {
+    position: relative;
+    padding: 85px 0 65px;
+    background: linear-gradient(135deg, #0f172a 0%, #064e3b 100%);
+    color: white;
+    margin-top: 56px;
+    border-radius: 0 0 40px 40px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    overflow: hidden;
+}
+.health-blob-1 { position: absolute; top: -10%; left: -5%; width: 400px; height: 400px; background: rgba(16, 185, 129, 0.4); filter: blur(90px); border-radius: 50%; animation: floatBlob 10s infinite ease-in-out; }
+.health-blob-2 { position: absolute; bottom: -20%; right: -5%; width: 500px; height: 500px; background: rgba(59, 130, 246, 0.3); filter: blur(100px); border-radius: 50%; animation: floatBlob 12s infinite ease-in-out reverse; }
+
+@keyframes floatBlob {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-30px) scale(1.05); }
+}
+
+.health-action-card {
+    background: var(--bs-body-bg);
+    border: 1px solid var(--bs-border-color-translucent);
+    border-radius: 20px;
+    padding: 30px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+    text-decoration: none !important;
+    color: var(--bs-body-color) !important;
+    position: relative;
+    overflow: hidden;
+    height: 100%;
+}
+.health-action-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 40px color-mix(in srgb, var(--h-color) 25%, transparent);
+    border-color: var(--h-color);
+}
+.health-action-icon {
+    width: 70px; height: 70px;
+    border-radius: 20px;
+    background: color-mix(in srgb, var(--h-color) 12%, transparent);
+    color: var(--h-color);
+    font-size: 2.2rem;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 18px;
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.health-action-card:hover .health-action-icon {
+    transform: scale(1.1) rotate(5deg);
+    background: var(--h-color);
+    color: white;
+    box-shadow: 0 10px 20px color-mix(in srgb, var(--h-color) 40%, transparent);
+}
+.health-action-card h6 { font-weight: 800; font-size: 1.1rem; margin: 0; }
+
+.doctor-card {
+    background: var(--bs-body-bg);
+    border: 1px solid var(--bs-border-color-translucent);
+    border-radius: 24px;
+    padding: 25px;
+    transition: all 0.3s ease;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+.doctor-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.08);
+    border-color: rgba(59,130,246,0.5);
+}
+.doctor-avatar {
+    width: 65px; height: 65px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #3b82f6, #2563eb);
+    color: white;
+    font-size: 1.6rem;
+    display: flex; justify-content: center; align-items: center;
+    box-shadow: 0 8px 20px rgba(59,130,246,0.3);
+    flex-shrink: 0;
+}
+.doctor-spec {
+    font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700; color: #10b981;
+    background: rgba(16,185,129,0.1); padding: 5px 12px; border-radius: 20px; display: inline-block; margin-top: 6px;
+}
+.doc-detail-line { display: flex; align-items: flex-start; gap:10px; font-size: 0.9rem; margin-bottom: 10px; font-weight: 500; opacity: 0.85; }
+.doc-detail-line i { color: #3b82f6; font-size: 1.1rem; margin-top: -2px; }
+
+.fade-up {
+    opacity: 0;
+    transform: translateY(30px);
+    animation: fadeUpAnim 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.delay-1 { animation-delay: 0.1s; }
+.delay-2 { animation-delay: 0.2s; }
+.delay-3 { animation-delay: 0.3s; }
+.delay-4 { animation-delay: 0.4s; }
+
+@keyframes fadeUpAnim {
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.premium-table-wrapper {
+    background: var(--bs-body-bg);
+    border: 1px solid var(--bs-border-color-translucent);
+    border-radius: 24px;
+    padding: 5px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+    overflow: hidden;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Premium Hero Section -->
+<section class="health-hero">
+    <div class="health-blob-1"></div>
+    <div class="health-blob-2"></div>
+    <div class="container position-relative z-3">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div class="fade-up">
+                <span class="badge bg-white bg-opacity-25 text-white px-3 py-2 rounded-pill fw-semibold mb-3 border border-white border-opacity-25 shadow-sm" style="backdrop-filter: blur(10px);">
+                    <i class="bi bi-activity text-warning me-1"></i> Smart Health Matrix
+                </span>
+                <h1 style="font-weight: 800; font-size: 3rem; letter-spacing: -1px; text-shadow: 0 4px 20px rgba(0,0,0,0.3); margin-bottom: 0.5rem;">
+                    Smart Healthcare
+                </h1>
+                <p style="font-size: 1.15rem; font-weight: 300; opacity: 0.9; max-width: 650px; line-height: 1.5; margin-bottom: 0;">
+                    Online appointments • Telemedicine • Vaccination alerts • Comprehensive Health records
+                </p>
+            </div>
+            <div class="fade-up delay-1">
+                <a href="{{ url_for('modules.modules_hub') }}" class="btn btn-light rounded-pill px-4 fw-bold shadow">
+                    <i class="bi bi-grid-fill me-2"></i>All Modules
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container py-5" style="margin-top: -40px; position: relative; z-index: 10;">
+    <!-- ═══ ACTION TILES ═══ -->
+    <div class="row g-4 mb-5 fade-up delay-2">
+        {% set acts = [
+            {'url': 'modules.book_appointment', 'icon': 'calendar2-heart-fill', 'title': 'Book Appointment', 'color': '#3b82f6'},
+            {'url': 'modules.my_appointments', 'icon': 'journal-medical', 'title': 'My Appointments', 'color': '#10b981'},
+            {'url': 'modules.health_records', 'icon': 'clipboard2-pulse-fill', 'title': 'Health Records', 'color': '#8b5cf6'},
+            {'url': 'modules.vaccination_schedule', 'icon': 'shield-plus', 'title': 'Vaccinations', 'color': '#ef4444'}
+        ] %}
+        {% for a in acts %}
+        <div class="col-xl-3 col-md-6 col-6">
+            <a href="{{ url_for(a.url) }}" class="health-action-card" style="--h-color: {{ a.color }};">
+                <div class="health-action-icon"><i class="bi bi-{{ a.icon }}"></i></div>
+                <h6>{{ a.title }}</h6>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- ═══ DOCTORS GRID ═══ -->
+    <div class="d-flex align-items-center mb-4 fade-up delay-3">
+        <h4 style="font-weight: 800; margin:0;"><i class="bi bi-person-hearts text-primary me-2"></i>Available Specialists</h4>
+        <div style="flex-grow: 1; height: 2px; background: linear-gradient(90deg, rgba(59,130,246,0.3) 0%, transparent 100%); margin-left: 1.5rem;"></div>
+    </div>
+    
+    <div class="row g-4 mb-5 fade-up delay-3">
+        {% for doc in doctors %}
+        <div class="col-xl-4 col-md-6">
+            <div class="doctor-card">
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <div class="doctor-avatar"><i class="bi bi-person-fill"></i></div>
+                    <div>
+                        <h5 class="mb-0 fw-bold">Dr. {{ doc.name }}</h5>
+                        <div class="doctor-spec">{{ doc.specialization }}</div>
+                    </div>
+                </div>
+                
+                <div class="mb-4" style="flex:1;">
+                    <div class="doc-detail-line">
+                        <i class="bi bi-hospital"></i> <span>{{ doc.hospital }}</span>
+                    </div>
+                    <div class="doc-detail-line">
+                        <i class="bi bi-calendar-week"></i> <span>{{ doc.available_days }}</span>
+                    </div>
+                    <div class="doc-detail-line font-monospace text-success fw-bold">
+                        <i class="bi bi-tags-fill"></i> <span style="font-size:1.1rem;">₹{{ doc.consultation_fee }}</span>
+                    </div>
+                </div>
+                
+                <a href="{{ url_for('modules.book_appointment') }}" class="btn btn-primary fw-bold w-100 rounded-pill shadow-sm" style="padding: 10px;">
+                    <i class="bi bi-calendar-plus me-1"></i> Book Consultation
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+        {% if not doctors %}
+        <div class="col-12 py-5 text-center text-muted">
+            <i class="bi bi-x-circle opacity-25" style="font-size:3rem"></i>
+            <p class="mt-3 fw-bold">No doctors available at the moment</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- ═══ VACCINATION ALERTS ═══ -->
+    {% if vaccinations %}
+    <div class="d-flex align-items-center mb-4 fade-up delay-4">
+        <h4 style="font-weight: 800; margin:0;"><i class="bi bi-shield-fill-plus text-danger me-2"></i>Upcoming Vaccination Camps</h4>
+        <div style="flex-grow: 1; height: 2px; background: linear-gradient(90deg, rgba(239,68,68,0.3) 0%, transparent 100%); margin-left: 1.5rem;"></div>
+    </div>
+
+    <div class="premium-table-wrapper mb-5 fade-up delay-4">
+        <div class="table-responsive">
+            <table class="table table-modern table-hover align-middle mb-0">
+                <thead style="background: rgba(0,0,0,0.02);">
+                    <tr>
+                        <th class="ps-4">Vaccine</th>
+                        <th>Target Group</th>
+                        <th>Camp Date</th>
+                        <th>Venue</th>
+                        <th class="pe-4 text-end">Available Doses</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for v in vaccinations %}
+                    <tr>
+                        <td class="ps-4 py-3">
+                            <div class="d-flex align-items-center gap-2">
+                                <div style="width:35px; height:35px; border-radius:10px; background:rgba(239,68,68,0.1); color:#ef4444; display:flex; align-items:center; justify-content:center;">
+                                    <i class="bi bi-droplet-fill"></i>
+                                </div>
+                                <strong class="text-dark dark:text-light" style="font-size:1.05rem;">{{ v.vaccine_name }}</strong>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge rounded-pill bg-info bg-opacity-10 text-info border border-info border-opacity-25 px-3 py-2 fw-semibold">
+                                {{ v.target_group.replace('_',' ').title() }}
+                            </span>
+                        </td>
+                        <td class="fw-semibold opacity-75">
+                            <i class="bi bi-calendar2-day me-1"></i>{{ v.camp_date.strftime('%d %b %Y') }}
+                        </td>
+                        <td class="opacity-75">
+                            <i class="bi bi-geo-alt-fill text-muted me-1"></i>{{ v.venue }}
+                        </td>
+                        <td class="pe-4 text-end">
+                            <span class="badge {{ 'bg-success' if (v.available_doses - v.registered_count) > 50 else 'bg-warning' }} rounded-pill px-3 py-2" style="font-size:0.9rem;">
+                                {{ v.available_doses - v.registered_count }} left
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

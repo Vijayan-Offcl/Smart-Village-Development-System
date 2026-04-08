@@ -1,0 +1,767 @@
+{% extends 'base.html' %}
+
+{% block title %}Village Population - Smart Village Development System{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* =========================================================================
+       PREMIUM POPULATION PAGE STYLES
+       ========================================================================= */
+    :root {
+        --glass-bg: rgba(255, 255, 255, 0.7);
+        --glass-border: rgba(255, 255, 255, 0.4);
+        --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+        --primary-gradient: linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%);
+        --success-gradient: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        --warning-gradient: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        --danger-gradient: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        --purple-gradient: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
+        --text-main: #1e293b;
+        --text-muted: #64748b;
+    }
+
+    [data-theme="dark"] :root {
+        --glass-bg: rgba(30, 41, 59, 0.7);
+        --glass-border: rgba(255, 255, 255, 0.05);
+        --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+        --text-main: #f8fafc;
+        --text-muted: #94a3b8;
+    }
+
+    /* Background pattern for the page */
+    .population-page-wrapper {
+        position: relative;
+        overflow: hidden;
+        min-height: 100vh;
+        z-index: 1;
+        padding-top: 80px;
+    }
+
+    .bg-shape {
+        position: absolute;
+        filter: blur(100px);
+        z-index: -1;
+        opacity: 0.5;
+        border-radius: 50%;
+        animation: float 20s infinite ease-in-out alternate;
+    }
+
+    .shape-1 { top: -10%; left: -10%; width: 50vw; height: 50vw; background: rgba(59, 130, 246, 0.2); animation-delay: 0s; }
+    .shape-2 { bottom: 10%; right: -10%; width: 40vw; height: 40vw; background: rgba(139, 92, 246, 0.2); animation-delay: -5s; }
+    .shape-3 { top: 40%; left: 30%; width: 30vw; height: 30vw; background: rgba(16, 185, 129, 0.15); animation-delay: -10s; }
+
+    @keyframes float {
+        0% { transform: translate(0, 0) rotate(0deg) scale(1); }
+        50% { transform: translate(5%, 10%) rotate(10deg) scale(1.05); }
+        100% { transform: translate(-5%, 5%) rotate(-5deg) scale(0.95); }
+    }
+
+    /* Glass Panels */
+    .glass-panel {
+        background: var(--glass-bg);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid var(--glass-border);
+        border-radius: 20px;
+        box-shadow: var(--glass-shadow);
+        padding: 1.5rem;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .glass-panel:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Hero Section */
+    .pop-hero {
+        text-align: center;
+        padding: 4rem 1rem;
+        margin-bottom: 2rem;
+        position: relative;
+    }
+
+    .pop-hero h1 {
+        font-weight: 800;
+        font-size: 3rem;
+        background: var(--primary-gradient);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 1rem;
+        letter-spacing: -1px;
+    }
+
+    .pop-hero p {
+        font-size: 1.2rem;
+        color: var(--text-muted);
+        max-width: 650px;
+        margin: 0 auto 2rem;
+    }
+
+    .btn-glow {
+        background: var(--primary-gradient);
+        color: white;
+        border: none;
+        padding: 0.8rem 2rem;
+        border-radius: 50px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        transition: all 0.3s ease;
+        position: relative;
+        z-index: 1;
+        overflow: hidden;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .btn-glow::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: linear-gradient(135deg, #3b82f6 0%, #4f46e5 100%);
+        z-index: -1;
+        transition: opacity 0.3s ease;
+        opacity: 0;
+    }
+
+    .btn-glow:hover {
+        color: white;
+        transform: scale(1.05);
+        box-shadow: 0 10px 20px rgba(79, 70, 229, 0.3);
+    }
+
+    .btn-glow:hover::before { opacity: 1; }
+
+    /* Key Stats Cards */
+    .stat-card-premium {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        padding: 1.5rem;
+    }
+
+    .stat-card-premium .icon-box {
+        width: 60px;
+        height: 60px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+        color: white;
+        flex-shrink: 0;
+    }
+
+    .stat-card-premium .bg-primary-grad { background: var(--primary-gradient); }
+    .stat-card-premium .bg-success-grad { background: var(--success-gradient); }
+    .stat-card-premium .bg-purple-grad { background: var(--purple-gradient); }
+    .stat-card-premium .bg-warning-grad { background: var(--warning-gradient); }
+
+    .stat-details h4 {
+        font-size: 1.8rem;
+        font-weight: 800;
+        margin: 0;
+        color: var(--text-main);
+    }
+
+    .stat-details p {
+        margin: 0;
+        font-size: 0.9rem;
+        color: var(--text-muted);
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    /* Gender Split */
+    .gender-card {
+        text-align: center;
+        padding: 2.5rem 1.5rem;
+    }
+
+    .gender-card i {
+        font-size: 3.5rem;
+        margin-bottom: 1rem;
+        display: inline-block;
+        transition: transform 0.3s ease;
+    }
+
+    .gender-card:hover i { transform: scale(1.1) translateY(-5px); }
+    .gender-card h3 { font-size: 2.5rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.5rem; }
+    .gender-card p { color: var(--text-muted); font-weight: 500; font-size: 1.1rem; }
+
+    /* Chart Containers */
+    .chart-box {
+        height: 400px;
+        padding: 1.5rem;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .chart-box h6 {
+        font-weight: 700;
+        color: var(--text-main);
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 1.1rem;
+    }
+
+    /* Modern Table */
+    .premium-table-wrapper {
+        border-radius: 20px;
+        overflow: hidden;
+        background: var(--glass-bg);
+        border: 1px solid var(--glass-border);
+        box-shadow: var(--glass-shadow);
+        backdrop-filter: blur(16px);
+    }
+
+    .table-modern {
+        width: 100%;
+        margin-bottom: 0;
+        color: var(--text-main);
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+    .table-modern thead th {
+        background: rgba(0,0,0,0.02);
+        padding: 1.2rem 1rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        letter-spacing: 0.5px;
+        border-bottom: 2px solid rgba(0,0,0,0.05);
+        color: var(--text-muted);
+        white-space: nowrap;
+    }
+
+    [data-theme="dark"] .table-modern thead th {
+        background: rgba(255,255,255,0.02);
+        border-bottom-color: rgba(255,255,255,0.05);
+    }
+
+    .table-modern tbody td {
+        padding: 1.2rem 1rem;
+        vertical-align: middle;
+        border-bottom: 1px solid rgba(0,0,0,0.03);
+        transition: background-color 0.2s ease;
+    }
+
+    [data-theme="dark"] .table-modern tbody td { border-bottom-color: rgba(255,255,255,0.03); }
+
+    .table-modern tbody tr:hover td { background-color: rgba(59, 130, 246, 0.05); }
+
+    .table-modern tfoot td {
+        padding: 1.2rem 1rem;
+        font-weight: 800;
+        background: rgba(0,0,0,0.02);
+        border-top: 2px solid rgba(0,0,0,0.05);
+    }
+
+    /* Age Groups */
+    .age-group-card {
+        padding: 2rem 1rem;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+    }
+
+    .icon-circle {
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        margin-bottom: 1rem;
+        color: white;
+    }
+
+    .age-group-card h3 { font-size: 2.2rem; font-weight: 800; margin: 0; color: var(--text-main); }
+    .age-group-card p { color: var(--text-muted); font-weight: 600; margin: 0.5rem 0;}
+    .age-badge { font-weight: 700; padding: 0.5rem 1rem; border-radius: 30px; }
+
+    /* Animations */
+    .fade-up {
+        opacity: 0;
+        transform: translateY(30px);
+        animation: fadeUpAnim 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes fadeUpAnim {
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .delay-1 { animation-delay: 0.1s; }
+    .delay-2 { animation-delay: 0.2s; }
+    .delay-3 { animation-delay: 0.3s; }
+    .delay-4 { animation-delay: 0.4s; }
+
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="population-page-wrapper">
+    <!-- Animated Background Shapes -->
+    <div class="bg-shape shape-1"></div>
+    <div class="bg-shape shape-2"></div>
+    <div class="bg-shape shape-3"></div>
+
+    <div class="container pb-5">
+        <!-- Hero Section -->
+        <div class="pop-hero fade-up">
+            <h1><i class="bi bi-people-fill me-2"></i>Village Population</h1>
+            <p>Comprehensive demographic data and statistics of our village, updated from the latest census survey.</p>
+            <a href="{{ url_for('population_analytics') }}" class="btn-glow">
+                <i class="bi bi-graph-up-arrow"></i> Advanced Analytics Dashboard
+            </a>
+        </div>
+
+        <!-- ═══ KEY STATS ═══ -->
+        <div class="row g-4 mb-5 fade-up delay-1">
+            <div class="col-lg-3 col-md-6">
+                <div class="glass-panel stat-card-premium">
+                    <div class="icon-box bg-primary-grad">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+                    <div class="stat-details">
+                        <h4 data-counter="{{ totals.population }}">0</h4>
+                        <p>Total Population</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="glass-panel stat-card-premium">
+                    <div class="icon-box bg-success-grad">
+                        <i class="bi bi-houses-fill"></i>
+                    </div>
+                    <div class="stat-details">
+                        <h4 data-counter="{{ totals.households }}">0</h4>
+                        <p>Households</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="glass-panel stat-card-premium">
+                    <div class="icon-box bg-purple-grad">
+                        <i class="bi bi-map-fill"></i>
+                    </div>
+                    <div class="stat-details">
+                        <h4 data-counter="{{ totals.wards }}">0</h4>
+                        <p>Wards</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="glass-panel stat-card-premium">
+                    <div class="icon-box bg-warning-grad">
+                        <i class="bi bi-book-fill"></i>
+                    </div>
+                    <div class="stat-details">
+                        <h4>{{ totals.avg_literacy }}%</h4>
+                        <p>Avg. Literacy Rate</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══ GENDER SPLIT ═══ -->
+        <div class="row g-4 mb-5 fade-up delay-2">
+            <div class="col-md-4">
+                <div class="glass-panel gender-card">
+                    <i class="bi bi-gender-male text-primary"></i>
+                    <h3 data-counter="{{ totals.male }}">0</h3>
+                    <p>Male Population</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="glass-panel gender-card">
+                    <i class="bi bi-gender-female text-danger"></i>
+                    <h3 data-counter="{{ totals.female }}">0</h3>
+                    <p>Female Population</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="glass-panel gender-card">
+                    <i class="bi bi-gender-ambiguous text-info"></i>
+                    <h3 data-counter="{{ totals.gender_ratio }}">0</h3>
+                    <p>Gender Ratio (♀ per 1000 ♂)</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══ CHARTS ROW 1 ═══ -->
+        <div class="row g-4 mb-5 fade-up delay-3">
+            <div class="col-lg-7">
+                <div class="glass-panel chart-box">
+                    <h6><i class="bi bi-bar-chart-fill text-primary"></i> Ward-wise Population (Male vs Female)</h6>
+                    <div style="flex:1; position:relative;">
+                        <canvas id="wardChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="glass-panel chart-box">
+                    <h6><i class="bi bi-pie-chart-fill text-purple"></i> Age Group Distribution</h6>
+                    <div style="flex:1; position:relative;">
+                        <canvas id="ageChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══ CHARTS ROW 2 ═══ -->
+        <div class="row g-4 mb-5 fade-up delay-3">
+            <div class="col-lg-6">
+                <div class="glass-panel chart-box" style="height: 350px;">
+                    <h6><i class="bi bi-house-fill text-success"></i> Households per Ward</h6>
+                    <div style="flex:1; position:relative;">
+                        <canvas id="householdChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="glass-panel chart-box" style="height: 350px;">
+                    <h6><i class="bi bi-mortarboard-fill text-warning"></i> Literacy Rate by Ward (%)</h6>
+                    <div style="flex:1; position:relative;">
+                        <canvas id="literacyChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══ WARD-WISE TABLE ═══ -->
+        <div class="row mb-5 fade-up delay-4">
+            <div class="col-12">
+                <div class="d-flex align-items-center mb-4">
+                    <h4 style="font-weight: 800; margin:0;"><i class="bi bi-table me-2 text-primary"></i>Ward-wise Details</h4>
+                    <div style="flex-grow: 1; height: 2px; background: linear-gradient(90deg, rgba(59,130,246,0.5) 0%, transparent 100%); margin-left: 1.5rem;"></div>
+                </div>
+                <div class="premium-table-wrapper table-responsive">
+                    <table class="table table-modern">
+                        <thead>
+                            <tr>
+                                <th>Ward</th>
+                                <th>Area</th>
+                                <th>Male</th>
+                                <th>Female</th>
+                                <th>Total</th>
+                                <th>Households</th>
+                                <th>Avg Size</th>
+                                <th>Literacy</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for r in records %}
+                            <tr>
+                                <td><strong>{{ r.ward }}</strong></td>
+                                <td>{{ r.area_name or '–' }}</td>
+                                <td>{{ r.male_count }}</td>
+                                <td>{{ r.female_count }}</td>
+                                <td class="text-primary font-weight-bold" style="font-weight: 800; font-size: 1.1em;">{{ r.total_population }}</td>
+                                <td>{{ r.households }}</td>
+                                <td>{{ r.avg_household_size }}</td>
+                                <td style="width:150px;">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="progress" style="width:100px; height:8px; border-radius:10px; background:rgba(0,0,0,0.05);">
+                                            <div class="progress-bar bg-success" style="width:{{ r.literacy_rate }}%; border-radius:10px;"></div>
+                                        </div>
+                                        <span style="font-weight:600;">{{ r.literacy_rate }}%</span>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                            {% if not records %}
+                            <tr>
+                                <td colspan="8" class="text-center py-5">
+                                    <div class="empty-state text-muted">
+                                        <i class="bi bi-inbox fs-1 d-block mb-3"></i>
+                                        <h5 class="fw-bold">No Data Available</h5>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endif %}
+                        </tbody>
+                        {% if records %}
+                        <tfoot>
+                            <tr>
+                                <td colspan="2">GRAND TOTAL</td>
+                                <td>{{ totals.male }}</td>
+                                <td>{{ totals.female }}</td>
+                                <td class="text-primary">{{ totals.population }}</td>
+                                <td>{{ totals.households }}</td>
+                                <td>{{ totals.avg_household }}</td>
+                                <td class="text-success">{{ totals.avg_literacy }}%</td>
+                            </tr>
+                        </tfoot>
+                        {% endif %}
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══ AGE GROUP BREAKDOWN ═══ -->
+        {% if records %}
+        <div class="row g-4 fade-up delay-4">
+            <div class="col-12">
+                <div class="d-flex align-items-center mb-3">
+                    <h4 style="font-weight: 800; margin:0;"><i class="bi bi-diagram-3-fill text-purple me-2"></i>Age Group Breakdown</h4>
+                    <div style="flex-grow: 1; height: 2px; background: linear-gradient(90deg, #8b5cf6 0%, transparent 100%); margin-left: 1.5rem;"></div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="glass-panel age-group-card">
+                    <div class="icon-circle bg-success-grad shadow-sm">
+                        <i class="bi bi-emoji-smile"></i>
+                    </div>
+                    <h3 data-counter="{{ totals.children }}">0</h3>
+                    <p>Children (0–14)</p>
+                    {% if totals.population > 0 %}
+                    <span class="badge age-badge bg-success bg-opacity-10 text-success">
+                        {{ ((totals.children / totals.population) * 100) | round(1) }}%
+                    </span>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="glass-panel age-group-card">
+                    <div class="icon-circle bg-primary-grad shadow-sm">
+                        <i class="bi bi-person-arms-up"></i>
+                    </div>
+                    <h3 data-counter="{{ totals.youth }}">0</h3>
+                    <p>Youth (15–29)</p>
+                    {% if totals.population > 0 %}
+                    <span class="badge age-badge bg-primary bg-opacity-10 text-primary">
+                        {{ ((totals.youth / totals.population) * 100) | round(1) }}%
+                    </span>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="glass-panel age-group-card" style="background: linear-gradient(180deg, var(--glass-bg), rgba(6, 182, 212, 0.05));">
+                    <div class="icon-circle shadow-sm" style="background: linear-gradient(135deg, #06b6d4, #0891b2);">
+                        <i class="bi bi-person-fill"></i>
+                    </div>
+                    <h3 data-counter="{{ totals.adults }}">0</h3>
+                    <p>Adults (30–59)</p>
+                    {% if totals.population > 0 %}
+                    <span class="badge age-badge bg-info bg-opacity-10 text-info">
+                        {{ ((totals.adults / totals.population) * 100) | round(1) }}%
+                    </span>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="glass-panel age-group-card">
+                    <div class="icon-circle bg-warning-grad shadow-sm">
+                        <i class="bi bi-person-walking"></i>
+                    </div>
+                    <h3 data-counter="{{ totals.seniors }}">0</h3>
+                    <p>Seniors (60+)</p>
+                    {% if totals.population > 0 %}
+                    <span class="badge age-badge bg-warning bg-opacity-10 text-warning">
+                        {{ ((totals.seniors / totals.population) * 100) | round(1) }}%
+                    </span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Counter Animation Setup
+        const animateCounter = (el) => {
+            const target = parseInt(el.getAttribute('data-counter').replace(/,/g, ''), 10);
+            if(isNaN(target)) return;
+            const duration = 2000;
+            const step = Math.max(1, target / (duration / 16));
+            let current = 0;
+            const updateCount = () => {
+                current += step;
+                if(current < target) {
+                    el.innerText = Math.ceil(current).toLocaleString();
+                    requestAnimationFrame(updateCount);
+                } else {
+                    el.innerText = target.toLocaleString();
+                }
+            };
+            updateCount();
+        };
+
+        const counters = document.querySelectorAll('[data-counter]');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if(entry.isIntersecting) {
+                    animateCounter(entry.target);
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.5 });
+        
+        counters.forEach(c => observer.observe(c));
+
+
+        // Chart Configuration Variables
+        const fontFamily = "'Inter', system-ui, -apple-system, sans-serif";
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        const gridColor = isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)';
+        const textColor = isDark ? '#94a3b8' : '#64748b';
+
+        Chart.defaults.color = textColor;
+        Chart.defaults.font.family = fontFamily;
+
+        const wards = [{% for r in records %}'{{ r.ward }}'{% if not loop.last %}, {% endif %} {% endfor %}];
+        const maleData = [{% for r in records %}{{ r.male_count }}{% if not loop.last %}, {% endif %} {% endfor %}];
+        const femaleData = [{% for r in records %}{{ r.female_count }}{% if not loop.last %}, {% endif %} {% endfor %}];
+        const householdData = [{% for r in records %}{{ r.households }}{% if not loop.last %}, {% endif %} {% endfor %}];
+        const literacyData = [{% for r in records %}{{ r.literacy_rate }}{% if not loop.last %}, {% endif %} {% endfor %}];
+
+        // 1. Ward-wise Population Bar Chart
+        const wardCtx = document.getElementById('wardChart');
+        if (wardCtx && wards.length > 0) {
+            new Chart(wardCtx, {
+                type: 'bar',
+                data: {
+                    labels: wards,
+                    datasets: [
+                        { 
+                            label: 'Male', data: maleData, 
+                            backgroundColor: 'rgba(59, 130, 246, 0.85)', hoverBackgroundColor: '#3b82f6',
+                            borderRadius: 6, maxBarThickness: 40
+                        },
+                        { 
+                            label: 'Female', data: femaleData, 
+                            backgroundColor: 'rgba(236, 72, 153, 0.85)', hoverBackgroundColor: '#ec4899',
+                            borderRadius: 6, maxBarThickness: 40
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { 
+                        legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8, font: {weight:'600'} } },
+                        tooltip: { backgroundColor: 'rgba(15,23,42,0.9)', titleFont: {size: 13, weight:'bold'}, padding: 12, cornerRadius: 8 }
+                    },
+                    scales: {
+                        x: { grid: { display: false }, stacked: false },
+                        y: { grid: { color: gridColor }, border: { dash: [4, 4] }, beginAtZero: true }
+                    }
+                }
+            });
+        }
+
+        // 2. Age Distribution Doughnut
+        const ageCtx = document.getElementById('ageChart');
+        if (ageCtx && wards.length > 0) {
+            new Chart(ageCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Children (0–14)', 'Youth (15–29)', 'Adults (30–59)', 'Seniors (60+)'],
+                    datasets: [{
+                        data: [{{ totals.children }}, {{ totals.youth }}, {{ totals.adults }}, {{ totals.seniors }}],
+                        backgroundColor: ['#10b981', '#3b82f6', '#06b6d4', '#f59e0b'],
+                        borderWidth: 0,
+                        hoverOffset: 15,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false, cutout: '65%',
+                    plugins: { 
+                        legend: { position: 'right', labels: { usePointStyle: true, padding: 20, font: {weight:'500'} } },
+                        tooltip: { backgroundColor: 'rgba(15,23,42,0.9)', padding: 12, cornerRadius: 8 }
+                    }
+                }
+            });
+        }
+
+        // 3. Households Bar Chart with Gradient
+        const hhCtx = document.getElementById('householdChart');
+        if (hhCtx && wards.length > 0) {
+            const ctx = hhCtx.getContext('2d');
+            const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+            gradient.addColorStop(0, 'rgba(16, 185, 129, 0.8)');
+            gradient.addColorStop(1, 'rgba(16, 185, 129, 0.2)');
+
+            new Chart(hhCtx, {
+                type: 'bar',
+                data: {
+                    labels: wards,
+                    datasets: [{ 
+                        label: 'Households', data: householdData, 
+                        backgroundColor: gradient, borderColor: '#10b981', borderWidth: 2, 
+                        borderRadius: {topLeft: 8, topRight: 8}, maxBarThickness: 50
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { 
+                        legend: { display: false },
+                        tooltip: { backgroundColor: 'rgba(15,23,42,0.9)', padding: 12, cornerRadius: 8 }
+                    },
+                    scales: {
+                        x: { grid: { display: false } },
+                        y: { grid: { color: gridColor }, border: { dash: [4, 4] }, beginAtZero: true }
+                    }
+                }
+            });
+        }
+
+        // 4. Literacy Rate Area/Line Chart
+        const litCtx = document.getElementById('literacyChart');
+        if (litCtx && wards.length > 0) {
+            const ctx = litCtx.getContext('2d');
+            const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+            gradient.addColorStop(0, 'rgba(245, 158, 11, 0.4)');
+            gradient.addColorStop(1, 'rgba(245, 158, 11, 0.01)');
+
+            new Chart(litCtx, {
+                type: 'line',
+                data: {
+                    labels: wards,
+                    datasets: [{
+                        label: 'Literacy Rate (%)', data: literacyData,
+                        borderColor: '#f59e0b', backgroundColor: gradient, fill: true,
+                        tension: 0.4, borderWidth: 3, pointRadius: 5, pointBackgroundColor: '#fff',
+                        pointBorderColor: '#f59e0b', pointBorderWidth: 2, pointHoverRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { 
+                        legend: { display: false },
+                        tooltip: { 
+                            backgroundColor: 'rgba(15,23,42,0.9)', padding: 12, cornerRadius: 8,
+                            callbacks: { label: function(ctx) { return ctx.parsed.y + '%'; } }
+                        }
+                    },
+                    scales: {
+                        x: { grid: { display: false, drawBorder: false } },
+                        y: { 
+                            grid: { color: gridColor }, border: { dash: [4, 4], display: false }, 
+                            min: 0, max: 100, ticks: { callback: function(v) { return v + '%'; } } 
+                        }
+                    }
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

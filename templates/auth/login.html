@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}Login - Smart Village Development System{% endblock %}
+
+{% block footer %}{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="auth-card">
+        <div class="auth-logo">
+            <i class="bi bi-tree-fill"></i>
+            <h3>Welcome Back</h3>
+            <p>Login to your Smart Village account</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('login') }}" class="needs-validation" novalidate>
+            <div class="mb-3">
+                <label class="form-label-custom" for="email">Email Address</label>
+                <div class="input-group">
+                    <span class="input-group-text"
+                        style="border: 1.5px solid var(--border-color); border-right: none; background: var(--bg-sidebar); border-radius: var(--radius-md) 0 0 var(--radius-md);">
+                        <i class="bi bi-envelope text-muted"></i>
+                    </span>
+                    <input type="email" class="form-control" id="email" name="email" placeholder="Enter your email"
+                        required
+                        style="border: 1.5px solid var(--border-color); border-left: none; border-radius: 0 var(--radius-md) var(--radius-md) 0; padding: 0.7rem 1rem;">
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label-custom" for="password">Password</label>
+                <div class="input-group">
+                    <span class="input-group-text"
+                        style="border: 1.5px solid var(--border-color); border-right: none; background: var(--bg-sidebar); border-radius: var(--radius-md) 0 0 var(--radius-md);">
+                        <i class="bi bi-lock text-muted"></i>
+                    </span>
+                    <input type="password" class="form-control" id="password" name="password"
+                        placeholder="Enter your password" required minlength="6"
+                        style="border: 1.5px solid var(--border-color); border-left: none; border-radius: 0 var(--radius-md) var(--radius-md) 0; padding: 0.7rem 1rem;">
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div class="form-check">
+                    <input type="checkbox" class="form-check-input" id="remember">
+                    <label class="form-check-label" for="remember"
+                        style="font-size: 0.85rem; color: var(--text-secondary);">
+                        Remember me
+                    </label>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary-custom w-100 py-2 mb-3">
+                <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+            </button>
+
+            <div class="text-center">
+                <p style="font-size: 0.9rem; color: var(--text-secondary);">
+                    Don't have an account?
+                    <a href="{{ url_for('register') }}" style="font-weight: 600;">Register here</a>
+                </p>
+            </div>
+        </form>
+
+        <!-- Demo Credentials -->
+        <div
+            style="margin-top: 1.5rem; padding: 1rem; background: rgba(13, 159, 110, 0.06); border-radius: var(--radius-md); border: 1px dashed var(--primary-light);">
+            <p style="font-size: 0.8rem; font-weight: 600; color: var(--primary); margin-bottom: 0.5rem;">
+                <i class="bi bi-info-circle me-1"></i>Demo Credentials
+            </p>
+            <p style="font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 0.2rem;">
+                <strong>Admin:</strong> admin@village.com / admin123
+            </p>
+            <p style="font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 0;">
+                <strong>Citizen:</strong> rajesh@village.com / citizen123
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,273 @@
+{% extends 'base.html' %}
+{% block title %}Electricity Management - Smart Village{% endblock %}
+{% block content %}
+<style>
+.elec-hero { background: linear-gradient(135deg, #f59e0b 0%, #b45309 100%); color: white; padding: 2.5rem 0; margin-top: 60px; }
+.elec-hero h2 { font-weight: 800; }
+.fac-card { background: white; border-radius: var(--radius-lg); box-shadow: var(--shadow-md); border: 1px solid rgba(0,0,0,0.06); height: 100%; transition: transform 0.25s, box-shadow 0.25s; overflow: hidden; }
+.fac-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+.fac-card-header { padding: 1.2rem 1.5rem; display: flex; align-items: center; gap: 1rem; }
+.fac-card-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; color: white; flex-shrink: 0; }
+.fac-card-body { padding: 0 1.5rem 1.5rem; }
+.quick-nav { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 2rem; }
+.quick-nav a { padding: 0.5rem 1rem; border-radius: 30px; background: rgba(245,158,11,0.1); border: 1.5px solid rgba(245,158,11,0.3); color: #92400e; font-weight: 600; font-size: 0.85rem; text-decoration: none; transition: all 0.2s; }
+.quick-nav a:hover { background: #f59e0b; color: white; border-color: #f59e0b; }
+.tip-item { display: flex; align-items: flex-start; gap: 0.75rem; padding: 0.6rem 0; border-bottom: 1px solid rgba(0,0,0,0.06); }
+.tip-item:last-child { border-bottom: none; }
+.tip-icon { width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg,#fef3c7,#fde68a); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 1rem; }
+</style>
+
+<div class="elec-hero">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <h2><i class="bi bi-lightning-charge-fill me-2"></i>⚡ Electricity Management</h2>
+                <p class="mb-0" style="opacity:0.88;">Usage tracker • Bill check • Power cuts • Solar energy • Saving tips</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{{ url_for('modules.modules_hub') }}" class="btn btn-light btn-sm"><i class="bi bi-grid me-1"></i>All Modules</a>
+                {% if current_user.is_authenticated %}
+                <a href="{{ url_for('new_complaint') }}" class="btn btn-sm" style="background:white;color:#b45309;font-weight:600;"><i class="bi bi-lightbulb-off me-1"></i>Report Issue</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container dashboard-section">
+    <!-- Quick Navigation -->
+    <div class="quick-nav">
+        <a href="#usage-tracker"><i class="bi bi-activity me-1"></i>Usage Tracker</a>
+        <a href="#powercuts"><i class="bi bi-plug-fill me-1"></i>Power Cuts</a>
+        <a href="#bill-check"><i class="bi bi-receipt me-1"></i>Bill Check</a>
+        <a href="#streetlight"><i class="bi bi-lightbulb me-1"></i>Street Light</a>
+        <a href="#solar"><i class="bi bi-sun me-1"></i>Solar Energy</a>
+        <a href="#saving-tips"><i class="bi bi-info-circle me-1"></i>Saving Tips</a>
+    </div>
+
+    <!-- Power Cut Alert Banner -->
+    {% if power_cuts %}
+    <div class="alert alert-warning d-flex align-items-start gap-3 mb-4" style="border-radius:var(--radius-lg);border:none;background:linear-gradient(135deg,#fffbeb,#fef3c7);">
+        <div style="width:40px;height:40px;background:linear-gradient(135deg,#f59e0b,#d97706);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <i class="bi bi-exclamation-triangle-fill text-white"></i>
+        </div>
+        <div>
+            <h6 class="fw-bold mb-1">⚠️ Scheduled Power Cut Notices</h6>
+            {% for pc in power_cuts %}
+            <p class="mb-1" style="font-size:0.9rem;"><strong>{{ pc.title }}</strong> — {{ pc.affected_areas }} ({{ pc.start_time.strftime('%d %b %H:%M') }} to {{ pc.end_time.strftime('%H:%M') }})</p>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="row g-4">
+
+        <!-- 1. Electricity Usage Tracker -->
+        <div class="col-lg-6" id="usage-tracker">
+            <div class="fac-card">
+                <div class="fac-card-header" style="background:linear-gradient(135deg,#fef3c7,#fffbeb);">
+                    <div class="fac-card-icon" style="background:linear-gradient(135deg,#f59e0b,#d97706);"><i class="bi bi-activity"></i></div>
+                    <div>
+                        <div class="badge mb-1" style="background:#fef3c7;color:#92400e;font-size:0.75rem;">Daily Tracking</div>
+                        <h6 class="mb-0 fw-bold">Electricity Usage Tracker</h6>
+                    </div>
+                </div>
+                <div class="fac-card-body">
+                    <p style="font-size:0.85rem;color:var(--text-muted);" class="mb-3">Daily and monthly household electricity consumption patterns.</p>
+                    <div class="row g-3 mb-3">
+                        <div class="col-4 text-center">
+                            <div class="card-modern p-2">
+                                <div class="fw-bold text-warning" style="font-size:1.3rem;">8.2</div>
+                                <small class="text-muted">Today (kWh)</small>
+                            </div>
+                        </div>
+                        <div class="col-4 text-center">
+                            <div class="card-modern p-2">
+                                <div class="fw-bold text-primary" style="font-size:1.3rem;">210</div>
+                                <small class="text-muted">Month (kWh)</small>
+                            </div>
+                        </div>
+                        <div class="col-4 text-center">
+                            <div class="card-modern p-2">
+                                <div class="fw-bold text-success" style="font-size:1.3rem;">₹840</div>
+                                <small class="text-muted">Est. Bill</small>
+                            </div>
+                        </div>
+                    </div>
+                    {% if usage %}
+                    <div class="table-container" style="max-height:200px;overflow-y:auto;">
+                        <table class="table table-sm table-modern">
+                            <thead><tr><th>Meter</th><th>Units</th><th>Month</th><th>Status</th></tr></thead>
+                            <tbody>
+                            {% for u in usage[:5] %}
+                            <tr>
+                                <td><code style="font-size:0.75rem;">{{ u.meter_id }}</code></td>
+                                <td>{{ u.units_consumed }} kWh</td>
+                                <td>{{ u.billing_month }} {{ u.billing_year }}</td>
+                                <td><span class="badge {% if u.payment_status == 'paid' %}bg-success{% elif u.payment_status == 'overdue' %}bg-danger{% else %}bg-warning text-dark{% endif %}" style="font-size:0.7rem;">{{ u.payment_status.title() }}</span></td>
+                            </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Power Cut Notifications -->
+        <div class="col-lg-6" id="powercuts">
+            <div class="fac-card">
+                <div class="fac-card-header" style="background:linear-gradient(135deg,#fee2e2,#fef2f2);">
+                    <div class="fac-card-icon" style="background:linear-gradient(135deg,#ef4444,#dc2626);"><i class="bi bi-plug-fill"></i></div>
+                    <div>
+                        <div class="badge mb-1" style="background:#fee2e2;color:#991b1b;font-size:0.75rem;">Advance Notice</div>
+                        <h6 class="mb-0 fw-bold">Power Cut Notifications</h6>
+                    </div>
+                </div>
+                <div class="fac-card-body">
+                    <p style="font-size:0.85rem;color:var(--text-muted);" class="mb-3">Scheduled and unscheduled power outage alerts for all wards.</p>
+                    {% if power_cuts %}
+                    {% for pc in power_cuts %}
+                    <div class="card-modern p-3 mb-2" style="border-left:4px solid #ef4444;">
+                        <div class="fw-bold" style="font-size:0.9rem;">{{ pc.title }}</div>
+                        <small class="text-muted"><i class="bi bi-geo-alt me-1"></i>{{ pc.affected_areas }}</small><br>
+                        <small class="text-muted"><i class="bi bi-clock me-1"></i>{{ pc.start_time.strftime('%d %b %H:%M') }} – {{ pc.end_time.strftime('%H:%M') }}</small>
+                    </div>
+                    {% endfor %}
+                    {% else %}
+                    <div class="card-modern p-3 text-center mb-2" style="background:#f0fdf4;">
+                        <i class="bi bi-check-circle-fill text-success" style="font-size:2rem;"></i>
+                        <p class="mb-0 mt-2 text-success fw-bold">No Power Cuts Scheduled</p>
+                        <small class="text-muted">All areas have continuous supply</small>
+                    </div>
+                    {% endif %}
+                    <p style="font-size:0.82rem;" class="mt-2 mb-0"><i class="bi bi-telephone me-1 text-primary"></i>EB Helpline: <strong>1800-XXX-XXXX</strong></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Electricity Bill Check -->
+        <div class="col-lg-4 col-md-6" id="bill-check">
+            <div class="fac-card">
+                <div class="fac-card-header" style="background:linear-gradient(135deg,#ede9fe,#f5f3ff);">
+                    <div class="fac-card-icon" style="background:linear-gradient(135deg,#8b5cf6,#6d28d9);"><i class="bi bi-receipt-cutoff"></i></div>
+                    <div>
+                        <div class="badge mb-1" style="background:#ede9fe;color:#5b21b6;font-size:0.75rem;">Bill Status</div>
+                        <h6 class="mb-0 fw-bold">Electricity Bill Check</h6>
+                    </div>
+                </div>
+                <div class="fac-card-body">
+                    <p style="font-size:0.85rem;color:var(--text-muted);" class="mb-3">View your electricity bill amount, due date, and payment history.</p>
+                    <div class="card-modern p-3 mb-3" style="background:#f5f3ff;">
+                        <div class="row g-0">
+                            <div class="col-6 border-end text-center pe-2">
+                                <div class="fw-bold text-purple-600" style="font-size:1.2rem;color:#7c3aed;">₹840</div>
+                                <small class="text-muted">Current Bill</small>
+                            </div>
+                            <div class="col-6 text-center ps-2">
+                                <div class="fw-bold text-danger" style="font-size:1.1rem;">Mar 25</div>
+                                <small class="text-muted">Due Date</small>
+                            </div>
+                        </div>
+                    </div>
+                    <a href="https://tneb.tn.gov.in" target="_blank" class="btn btn-sm btn-primary-custom w-100">Pay Online via TNEB</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. Street Light Complaint -->
+        <div class="col-lg-4 col-md-6" id="streetlight">
+            <div class="fac-card">
+                <div class="fac-card-header" style="background:linear-gradient(135deg,#fef9c3,#fefce8);">
+                    <div class="fac-card-icon" style="background:linear-gradient(135deg,#eab308,#ca8a04);"><i class="bi bi-lightbulb-off-fill"></i></div>
+                    <div>
+                        <div class="badge mb-1" style="background:#fef9c3;color:#713f12;font-size:0.75rem;">Report Issue</div>
+                        <h6 class="mb-0 fw-bold">Street Light Complaint</h6>
+                    </div>
+                </div>
+                <div class="fac-card-body">
+                    <p style="font-size:0.85rem;color:var(--text-muted);" class="mb-3">Report damaged, flickering, or non-working street lights in your area.</p>
+                    {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('new_complaint') }}" class="btn w-100 mb-2 fw-bold" style="background:linear-gradient(135deg,#eab308,#ca8a04);color:white;border-radius:8px;">
+                        <i class="bi bi-send me-1"></i>Report Street Light Issue
+                    </a>
+                    {% else %}
+                    <a href="{{ url_for('login') }}" class="btn w-100 mb-2 fw-bold" style="background:linear-gradient(135deg,#eab308,#ca8a04);color:white;border-radius:8px;">
+                        <i class="bi bi-box-arrow-in-right me-1"></i>Login to Report
+                    </a>
+                    {% endif %}
+                    <p style="font-size:0.82rem;" class="mb-0 text-muted"><i class="bi bi-geo-alt me-1"></i>Mention your street name and ward number</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. Solar Energy Information -->
+        <div class="col-lg-4 col-md-6" id="solar">
+            <div class="fac-card">
+                <div class="fac-card-header" style="background:linear-gradient(135deg,#fef3c7,#fffbeb);">
+                    <div class="fac-card-icon" style="background:linear-gradient(135deg,#f97316,#ea580c);"><i class="bi bi-sun-fill"></i></div>
+                    <div>
+                        <div class="badge mb-1" style="background:#fed7aa;color:#9a3412;font-size:0.75rem;">Green Energy</div>
+                        <h6 class="mb-0 fw-bold">Solar Energy Information</h6>
+                    </div>
+                </div>
+                <div class="fac-card-body">
+                    <p style="font-size:0.85rem;color:var(--text-muted);" class="mb-3">Village solar panel usage details and contribution statistics.</p>
+                    <div class="row g-2 mb-2">
+                        <div class="col-6"><div class="card-modern p-2 text-center"><div class="fw-bold text-orange-500" style="font-size:1.1rem;color:#ea580c;">30%</div><small class="text-muted">Solar Share</small></div></div>
+                        <div class="col-6"><div class="card-modern p-2 text-center"><div class="fw-bold text-success" style="font-size:1.1rem;">8 kW</div><small class="text-muted">Installed</small></div></div>
+                    </div>
+                    <small class="text-muted"><i class="bi bi-geo-alt me-1"></i>Solar panels installed in Sector B, Main Square, and School Complex.</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- 6. Energy Saving Tips - Full Width -->
+        <div class="col-12" id="saving-tips">
+            <div class="fac-card">
+                <div class="fac-card-header" style="background:linear-gradient(135deg,#d1fae5,#ecfdf5);">
+                    <div class="fac-card-icon" style="background:linear-gradient(135deg,#10b981,#047857);"><i class="bi bi-lightbulb-fill"></i></div>
+                    <div>
+                        <div class="badge mb-1" style="background:#d1fae5;color:#065f46;font-size:0.75rem;">Save Up to 30%</div>
+                        <h6 class="mb-0 fw-bold">Energy Saving Tips</h6>
+                    </div>
+                </div>
+                <div class="fac-card-body">
+                    <div class="row g-3">
+                        <div class="col-md-3 col-6">
+                            <div class="tip-item flex-column p-3 card-modern" style="border-top:3px solid #10b981;">
+                                <div class="tip-icon mb-2"><i class="bi bi-lightbulb text-warning"></i></div>
+                                <strong style="font-size:0.85rem;">Use LED Bulbs</strong>
+                                <small class="text-muted">Uses 75% less energy than incandescent bulbs</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <div class="tip-item flex-column p-3 card-modern" style="border-top:3px solid #3b82f6;">
+                                <div class="tip-icon mb-2" style="background:linear-gradient(135deg,#dbeafe,#bfdbfe);"><i class="bi bi-thermometer text-primary"></i></div>
+                                <strong style="font-size:0.85rem;">Set AC to 24°C</strong>
+                                <small class="text-muted">Each degree above 24°C saves 6% electricity</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <div class="tip-item flex-column p-3 card-modern" style="border-top:3px solid #f59e0b;">
+                                <div class="tip-icon mb-2"><i class="bi bi-plug text-danger"></i></div>
+                                <strong style="font-size:0.85rem;">Unplug Standby</strong>
+                                <small class="text-muted">Devices on standby waste 10% of total consumption</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <div class="tip-item flex-column p-3 card-modern" style="border-top:3px solid #8b5cf6;">
+                                <div class="tip-icon mb-2" style="background:linear-gradient(135deg,#ede9fe,#ddd6fe);"><i class="bi bi-sun text-purple" style="color:#7c3aed;"></i></div>
+                                <strong style="font-size:0.85rem;">Natural Light</strong>
+                                <small class="text-muted">Open curtains during daytime to avoid artificial lights</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

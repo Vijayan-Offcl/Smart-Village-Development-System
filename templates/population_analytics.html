@@ -1,0 +1,797 @@
+{% extends 'base.html' %}
+
+{% block title %}Population Analytics - Smart Village Development System{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* =========================================================================
+       PREMIUM ANALYTICS PAGE STYLES
+       ========================================================================= */
+    :root {
+        --glass-bg: rgba(255, 255, 255, 0.7);
+        --glass-border: rgba(255, 255, 255, 0.4);
+        --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+        --primary-gradient: linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%);
+        --success-gradient: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        --warning-gradient: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        --danger-gradient: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        --purple-gradient: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
+        --info-gradient: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+        --text-main: #1e293b;
+        --text-muted: #64748b;
+    }
+
+    [data-theme="dark"] :root {
+        --glass-bg: rgba(30, 41, 59, 0.7);
+        --glass-border: rgba(255, 255, 255, 0.05);
+        --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+        --text-main: #f8fafc;
+        --text-muted: #94a3b8;
+    }
+
+    .analytics-page-wrapper {
+        position: relative;
+        overflow: hidden;
+        min-height: 100vh;
+        z-index: 1;
+        padding-top: 80px;
+    }
+
+    .bg-shape {
+        position: absolute;
+        filter: blur(100px);
+        z-index: -1;
+        opacity: 0.5;
+        border-radius: 50%;
+        animation: float 20s infinite ease-in-out alternate;
+    }
+
+    .shape-1 { top: -10%; left: -10%; width: 50vw; height: 50vw; background: rgba(59, 130, 246, 0.2); animation-delay: 0s; }
+    .shape-2 { bottom: 10%; right: -10%; width: 40vw; height: 40vw; background: rgba(139, 92, 246, 0.2); animation-delay: -5s; }
+    .shape-3 { top: 40%; left: 30%; width: 30vw; height: 30vw; background: rgba(16, 185, 129, 0.15); animation-delay: -10s; }
+
+    @keyframes float {
+        0% { transform: translate(0, 0) rotate(0deg) scale(1); }
+        50% { transform: translate(5%, 10%) rotate(10deg) scale(1.05); }
+        100% { transform: translate(-5%, 5%) rotate(-5deg) scale(0.95); }
+    }
+
+    .glass-panel {
+        background: var(--glass-bg);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid var(--glass-border);
+        border-radius: 20px;
+        box-shadow: var(--glass-shadow);
+        padding: 1.5rem;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .glass-panel:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+    }
+
+    .pop-hero { text-align: center; padding: 4rem 1rem; margin-bottom: 2rem; }
+    .hero-badge {
+        display: inline-block;
+        padding: 0.5rem 1.2rem;
+        background: rgba(139, 92, 246, 0.1);
+        color: #8b5cf6;
+        border-radius: 50px;
+        font-weight: 700;
+        font-size: 0.9rem;
+        margin-bottom: 1.5rem;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+    }
+    .pop-hero h1 {
+        font-weight: 800; font-size: 3rem; margin-bottom: 1rem; letter-spacing: -1px;
+        background: var(--primary-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .pop-hero p { font-size: 1.2rem; color: var(--text-muted); max-width: 650px; margin: 0 auto 2rem; border: none !important;}
+
+    .btn-glow {
+        background: var(--primary-gradient); color: white; border: none; padding: 0.8rem 2rem; border-radius: 50px;
+        font-weight: 600; letter-spacing: 0.5px; transition: all 0.3s ease; position: relative; z-index: 1; text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem;
+    }
+    .btn-glow::before {
+        content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(135deg, #3b82f6 0%, #4f46e5 100%);
+        z-index: -1; transition: opacity 0.3s ease; opacity: 0; border-radius: 50px;
+    }
+    .btn-glow:hover { color: white; transform: scale(1.05); box-shadow: 0 10px 20px rgba(79, 70, 229, 0.3); }
+    .btn-glow:hover::before { opacity: 1; }
+
+    .stat-card-premium { display: flex; align-items: center; gap: 1.5rem; padding: 1.5rem; }
+    .stat-card-premium .icon-box {
+        width: 60px; height: 60px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; color: white; flex-shrink: 0;
+    }
+    .bg-primary-grad { background: var(--primary-gradient); }
+    .bg-success-grad { background: var(--success-gradient); }
+    .bg-purple-grad { background: var(--purple-gradient); }
+    .bg-warning-grad { background: var(--warning-gradient); }
+    .bg-info-grad { background: var(--info-gradient); }
+    .bg-danger-grad { background: var(--danger-gradient); }
+
+    .stat-details h4 { font-size: 1.8rem; font-weight: 800; margin: 0; color: var(--text-main); }
+    .stat-details p { margin: 0; font-size: 0.9rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    .metric-card { text-align: center; padding: 2rem 1rem; display: flex; flex-direction: column; justify-content: center; height: 100%; border:none; }
+    .metric-card i { font-size: 2.5rem; margin-bottom: 1rem; transition: transform 0.3s ease; }
+    .metric-card:hover i { transform: scale(1.1) translateY(-5px); }
+    .metric-card h5 { font-size: 1.8rem; font-weight: 800; margin: 0 0 0.5rem 0; color: var(--text-main); }
+    .metric-card p { margin: 0; color: var(--text-muted); font-weight: 600; font-size: 0.9rem; }
+
+    .chart-box { height: 400px; padding: 1.5rem; display: flex; flex-direction: column; border:none; }
+    .chart-box h6 { font-weight: 700; color: var(--text-main); margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem; font-size: 1.1rem; }
+
+    .premium-table-wrapper { border-radius: 20px; overflow: hidden; background: var(--glass-bg); border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow); backdrop-filter: blur(16px); }
+    .table-modern { width: 100%; margin-bottom: 0; color: var(--text-main); border-collapse: separate; border-spacing: 0; min-width: 1400px; }
+    .table-modern thead th { background: rgba(0,0,0,0.02); padding: 1.2rem 1rem; font-weight: 700; text-transform: uppercase; font-size: 0.85rem; letter-spacing: 0.5px; border-bottom: 2px solid rgba(0,0,0,0.05); color: var(--text-muted); white-space: nowrap; }
+    [data-theme="dark"] .table-modern thead th { background: rgba(255,255,255,0.02); border-bottom-color: rgba(255,255,255,0.05); }
+    .table-modern tbody td { padding: 1rem; vertical-align: middle; border-bottom: 1px solid rgba(0,0,0,0.03); transition: background-color 0.2s ease; font-size: 0.95rem; }
+    [data-theme="dark"] .table-modern tbody td { border-bottom-color: rgba(255,255,255,0.03); }
+    .table-modern tbody tr:hover td { background-color: rgba(59, 130, 246, 0.05); }
+    .table-modern tfoot td { padding: 1.2rem 1rem; font-weight: 800; background: rgba(0,0,0,0.02); border-top: 2px solid rgba(0,0,0,0.05); }
+
+    .insight-card { padding: 1.5rem; height: 100%; display: flex; flex-direction: column; border:none; }
+    .insight-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+    .insight-header .icon-box { width: 45px; height: 45px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; color: white; }
+    .insight-card h6 { font-weight: 700; margin: 0; color: var(--text-muted); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.5px; }
+    .insight-card h4 { font-weight: 800; margin: 0; font-size: 2rem; color: var(--text-main); }
+    .insight-meta { display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--text-muted); margin-top: 0.5rem; font-weight: 600; }
+    .insight-progress { height: 8px; border-radius: 10px; background: rgba(0,0,0,0.05); margin-top: auto; overflow: hidden; }
+    [data-theme="dark"] .insight-progress { background: rgba(255,255,255,0.1); }
+
+    .fade-up { opacity: 0; transform: translateY(30px); animation: fadeUpAnim 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    @keyframes fadeUpAnim { to { opacity: 1; transform: translateY(0); } }
+    .delay-1 { animation-delay: 0.1s; }
+    .delay-2 { animation-delay: 0.2s; }
+    .delay-3 { animation-delay: 0.3s; }
+    .delay-4 { animation-delay: 0.4s; }
+    .delay-5 { animation-delay: 0.5s; }
+
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="analytics-page-wrapper">
+    <div class="bg-shape shape-1"></div>
+    <div class="bg-shape shape-2"></div>
+    <div class="bg-shape shape-3"></div>
+
+    <div class="container pb-5">
+        <!-- Hero Section -->
+        <div class="pop-hero fade-up">
+            <span class="hero-badge"><i class="bi bi-graph-up-arrow me-1"></i> Advanced Analytics</span>
+            <h1>Population Analytics Dashboard</h1>
+            <p>Growth projections, density maps, dependency ratios, employment stats, BPL census, caste distribution, migration tracking & vital statistics.</p>
+            <a href="{{ url_for('population_overview') }}" class="btn-glow">
+                <i class="bi bi-arrow-left"></i> Back to Overview
+            </a>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════
+             ROW 1: KEY ADVANCED METRICS
+             ═══════════════════════════════════════════════ -->
+        <div class="row g-4 mb-5 fade-up delay-1">
+            <div class="col-xl-3 col-md-6">
+                <div class="glass-panel stat-card-premium">
+                    <div class="icon-box bg-success-grad"><i class="bi bi-people-fill"></i></div>
+                    <div class="stat-details">
+                        <h4 data-counter="{{ totals.population }}">0</h4>
+                        <p>Total Population</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6">
+                <div class="glass-panel stat-card-premium">
+                    <div class="icon-box bg-info-grad"><i class="bi bi-geo-alt-fill"></i></div>
+                    <div class="stat-details">
+                        <h4 data-counter="{{ totals.density }}">0</h4>
+                        <p>Density (per km²)</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6">
+                <div class="glass-panel stat-card-premium">
+                    <div class="icon-box bg-warning-grad"><i class="bi bi-graph-up-arrow"></i></div>
+                    <div class="stat-details">
+                        <h4>{{ totals.avg_growth_rate }}%</h4>
+                        <p>Annual Growth Rate</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6">
+                <div class="glass-panel stat-card-premium">
+                    <div class="icon-box bg-purple-grad"><i class="bi bi-person-workspace"></i></div>
+                    <div class="stat-details">
+                        <h4>{{ totals.workforce_participation }}%</h4>
+                        <p>Workforce Participation</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════
+             ROW 2: SECONDARY METRICS
+             ═══════════════════════════════════════════════ -->
+        <div class="row g-3 mb-5 fade-up delay-2">
+            <div class="col-lg-2 col-md-4 col-6">
+                <div class="glass-panel metric-card">
+                    <i class="bi bi-heart-pulse text-danger"></i>
+                    <h5 data-counter="{{ totals.avg_birth_rate }}">{{ totals.avg_birth_rate }}</h5>
+                    <p>Birth Rate ‰</p>
+                </div>
+            </div>
+            <div class="col-lg-2 col-md-4 col-6">
+                <div class="glass-panel metric-card">
+                    <i class="bi bi-heartbreak text-secondary"></i>
+                    <h5 data-counter="{{ totals.avg_death_rate }}">{{ totals.avg_death_rate }}</h5>
+                    <p>Death Rate ‰</p>
+                </div>
+            </div>
+            <div class="col-lg-2 col-md-4 col-6">
+                <div class="glass-panel metric-card">
+                    <i class="bi bi-arrow-left-right text-info"></i>
+                    <h5 data-counter="{{ totals.net_migration }}">{{ totals.net_migration }}</h5>
+                    <p>Net Migration</p>
+                </div>
+            </div>
+            <div class="col-lg-2 col-md-4 col-6">
+                <div class="glass-panel metric-card">
+                    <i class="bi bi-diagram-3-fill text-warning"></i>
+                    <h5>{{ totals.dependency_ratio }}%</h5>
+                    <p>Dependency Ratio</p>
+                </div>
+            </div>
+            <div class="col-lg-2 col-md-4 col-6">
+                <div class="glass-panel metric-card">
+                    <i class="bi bi-currency-rupee text-success"></i>
+                    <h5 data-counter="{{ totals.avg_income | int }}">0</h5>
+                    <p>Avg Income/yr</p>
+                </div>
+            </div>
+            <div class="col-lg-2 col-md-4 col-6">
+                <div class="glass-panel metric-card">
+                    <i class="bi bi-universal-access text-primary"></i>
+                    <h5>{{ totals.disability_pct }}%</h5>
+                    <p>Disability</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════
+             ROW 3: GROWTH FORECAST & DENSITY
+             ═══════════════════════════════════════════════ -->
+        <div class="row g-4 mb-5 fade-up delay-3">
+            <div class="col-lg-7">
+                <div class="glass-panel chart-box">
+                    <h6><i class="bi bi-graph-up-arrow text-success"></i> Population Growth Forecast (5 Years)</h6>
+                    <div style="flex:1; position:relative;"><canvas id="forecastChart"></canvas></div>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="glass-panel chart-box">
+                    <h6><i class="bi bi-geo-alt-fill text-primary"></i> Population Density by Ward</h6>
+                    <div style="flex:1; position:relative;"><canvas id="densityChart"></canvas></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════
+             ROW 4: VITAL STATISTICS & DEPENDENCY
+             ═══════════════════════════════════════════════ -->
+        <div class="row g-4 mb-5 fade-up delay-3">
+            <div class="col-lg-6">
+                <div class="glass-panel chart-box" style="height: 380px;">
+                    <h6><i class="bi bi-heart-pulse-fill text-danger"></i> Vital Statistics by Ward</h6>
+                    <div style="flex:1; position:relative;"><canvas id="vitalChart"></canvas></div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="glass-panel chart-box" style="height: 380px;">
+                    <h6><i class="bi bi-diagram-3-fill text-warning"></i> Dependency Ratio Analysis</h6>
+                    <div style="flex:1; position:relative;"><canvas id="dependencyChart"></canvas></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════
+             ROW 5: EMPLOYMENT & BPL/APL
+             ═══════════════════════════════════════════════ -->
+        <div class="row g-4 mb-5 fade-up delay-4">
+            <div class="col-lg-6">
+                <div class="glass-panel chart-box" style="height: 380px;">
+                    <h6><i class="bi bi-briefcase-fill text-info"></i> Employment & Workforce Analytics</h6>
+                    <div style="flex:1; position:relative;"><canvas id="employmentChart"></canvas></div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="glass-panel chart-box" style="height: 380px;">
+                    <h6><i class="bi bi-house-heart-fill text-success"></i> BPL / APL Household Distribution</h6>
+                    <div style="flex:1; position:relative;"><canvas id="bplChart"></canvas></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════
+             ROW 6: CASTE & MIGRATION
+             ═══════════════════════════════════════════════ -->
+        <div class="row g-4 mb-5 fade-up delay-4">
+            <div class="col-lg-5">
+                <div class="glass-panel chart-box" style="height: 380px;">
+                    <h6><i class="bi bi-people-fill text-purple"></i> Social Category Distribution</h6>
+                    <div style="flex:1; position:relative;"><canvas id="casteChart"></canvas></div>
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <div class="glass-panel chart-box" style="height: 380px;">
+                    <h6><i class="bi bi-arrow-left-right text-primary"></i> Migration Pattern by Ward</h6>
+                    <div style="flex:1; position:relative;"><canvas id="migrationChart"></canvas></div>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- ═══════════════════════════════════════════════
+             DETAILED DATA TABLE
+             ═══════════════════════════════════════════════ -->
+        <div class="row mb-5 fade-up delay-5">
+            <div class="col-12">
+                <div class="d-flex align-items-center mb-4">
+                    <h4 style="font-weight: 800; margin:0;"><i class="bi bi-table me-2 text-primary"></i>Advanced Ward-wise Statistics</h4>
+                    <div style="flex-grow: 1; height: 2px; background: linear-gradient(90deg, rgba(59,130,246,0.5) 0%, transparent 100%); margin-left: 1.5rem;"></div>
+                </div>
+                <div class="premium-table-wrapper table-responsive pb-2">
+                    <table class="table table-modern">
+                        <thead>
+                            <tr>
+                                <th class="sticky-left" style="background:var(--glass-bg); z-index:2;">Ward</th>
+                                <th>Population</th>
+                                <th>Area km²</th>
+                                <th>Density</th>
+                                <th>Growth %</th>
+                                <th>Birth ‰</th>
+                                <th>Death ‰</th>
+                                <th>IMR</th>
+                                <th>In/Out</th>
+                                <th>Employed</th>
+                                <th>WFP %</th>
+                                <th>BPL HH</th>
+                                <th>Dep. Ratio</th>
+                                <th>Voters</th>
+                                <th>Income ₹</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for r in records %}
+                            <tr>
+                                <td class="sticky-left" style="font-weight:800; border-right:1px solid rgba(0,0,0,0.05); z-index:1;">{{ r.ward }}</td>
+                                <td class="text-primary" style="font-weight:800;">{{ r.total_population }}</td>
+                                <td>{{ r.area_sq_km or '–' }}</td>
+                                <td>{{ r.population_density }}</td>
+                                <td style="font-weight:700;">
+                                    {% if r.growth_rate and r.growth_rate > 0 %}
+                                    <span class="text-success"><i class="bi bi-arrow-up-short"></i>{{ r.growth_rate }}%</span>
+                                    {% elif r.growth_rate and r.growth_rate < 0 %}
+                                    <span class="text-danger"><i class="bi bi-arrow-down-short"></i>{{ r.growth_rate }}%</span>
+                                    {% else %}
+                                    <span class="text-muted">0%</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ r.birth_rate or '–' }}</td>
+                                <td>{{ r.death_rate or '–' }}</td>
+                                <td class="text-danger font-weight-bold">{{ r.infant_mortality_rate or '–' }}</td>
+                                <td>
+                                    <span class="badge bg-success bg-opacity-10 text-success">+{{ r.migration_in or 0 }}</span>
+                                    <span class="badge bg-danger bg-opacity-10 text-danger">-{{ r.migration_out or 0 }}</span>
+                                </td>
+                                <td>{{ r.employed_count or 0 }}</td>
+                                <td>{{ r.workforce_participation }}%</td>
+                                <td>{{ r.bpl_households or 0 }}</td>
+                                <td>{{ r.dependency_ratio }}%</td>
+                                <td>{{ r.voters_count or 0 }}</td>
+                                <td class="text-success" style="font-weight:700;">₹{{ "%.0f"|format(r.avg_annual_income or 0) }}</td>
+                            </tr>
+                            {% endfor %}
+                            {% if not records %}
+                            <tr>
+                                <td colspan="15" class="text-center py-5">
+                                    <div class="empty-state text-muted">
+                                        <i class="bi bi-inbox fs-1 d-block mb-3"></i>
+                                        <h5 class="fw-bold">No Data Available</h5>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endif %}
+                        </tbody>
+                        {% if records %}
+                        <tfoot>
+                            <tr>
+                                <td class="sticky-left" style="border-right:1px solid rgba(0,0,0,0.05); z-index:1;">GRAND TOTAL</td>
+                                <td class="text-primary">{{ totals.population }}</td>
+                                <td>{{ totals.total_area }}</td>
+                                <td>{{ totals.density }}</td>
+                                <td class="text-success">+{{ totals.avg_growth_rate }}%</td>
+                                <td>{{ totals.avg_birth_rate }}</td>
+                                <td>{{ totals.avg_death_rate }}</td>
+                                <td class="text-danger">{{ totals.avg_imr }}</td>
+                                <td>+{{ totals.migration_in }} / -{{ totals.migration_out }}</td>
+                                <td>{{ totals.employed }}</td>
+                                <td>{{ totals.workforce_participation }}%</td>
+                                <td class="text-warning">{{ totals.bpl_households }}</td>
+                                <td>{{ totals.dependency_ratio }}%</td>
+                                <td>{{ totals.voters }}</td>
+                                <td class="text-success">₹{{ "%.0f"|format(totals.avg_income) }}</td>
+                            </tr>
+                        </tfoot>
+                        {% endif %}
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════
+             INSIGHT CARDS
+             ═══════════════════════════════════════════════ -->
+        {% if records %}
+        <div class="row g-4 mt-2 fade-up delay-5">
+            <div class="col-12">
+                <div class="d-flex align-items-center mb-2">
+                    <h4 style="font-weight: 800; margin:0;"><i class="bi bi-lightbulb-fill text-warning me-2"></i>Key Insights & Indicators</h4>
+                    <div style="flex-grow: 1; height: 2px; background: linear-gradient(90deg, #f59e0b 0%, transparent 100%); margin-left: 1.5rem;"></div>
+                </div>
+            </div>
+            <!-- BPL -->
+            <div class="col-lg-3 col-md-6">
+                <div class="glass-panel insight-card">
+                    <div class="insight-header">
+                        <div class="icon-box bg-danger-grad" style="background: var(--danger-gradient);"><i class="bi bi-house-x-fill"></i></div>
+                        <h6>BPL Households</h6>
+                    </div>
+                    <h4 data-counter="{{ totals.bpl_households }}">0</h4>
+                    <div class="insight-meta">
+                        <span>{{ totals.bpl_pct }}% of total</span>
+                        <span>APL: {{ totals.apl_households }}</span>
+                    </div>
+                    <div class="insight-progress mt-3">
+                        <div class="progress-bar" style="background:var(--danger-gradient); width:{{ totals.bpl_pct }}%; height:100%; border-radius:10px;"></div>
+                    </div>
+                </div>
+            </div>
+            <!-- Unemployment -->
+            <div class="col-lg-3 col-md-6">
+                <div class="glass-panel insight-card">
+                    <div class="insight-header">
+                        <div class="icon-box bg-warning-grad" style="background: var(--warning-gradient);"><i class="bi bi-person-x-fill"></i></div>
+                        <h6>Unemployment</h6>
+                    </div>
+                    <h4>{{ totals.unemployment_rate }}%</h4>
+                    <div class="insight-meta">
+                        <span>Employed: {{ totals.employed }}</span>
+                        <span>Unemp: {{ totals.unemployed }}</span>
+                    </div>
+                    <div class="insight-progress mt-3">
+                        <div class="progress-bar" style="background:var(--warning-gradient); width:{{ totals.unemployment_rate }}%; height:100%; border-radius:10px;"></div>
+                    </div>
+                </div>
+            </div>
+            <!-- Voters -->
+            <div class="col-lg-3 col-md-6">
+                <div class="glass-panel insight-card">
+                    <div class="insight-header">
+                        <div class="icon-box bg-primary-grad" style="background: var(--primary-gradient);"><i class="bi bi-check2-square"></i></div>
+                        <h6>Voter Registration</h6>
+                    </div>
+                    <h4 data-counter="{{ totals.voters }}">0</h4>
+                    <div class="insight-meta">
+                        <span>{{ totals.voter_registration_pct }}% of eligible</span>
+                    </div>
+                    <div class="insight-progress mt-3">
+                        <div class="progress-bar" style="background:var(--primary-gradient); width:{{ totals.voter_registration_pct }}%; height:100%; border-radius:10px;"></div>
+                    </div>
+                </div>
+            </div>
+            <!-- IMR -->
+            <div class="col-lg-3 col-md-6">
+                <div class="glass-panel insight-card">
+                    <div class="insight-header">
+                        <div class="icon-box bg-info-grad" style="background: var(--info-gradient);"><i class="bi bi-emoji-smile-fill"></i></div>
+                        <h6>Infant Mortality</h6>
+                    </div>
+                    <h4>{{ totals.avg_imr }}</h4>
+                    <div class="insight-meta">
+                        <span>per 1000 live births</span>
+                    </div>
+                    <div class="insight-progress mt-3">
+                        <div class="progress-bar" style="background:var(--info-gradient); width:{{ [totals.avg_imr * 2, 100]|min }}%; height:100%; border-radius:10px;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    // Counter Animation Setup
+    const animateCounter = (el) => {
+        const text = el.getAttribute('data-counter').replace(/,/g, '');
+        const target = parseFloat(text);
+        if(isNaN(target)) return;
+        const duration = 2000;
+        const step = Math.max(1, target / (duration / 16));
+        let current = 0;
+        const updateCount = () => {
+            current += step;
+            if(current < target) {
+                el.innerText = (text.indexOf('.') > -1 ? current.toFixed(1) : Math.ceil(current)).toLocaleString();
+                requestAnimationFrame(updateCount);
+            } else {
+                el.innerText = target.toLocaleString();
+            }
+        };
+        updateCount();
+    };
+
+    const counters = document.querySelectorAll('[data-counter]');
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if(entry.isIntersecting) {
+                animateCounter(entry.target);
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.5 });
+    
+    counters.forEach(c => observer.observe(c));
+
+    const wards = [{% for r in records %}'{{ r.ward }}'{% if not loop.last %}, {% endif %}{% endfor %}];
+    
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    const chartFont = { family: "'Inter', sans-serif", size: 11, weight: 500 };
+    const gridColor = isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)';
+    const textColor = isDark ? '#94a3b8' : '#64748b';
+    
+    Chart.defaults.color = textColor;
+    Chart.defaults.font.family = "'Inter', sans-serif";
+
+    // ═══ 1. POPULATION GROWTH FORECAST ═══
+    const fcCtx = document.getElementById('forecastChart');
+    if (fcCtx) {
+        const fcGradient = fcCtx.getContext('2d').createLinearGradient(0, 0, 0, 350);
+        fcGradient.addColorStop(0, 'rgba(16, 185, 129, 0.4)');
+        fcGradient.addColorStop(1, 'rgba(16, 185, 129, 0.01)');
+
+        const forecastLabels = ['{{ 2026 }}', {% for f in forecast_data %}'{{ f.year }}'{% if not loop.last %}, {% endif %}{% endfor %}];
+        const forecastValues = [{{ totals.population }}, {% for f in forecast_data %}{{ f.population }}{% if not loop.last %}, {% endif %}{% endfor %}];
+
+        new Chart(fcCtx, {
+            type: 'line',
+            data: {
+                labels: forecastLabels,
+                datasets: [{
+                    label: 'Projected Population',
+                    data: forecastValues,
+                    borderColor: '#10b981',
+                    backgroundColor: fcGradient,
+                    fill: true, tension: 0.4, borderWidth: 3,
+                    pointRadius: 5, pointHoverRadius: 8,
+                    pointBackgroundColor: '#10b981', pointBorderColor: '#fff', pointBorderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { backgroundColor: 'rgba(15,23,42,0.9)', padding: 12, cornerRadius: 8, callbacks: { label: ctx => 'Population: ' + ctx.parsed.y.toLocaleString() } }
+                },
+                scales: {
+                    x: { grid: { display: false }, ticks: { font: chartFont } },
+                    y: { grid: { color: gridColor }, border:{dash:[4,4]}, ticks: { font: { size: 10 }, callback: v => v.toLocaleString() } }
+                }
+            }
+        });
+    }
+
+    // ═══ 2. POPULATION DENSITY BAR ═══
+    const dnCtx = document.getElementById('densityChart');
+    if (dnCtx) {
+        new Chart(dnCtx, {
+            type: 'bar',
+            data: {
+                labels: wards,
+                datasets: [{
+                    label: 'People / km²',
+                    data: [{% for r in records %}{{ r.population_density }}{% if not loop.last %}, {% endif %}{% endfor %}],
+                    backgroundColor: [
+                        'rgba(16,185,129,0.85)', 'rgba(6,182,212,0.85)', 'rgba(59,130,246,0.85)',
+                        'rgba(236,72,153,0.85)', 'rgba(245,158,11,0.85)', 'rgba(139,92,246,0.85)',
+                        'rgba(20,184,166,0.85)', 'rgba(239,68,68,0.85)'
+                    ],
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false, indexAxis: 'y',
+                plugins: { 
+                    legend: { display: false },
+                    tooltip: { backgroundColor: 'rgba(15,23,42,0.9)', padding: 12, cornerRadius: 8 }
+                },
+                scales: {
+                    x: { grid: { color: gridColor }, border:{dash:[4,4]}, ticks: { font: { size: 10 } } },
+                    y: { grid: { display: false }, ticks: { font: chartFont } }
+                }
+            }
+        });
+    }
+
+    // ═══ 3. VITAL STATISTICS ═══
+    const vtCtx = document.getElementById('vitalChart');
+    if (vtCtx) {
+        new Chart(vtCtx, {
+            type: 'bar',
+            data: {
+                labels: wards,
+                datasets: [
+                    { label: 'Birth Rate ‰', data: [{% for r in records %}{{ r.birth_rate or 0 }}{% if not loop.last %}, {% endif %}{% endfor %}],
+                      backgroundColor: 'rgba(16,185,129,0.85)', borderRadius: 4 },
+                    { label: 'Death Rate ‰', data: [{% for r in records %}{{ r.death_rate or 0 }}{% if not loop.last %}, {% endif %}{% endfor %}],
+                      backgroundColor: 'rgba(239,68,68,0.85)', borderRadius: 4 },
+                    { label: 'Growth %', data: [{% for r in records %}{{ r.growth_rate or 0 }}{% if not loop.last %}, {% endif %}{% endfor %}],
+                      backgroundColor: 'rgba(59,130,246,0.85)', borderRadius: 4 }
+                ]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { 
+                    legend: { position: 'top', labels: { usePointStyle: true, boxWidth:8, font: chartFont } },
+                    tooltip: { backgroundColor: 'rgba(15,23,42,0.9)', padding: 12, cornerRadius: 8 }
+                },
+                scales: {
+                    x: { grid: { display: false }, ticks: { font: { size: 11 } } },
+                    y: { grid: { color: gridColor }, border:{dash:[4,4]}, ticks: { font: { size: 10 } } }
+                }
+            }
+        });
+    }
+
+    // ═══ 4. DEPENDENCY RATIO ═══
+    const dpCtx = document.getElementById('dependencyChart');
+    if (dpCtx) {
+        new Chart(dpCtx, {
+            type: 'bar',
+            data: {
+                labels: wards,
+                datasets: [
+                    { label: 'Child Dependency', data: [{% for r in records %}{{ r.child_dependency_ratio }}{% if not loop.last %}, {% endif %}{% endfor %}],
+                      backgroundColor: 'rgba(16,185,129,0.85)', borderRadius: {topLeft:0, topRight:0, bottomLeft:4, bottomRight:4}, stack: 'dep' },
+                    { label: 'Old-Age Dependency', data: [{% for r in records %}{{ r.old_age_dependency_ratio }}{% if not loop.last %}, {% endif %}{% endfor %}],
+                      backgroundColor: 'rgba(245,158,11,0.85)', borderRadius: {topLeft:4, topRight:4, bottomLeft:0, bottomRight:0}, stack: 'dep' }
+                ]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { 
+                    legend: { position: 'top', labels: { usePointStyle: true, boxWidth:8, font: chartFont } },
+                    tooltip: { backgroundColor: 'rgba(15,23,42,0.9)', padding: 12, cornerRadius: 8 }
+                },
+                scales: {
+                    x: { stacked: true, grid: { display: false }, ticks: { font: { size: 11 } } },
+                    y: { stacked: true, grid: { color: gridColor }, border:{dash:[4,4]}, ticks: { font: { size: 10 }, callback: v => v + '%' } }
+                }
+            }
+        });
+    }
+
+    // ═══ 5. EMPLOYMENT ANALYTICS ═══
+    const emCtx = document.getElementById('employmentChart');
+    if (emCtx) {
+        new Chart(emCtx, {
+            type: 'bar',
+            data: {
+                labels: wards,
+                datasets: [
+                    { label: 'Employed', data: [{% for r in records %}{{ r.employed_count or 0 }}{% if not loop.last %}, {% endif %}{% endfor %}],
+                      backgroundColor: 'rgba(14,165,233,0.85)', borderRadius: 5 },
+                    { label: 'Unemployed', data: [{% for r in records %}{{ r.unemployed_count or 0 }}{% if not loop.last %}, {% endif %}{% endfor %}],
+                      backgroundColor: 'rgba(239,68,68,0.85)', borderRadius: 5 }
+                ]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { 
+                    legend: { position: 'top', labels: { usePointStyle: true, boxWidth:8, font: chartFont } },
+                    tooltip: { backgroundColor: 'rgba(15,23,42,0.9)', padding: 12, cornerRadius: 8 }
+                },
+                scales: {
+                    x: { grid: { display: false }, ticks: { font: { size: 11 } } },
+                    y: { grid: { color: gridColor }, border:{dash:[4,4]}, ticks: { font: { size: 10 } } }
+                }
+            }
+        });
+    }
+
+    // ═══ 6. BPL/APL DOUGHNUT ═══
+    const bplCtx = document.getElementById('bplChart');
+    if (bplCtx) {
+        new Chart(bplCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['BPL Households', 'APL Households'],
+                datasets: [{
+                    data: [{{ totals.bpl_households }}, {{ totals.apl_households }}],
+                    backgroundColor: ['#ef4444', '#10b981'],
+                    borderWidth: 0, hoverOffset: 12, borderRadius:4
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false, cutout: '70%',
+                plugins: {
+                    legend: { position: 'right', labels: { usePointStyle: true, boxWidth:8, font: chartFont, padding: 20 } },
+                    tooltip: { backgroundColor: 'rgba(15,23,42,0.9)', padding: 12, cornerRadius: 8 }
+                }
+            }
+        });
+    }
+
+    // ═══ 7. CASTE DISTRIBUTION ═══
+    const csCtx = document.getElementById('casteChart');
+    if (csCtx) {
+        new Chart(csCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['SC', 'ST', 'OBC', 'General'],
+                datasets: [{
+                    data: [{{ totals.sc }}, {{ totals.st }}, {{ totals.obc }}, {{ totals.general }}],
+                    backgroundColor: ['#3b82f6', '#f59e0b', '#8b5cf6', '#10b981'],
+                    borderWidth: 0, hoverOffset: 12, borderRadius:4
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false, cutout: '70%',
+                plugins: {
+                    legend: { position: 'right', labels: { usePointStyle: true, boxWidth:8, font: chartFont, padding: 15 } },
+                    tooltip: { backgroundColor: 'rgba(15,23,42,0.9)', padding: 12, cornerRadius: 8 }
+                }
+            }
+        });
+    }
+
+    // ═══ 8. MIGRATION PATTERN ═══
+    const mgCtx = document.getElementById('migrationChart');
+    if (mgCtx) {
+        new Chart(mgCtx, {
+            type: 'bar',
+            data: {
+                labels: wards,
+                datasets: [
+                    { label: 'In-Migration', data: [{% for r in records %}{{ r.migration_in or 0 }}{% if not loop.last %}, {% endif %}{% endfor %}],
+                      backgroundColor: 'rgba(16,185,129,0.85)', borderRadius: 5 },
+                    { label: 'Out-Migration', data: [{% for r in records %}{{ r.migration_out or 0 }}{% if not loop.last %}, {% endif %}{% endfor %}],
+                      backgroundColor: 'rgba(239,68,68,0.85)', borderRadius: 5 }
+                ]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { 
+                    legend: { position: 'top', labels: { usePointStyle: true, boxWidth:8, font: chartFont } },
+                    tooltip: { backgroundColor: 'rgba(15,23,42,0.9)', padding: 12, cornerRadius: 8 }
+                },
+                scales: {
+                    x: { grid: { display: false }, ticks: { font: { size: 11 } } },
+                    y: { grid: { color: gridColor }, border:{dash:[4,4]}, ticks: { font: { size: 10 } } }
+                }
+            }
+        });
+    }
+
+});
+</script>
+{% endblock %}

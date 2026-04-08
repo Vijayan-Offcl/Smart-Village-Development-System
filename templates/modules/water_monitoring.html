@@ -1,0 +1,298 @@
+{% extends 'base.html' %}
+{% block title %}Water Management System - Smart Village{% endblock %}
+{% block content %}
+<style>
+.water-hero { background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%); color: white; padding: 2.5rem 0; margin-top: 60px; }
+.water-hero h2 { font-weight: 800; }
+.fac-card { background: white; border-radius: var(--radius-lg); box-shadow: var(--shadow-md); border: 1px solid rgba(0,0,0,0.06); height: 100%; transition: transform 0.25s, box-shadow 0.25s; }
+.fac-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+.fac-card-header { padding: 1.2rem 1.5rem; display: flex; align-items: center; gap: 1rem; }
+.fac-card-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; color: white; flex-shrink: 0; }
+.fac-card-body { padding: 0 1.5rem 1.5rem; }
+.quick-nav { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 2rem; }
+.quick-nav a { padding: 0.5rem 1rem; border-radius: 30px; background: rgba(14,165,233,0.1); border: 1.5px solid rgba(14,165,233,0.3); color: #0369a1; font-weight: 600; font-size: 0.85rem; text-decoration: none; transition: all 0.2s; }
+.quick-nav a:hover { background: #0ea5e9; color: white; border-color: #0ea5e9; }
+.tank-gauge-wrap { position: relative; display: inline-block; }
+.quality-dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; vertical-align: middle; }
+</style>
+
+<div class="water-hero">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <h2><i class="bi bi-droplet-half me-2"></i>💧 Water Management System</h2>
+                <p class="mb-0" style="opacity:0.88;">Tank monitoring • Quality tracking • Usage reports • Complaints</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{{ url_for('modules.modules_hub') }}" class="btn btn-light btn-sm"><i class="bi bi-grid me-1"></i>All Modules</a>
+                {% if current_user.is_authenticated %}
+                <a href="{{ url_for('new_complaint') }}" class="btn btn-sm" style="background:white;color:#0284c7;font-weight:600;"><i class="bi bi-tools me-1"></i>Report Leakage</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container dashboard-section">
+    <!-- Quick Navigation -->
+    <div class="quick-nav">
+        <a href="#supply-status"><i class="bi bi-clock me-1"></i>Supply Status</a>
+        <a href="#tank-levels"><i class="bi bi-speedometer me-1"></i>Tank Levels</a>
+        <a href="#usage"><i class="bi bi-graph-up me-1"></i>Usage Report</a>
+        <a href="#complaints"><i class="bi bi-tools me-1"></i>Leakage Complaint</a>
+        <a href="#quality"><i class="bi bi-shield-check me-1"></i>Water Quality</a>
+        <a href="#rainwater"><i class="bi bi-cloud-rain me-1"></i>Rainwater</a>
+        <a href="#alerts"><i class="bi bi-bell me-1"></i>Shortage Alerts</a>
+    </div>
+
+    <div class="row g-4">
+
+        <!-- 1. Daily Water Supply Status -->
+        <div class="col-lg-4 col-md-6" id="supply-status">
+            <div class="fac-card">
+                <div class="fac-card-header" style="background:linear-gradient(135deg,#e0f2fe,#f0f9ff);">
+                    <div class="fac-card-icon" style="background:linear-gradient(135deg,#0ea5e9,#0284c7);"><i class="bi bi-clock-history"></i></div>
+                    <div>
+                        <div class="badge mb-1" style="background:#dbeafe;color:#1e40af;font-size:0.75rem;">Today's Schedule</div>
+                        <h6 class="mb-0 fw-bold">Daily Water Supply Status</h6>
+                    </div>
+                </div>
+                <div class="fac-card-body">
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <div class="card-modern p-2 text-center" style="border-left:3px solid #10b981;">
+                                <div class="fw-bold text-success">06:00 AM</div>
+                                <small class="text-muted">Morning Supply</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="card-modern p-2 text-center" style="border-left:3px solid #3b82f6;">
+                                <div class="fw-bold text-primary">05:00 PM</div>
+                                <small class="text-muted">Evening Supply</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-modern p-2 mb-2" style="background:#f0fdf4;">
+                        <p class="mb-0" style="font-size:0.83rem;"><span class="quality-dot" style="background:#10b981;"></span> <strong>Today's Status:</strong> <span class="text-success fw-bold">ON TIME</span></p>
+                    </div>
+                    <small class="text-muted"><i class="bi bi-info-circle me-1"></i>Duration: 45 min each session</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Water Tank Level Monitoring -->
+        <div class="col-lg-4 col-md-6" id="tank-levels">
+            <div class="fac-card">
+                <div class="fac-card-header" style="background:linear-gradient(135deg,#cffafe,#ecfeff);">
+                    <div class="fac-card-icon" style="background:linear-gradient(135deg,#06b6d4,#0891b2);"><i class="bi bi-speedometer"></i></div>
+                    <div>
+                        <div class="badge mb-1" style="background:#cffafe;color:#164e63;font-size:0.75rem;">IoT Live Feed</div>
+                        <h6 class="mb-0 fw-bold">Water Tank Level Monitoring</h6>
+                    </div>
+                </div>
+                <div class="fac-card-body">
+                    {% if tanks %}
+                    {% for t in tanks[:3] %}
+                    <div class="mb-2">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span style="font-size:0.82rem;font-weight:600;">{{ t.tank_name }}</span>
+                            <span class="badge {% if t.current_level > 60 %}bg-success{% elif t.current_level > 30 %}bg-warning text-dark{% else %}bg-danger{% endif %}" style="font-size:0.72rem;">{{ t.current_level }}%</span>
+                        </div>
+                        <div class="progress" style="height:8px;border-radius:10px;">
+                            <div class="progress-bar {% if t.current_level > 60 %}bg-success{% elif t.current_level > 30 %}bg-warning{% else %}bg-danger{% endif %}" style="width:{{ t.current_level }}%"></div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    {% else %}
+                    <div class="row g-2 mb-2">
+                        <div class="col-12">
+                            <div class="mb-2"><div class="d-flex justify-content-between mb-1"><span style="font-size:0.82rem;font-weight:600;">Main Village Tank</span><span class="badge bg-success">78%</span></div><div class="progress" style="height:8px;"><div class="progress-bar bg-success" style="width:78%"></div></div></div>
+                            <div class="mb-2"><div class="d-flex justify-content-between mb-1"><span style="font-size:0.82rem;font-weight:600;">Ward 2 Tank</span><span class="badge bg-warning text-dark">45%</span></div><div class="progress" style="height:8px;"><div class="progress-bar bg-warning" style="width:45%"></div></div></div>
+                            <div><div class="d-flex justify-content-between mb-1"><span style="font-size:0.82rem;font-weight:600;">Ward 3 Overhead</span><span class="badge bg-danger">22%</span></div><div class="progress" style="height:8px;"><div class="progress-bar bg-danger" style="width:22%"></div></div></div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    <a href="{{ url_for('modules.water_monitoring') }}" class="btn btn-sm btn-primary-custom mt-2 w-100">View Full Monitoring</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Water Usage Tracking -->
+        <div class="col-lg-4 col-md-6" id="usage">
+            <div class="fac-card">
+                <div class="fac-card-header" style="background:linear-gradient(135deg,#dbeafe,#eff6ff);">
+                    <div class="fac-card-icon" style="background:linear-gradient(135deg,#3b82f6,#1d4ed8);"><i class="bi bi-graph-up-arrow"></i></div>
+                    <div>
+                        <div class="badge mb-1" style="background:#dbeafe;color:#1e40af;font-size:0.75rem;">Monthly Report</div>
+                        <h6 class="mb-0 fw-bold">Water Usage Tracking</h6>
+                    </div>
+                </div>
+                <div class="fac-card-body">
+                    <p style="font-size:0.85rem;color:var(--text-muted);" class="mb-3">Household water usage report and per-capita tracking.</p>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6"><div class="card-modern p-2 text-center"><div class="fw-bold text-primary" style="font-size:1.1rem;">120 L</div><small class="text-muted">Daily Average</small></div></div>
+                        <div class="col-6"><div class="card-modern p-2 text-center"><div class="fw-bold text-success" style="font-size:1.1rem;">3,600 L</div><small class="text-muted">Monthly Total</small></div></div>
+                    </div>
+                    <div class="card-modern p-2" style="background:#eff6ff;">
+                        <small><i class="bi bi-lightbulb text-primary me-1"></i>Recommended: <strong>135 L/person/day</strong></small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. Water Leakage Complaint -->
+        <div class="col-lg-4 col-md-6" id="complaints">
+            <div class="fac-card">
+                <div class="fac-card-header" style="background:linear-gradient(135deg,#fee2e2,#fef2f2);">
+                    <div class="fac-card-icon" style="background:linear-gradient(135deg,#ef4444,#dc2626);"><i class="bi bi-tools"></i></div>
+                    <div>
+                        <div class="badge mb-1" style="background:#fee2e2;color:#991b1b;font-size:0.75rem;">Report Issue</div>
+                        <h6 class="mb-0 fw-bold">Water Leakage Complaint</h6>
+                    </div>
+                </div>
+                <div class="fac-card-body">
+                    <p style="font-size:0.85rem;color:var(--text-muted);" class="mb-3">Report pipeline damage, water wastage, or supply irregularities to get it fixed fast.</p>
+                    {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('new_complaint') }}" class="btn btn-danger w-100 mb-2" style="border-radius:8px;font-weight:600;">
+                        <i class="bi bi-send-fill me-1"></i>Report Leakage Now
+                    </a>
+                    <a href="{{ url_for('user_complaints') }}" class="btn btn-sm btn-outline-secondary w-100" style="border-radius:8px;">Track My Complaints</a>
+                    {% else %}
+                    <a href="{{ url_for('login') }}" class="btn btn-danger w-100" style="border-radius:8px;font-weight:600;">
+                        <i class="bi bi-box-arrow-in-right me-1"></i>Login to Report
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. Water Quality Status -->
+        <div class="col-lg-4 col-md-6" id="quality">
+            <div class="fac-card">
+                <div class="fac-card-header" style="background:linear-gradient(135deg,#d1fae5,#ecfdf5);">
+                    <div class="fac-card-icon" style="background:linear-gradient(135deg,#10b981,#047857);"><i class="bi bi-shield-check"></i></div>
+                    <div>
+                        <div class="badge mb-1" style="background:#d1fae5;color:#065f46;font-size:0.75rem;">Lab Tested</div>
+                        <h6 class="mb-0 fw-bold">Water Quality Status</h6>
+                    </div>
+                </div>
+                <div class="fac-card-body">
+                    <div class="card-modern p-3 mb-3" style="background:linear-gradient(135deg,#f0fdf4,#dcfce7);border:1px solid #86efac;">
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <span class="quality-dot" style="background:#10b981;box-shadow:0 0 8px #10b981;"></span>
+                            <span class="fw-bold text-success" style="font-size:1.1rem;">EXCELLENT</span>
+                        </div>
+                        <small class="text-muted">Last tested: Today, 8:00 AM</small>
+                    </div>
+                    <div class="row g-1">
+                        <div class="col-6"><small><strong>pH Level:</strong> 7.2 ✅</small></div>
+                        <div class="col-6"><small><strong>Turbidity:</strong> Clear ✅</small></div>
+                        <div class="col-6"><small><strong>Chlorine:</strong> 0.3 ppm ✅</small></div>
+                        <div class="col-6"><small><strong>Bacteria:</strong> None ✅</small></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 6. Rainwater Harvesting -->
+        <div class="col-lg-4 col-md-6" id="rainwater">
+            <div class="fac-card">
+                <div class="fac-card-header" style="background:linear-gradient(135deg,#e0f2fe,#f0f9ff);">
+                    <div class="fac-card-icon" style="background:linear-gradient(135deg,#06b6d4,#0e7490);"><i class="bi bi-cloud-rain-fill"></i></div>
+                    <div>
+                        <div class="badge mb-1" style="background:#e0f2fe;color:#164e63;font-size:0.75rem;">Awareness Tips</div>
+                        <h6 class="mb-0 fw-bold">Rainwater Harvesting Info</h6>
+                    </div>
+                </div>
+                <div class="fac-card-body">
+                    <p style="font-size:0.85rem;color:var(--text-muted);" class="mb-3">Simple methods to conserve rainwater at home and on farmland.</p>
+                    <ul style="font-size:0.83rem;padding-left:1rem;color:var(--text-muted);">
+                        <li class="mb-1">Install rooftop catchment systems</li>
+                        <li class="mb-1">Build percolation pits in fields</li>
+                        <li class="mb-1">Use drip irrigation to reduce waste</li>
+                        <li class="mb-0">Install check dams near farmland</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- 7. Water Shortage Alerts -->
+        <div class="col-lg-12" id="alerts">
+            <div class="fac-card">
+                <div class="fac-card-header" style="background:linear-gradient(135deg,#fef3c7,#fffbeb);">
+                    <div class="fac-card-icon" style="background:linear-gradient(135deg,#f59e0b,#d97706);"><i class="bi bi-bell-fill"></i></div>
+                    <div>
+                        <div class="badge mb-1" style="background:#fef3c7;color:#92400e;font-size:0.75rem;">Notifications</div>
+                        <h6 class="mb-0 fw-bold">Water Shortage Alerts</h6>
+                    </div>
+                </div>
+                <div class="fac-card-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <div class="card-modern p-3" style="border-left:4px solid #10b981;">
+                                <div class="d-flex align-items-center gap-2 mb-1">
+                                    <span class="badge bg-success">Normal</span>
+                                    <strong style="font-size:0.9rem;">Main Village Area</strong>
+                                </div>
+                                <small class="text-muted">No shortage expected this week.</small>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card-modern p-3" style="border-left:4px solid #f59e0b;">
+                                <div class="d-flex align-items-center gap-2 mb-1">
+                                    <span class="badge bg-warning text-dark">Caution</span>
+                                    <strong style="font-size:0.9rem;">Ward 3 – Outer Area</strong>
+                                </div>
+                                <small class="text-muted">Reduced supply on March 18 (12 hrs).</small>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card-modern p-3" style="border-left:4px solid #ef4444;">
+                                <div class="d-flex align-items-center gap-2 mb-1">
+                                    <span class="badge bg-danger">Alert</span>
+                                    <strong style="font-size:0.9rem;">Emergency Reserve</strong>
+                                </div>
+                                <small class="text-muted">Tanker supply available. SMS your ward.</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Tank Monitoring Table -->
+    {% if tanks %}
+    <div class="mt-5">
+        <h5 class="fw-bold mb-3"><i class="bi bi-bar-chart-fill text-info me-2"></i>Live Tank Monitoring</h5>
+        <div class="table-container">
+            <table class="table table-modern">
+                <thead>
+                    <tr><th>Tank Name</th><th>Capacity</th><th>Current Level</th><th>Flow Rate</th><th>Status</th><th>Last Refill</th></tr>
+                </thead>
+                <tbody>
+                {% for t in tanks %}
+                <tr>
+                    <td><strong>{{ t.tank_name }}</strong></td>
+                    <td>{{ t.capacity_liters|int }} L</td>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="progress" style="width:60px;height:6px;">
+                                <div class="progress-bar {% if t.current_level > 60 %}bg-success{% elif t.current_level > 30 %}bg-warning{% else %}bg-danger{% endif %}" style="width:{{ t.current_level }}%"></div>
+                            </div>
+                            <strong>{{ t.current_level }}%</strong>
+                        </div>
+                    </td>
+                    <td>{% if t.flow_rate %}{{ t.flow_rate }} L/min{% else %}—{% endif %}</td>
+                    <td><span class="badge {% if t.status == 'normal' %}bg-success{% elif t.status == 'low' %}bg-warning text-dark{% elif t.status == 'critical' %}bg-danger{% else %}bg-info{% endif %}">{{ t.status.title() }}</span></td>
+                    <td>{% if t.last_refill %}{{ t.last_refill.strftime('%d %b') }}{% else %}—{% endif %}</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
